@@ -1,0 +1,13 @@
+name: unou-develop
+
+services:
+  app:
+    image: ghcr.io/utech-develop/be-uapi:develop
+    container_name: unou-backend-develop
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SERVER_PORT: 8080
+    ports:
+      - "${SERVER_PORT:-8080}:8080"

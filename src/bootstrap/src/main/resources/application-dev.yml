@@ -1,13 +1,21 @@
 spring:
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:unou}
-    username: ${DB_USERNAME:unou}
-    password: ${DB_PASSWORD:unou}
+    url: jdbc:postgresql://ep-round-flower-bis73eez-pooler.c-5.ap-southeast-1.aws.neon.tech:5432/UTech-Develop?sslmode=require
+    username: utech_app
+    password: utechDevelop2026
   jpa:
     show-sql: true
     properties:
       hibernate:
         format_sql: true
+
+storage:
+  r2:
+    endpoint: https://49dd897dacb575046da0eae4ddc9b221.r2.cloudflarestorage.com
+    bucket: utech-develop
+    region: auto
+    access-key-id: 51376cc3f4514724c3ff9169787ae244
+    secret-access-key: 4a6142b81b747e301a11fee51fcc6b628c9cacb57679a19324c3bcb597801486
 
 logging:
   level:
