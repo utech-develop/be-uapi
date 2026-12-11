@@ -1,0 +1,44 @@
+name: unou
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: unou-backend:local
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: 8080
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-unou}
+      DB_USERNAME: ${DB_USERNAME:-unou}
+      DB_PASSWORD: ${DB_PASSWORD:-unou}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-10}
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    init: true
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-unou}
+      POSTGRES_USER: ${DB_USERNAME:-unou}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-unou}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - unou-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  unou-postgres-data:

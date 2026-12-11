@@ -1,0 +1,83 @@
+package com.unou.presentation.exception;
+
+import com.unou.application.exception.ApplicationException;
+import com.unou.application.exception.ResourceNotFoundException;
+import jakarta.validation.ConstraintViolationException;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.lang.NonNull;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+import java.time.Instant;
+import java.util.List;
+
+/**
+ * Normalises every error into an RFC 9457 {@link ProblemDetail} (application/problem+json).
+ * Extra properties: {@code timestamp}, and {@code errors} for validation failures.
+ */
+@Slf4j
+@RestControllerAdvice
+public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ProblemDetail handleNotFound(ResourceNotFoundException ex) {
+        return problem(HttpStatus.NOT_FOUND, "Resource not found", ex.getMessage());
+    }
+
+    @ExceptionHandler(ApplicationException.class)
+    public ProblemDetail handleApplication(ApplicationException ex) {
+        return problem(HttpStatus.UNPROCESSABLE_ENTITY, "Business rule violation", ex.getMessage());
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ProblemDetail handleConstraintViolation(ConstraintViolationException ex) {
+        ProblemDetail body = problem(HttpStatus.BAD_REQUEST, "Validation failed", "Request validation failed");
+        body.setProperty("errors", ex.getConstraintViolations().stream()
+                .map(v -> new ApiFieldError(v.getPropertyPath().toString(), v.getMessage()))
+                .toList());
+        return body;
+    }
+
+    /** Skeleton helper: endpoints whose use case is still a TODO answer 501 instead of 500. */
+    @ExceptionHandler(UnsupportedOperationException.class)
+    public ProblemDetail handleNotImplemented(UnsupportedOperationException ex) {
+        return problem(HttpStatus.NOT_IMPLEMENTED, "Not implemented", ex.getMessage());
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail handleUnexpected(Exception ex) {
+        log.error("Unexpected error", ex);
+        return problem(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error", "An unexpected error occurred");
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(@NonNull MethodArgumentNotValidException ex,
+                                                                  @NonNull HttpHeaders headers,
+                                                                  @NonNull HttpStatusCode status,
+                                                                  @NonNull WebRequest request) {
+        ProblemDetail body = problem(HttpStatus.BAD_REQUEST, "Validation failed", "Request validation failed");
+        List<ApiFieldError> errors = ex.getBindingResult().getFieldErrors().stream()
+                .map(fe -> new ApiFieldError(fe.getField(), fe.getDefaultMessage()))
+                .toList();
+        body.setProperty("errors", errors);
+        return ResponseEntity.badRequest().body(body);
+    }
+
+    private static ProblemDetail problem(HttpStatus status, String title, String detail) {
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(status, detail);
+        pd.setTitle(title);
+        pd.setProperty("timestamp", Instant.now());
+        return pd;
+    }
+
+    public record ApiFieldError(String field, String message) {
+    }
+}
