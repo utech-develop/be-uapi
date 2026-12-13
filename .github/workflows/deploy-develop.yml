@@ -76,15 +76,17 @@ jobs:
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
           SSHPASS: ${{ secrets.VPS_PASSWORD }}
         run: |
-          sshpass -e ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no "$VPS_USER@$VPS_HOST" 'mkdir -p ~/be-uapi'
-          sshpass -e scp -o PreferredAuthentications=password -o PubkeyAuthentication=no ./src/docker-compose.deploy.yml "$VPS_USER@$VPS_HOST:be-uapi/compose.yml"
+          sshpass -e ssh -p "$VPS_PORT" -o PreferredAuthentications=password -o PubkeyAuthentication=no "$VPS_USER@$VPS_HOST" 'mkdir -p ~/be-uapi'
+          sshpass -e scp -P "$VPS_PORT" -o PreferredAuthentications=password -o PubkeyAuthentication=no ./src/docker-compose.deploy.yml "$VPS_USER@$VPS_HOST:be-uapi/compose.yml"
 
       - name: Deploy image with Docker Compose
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
           SSHPASS: ${{ secrets.VPS_PASSWORD }}
         run: |
-          sshpass -e ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no "$VPS_USER@$VPS_HOST" 'cd ~/be-uapi && docker compose -f compose.yml pull app && docker compose -f compose.yml up -d --remove-orphans'
+          sshpass -e ssh -p "$VPS_PORT" -o PreferredAuthentications=password -o PubkeyAuthentication=no "$VPS_USER@$VPS_HOST" 'cd ~/be-uapi && docker compose -f compose.yml pull app && docker compose -f compose.yml up -d --remove-orphans'
