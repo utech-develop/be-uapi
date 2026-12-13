@@ -18,7 +18,7 @@ dependency-reduced-pom.xml
 .factorypath
 .apt_generated/
 bin/
-out/
+/out/
 
 # OS
 .DS_Store
