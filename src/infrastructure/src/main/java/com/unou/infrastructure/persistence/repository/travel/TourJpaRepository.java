@@ -13,9 +13,9 @@ public interface TourJpaRepository extends JpaRepository<TourJpaEntity, Long> {
     Optional<TourJpaEntity> findBySlugAndStatus(String slug, TourStatus status);
     java.util.List<TourJpaEntity> findByCompanyIdAndStatusOrderByNextDepartureAsc(Long companyId, TourStatus status);
     @Query("select distinct t from TourJpaEntity t where t.status = :published " +
-            "and (:keyword is null or function('unaccent', lower(t.title)) like function('unaccent', lower(concat('%', :keyword, '%'))) " +
-            "or :keyword is null or exists (select td.id from TourDestinationJpaEntity td where td.tour = t and function('unaccent', lower(td.destination.name)) like function('unaccent', lower(concat('%', :keyword, '%')))) " +
-            "or :keyword is null or exists (select c.id from CompanyJpaEntity c where c.id = t.companyId and function('unaccent', lower(c.name)) like function('unaccent', lower(concat('%', :keyword, '%'))))) " +
+            "and (:keyword is null or cast(function('unaccent', lower(t.title)) as string) like cast(function('unaccent', lower(concat('%', cast(:keyword as string), '%'))) as string) " +
+            "or :keyword is null or exists (select td.id from TourDestinationJpaEntity td where td.tour = t and cast(function('unaccent', lower(td.destination.name)) as string) like cast(function('unaccent', lower(concat('%', cast(:keyword as string), '%'))) as string)) " +
+            "or :keyword is null or exists (select c.id from CompanyJpaEntity c where c.id = t.companyId and cast(function('unaccent', lower(c.name)) as string) like cast(function('unaccent', lower(concat('%', cast(:keyword as string), '%'))) as string))) " +
             "and (:categoryId is null or t.category.id = :categoryId) " +
             "and (:destinationId is null or exists (select td.id from TourDestinationJpaEntity td where td.tour = t and td.destination.id = :destinationId)) " +
             "and (:minDays is null or t.durationDays >= :minDays) and (:maxDays is null or t.durationDays <= :maxDays) " +
