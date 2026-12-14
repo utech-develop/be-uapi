@@ -25,8 +25,13 @@ spring:
 server:
   port: ${SERVER_PORT:8080}
   shutdown: graceful
+  forward-headers-strategy: framework   # đọc X-Forwarded-* khi chạy sau reverse proxy/HTTPS
   error:
     include-stacktrace: never
+
+springdoc:
+  swagger-ui:
+    urls-primary-name: travel   # nhóm mở sẵn trên Swagger UI (xem presentation/config/OpenApiConfig)
 
 management:
   endpoints:
