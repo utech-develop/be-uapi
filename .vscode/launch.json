@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Unou API (dev)",
+      "request": "launch",
+      "mainClass": "com.unou.bootstrap.UnouApplication",
+      "cwd": "${workspaceFolder}/src",
+      "env": {
+        "SPRING_PROFILES_ACTIVE": "dev"
+      },
+      "console": "internalConsole",
+      "serverReadyAction": {
+        "pattern": "Tomcat started on port (\\d+)",
+        "uriFormat": "http://localhost:%s/swagger-ui/index.html",
+        "action": "openExternally"
+      }
+    }
+  ]
+}
