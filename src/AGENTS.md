@@ -55,7 +55,13 @@ Các quy tắc này được kiểm tra bởi `architecture-test/.../CleanArchit
 
 - Schema do **Flyway** sở hữu; `ddl-auto: validate`. Mọi thay đổi bảng = file migration mới.
 - **Không bao giờ sửa migration đã tồn tại** (đã có thể chạy ở môi trường khác). Sửa bằng migration mới.
-- Tên bảng/cột: `snake_case`, bảng số nhiều (`samples`). Khóa chính `id UUID`.
+- Tên bảng/cột: `snake_case`, bảng **số ít**, có **tiền tố theo nhóm**: `trv_` (Du lịch và sự kiện), `gam_` (Khám phá), `org_` (Doanh nghiệp), `sys_` (Hệ thống). Ví dụ `trv_tour`, `org_company`, `sys_user`.
+- Khóa chính: `id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY`. Khóa ngoại kiểu `bigint`, tên `<bảng>_id` (`tour_id`, `company_id`).
+- Mọi bảng có 5 cột chung ở cuối: `description text`, `created_by bigint REFERENCES sys_user(id)`, `created_at timestamptz NOT NULL DEFAULT now()`, `updated_by bigint REFERENCES sys_user(id)`, `updated_at timestamptz NOT NULL DEFAULT now()`.
+- Trạng thái/loại: `varchar` + `CHECK (... IN (...))`, giá trị viết HOA; entity map bằng enum `@Enumerated(EnumType.STRING)`.
+- Đặt tên index `ix_<bảng>_<mục đích>`, unique index `uq_<bảng>_<mục đích>`.
+- JPA entity kế thừa `infrastructure/.../persistence/entity/AuditableJpaEntity` (id `Long` identity + 5 cột chung), đặt trong package theo nhóm: `entity/travel`, `entity/organization`, `entity/system` (enum ở `<nhóm>/enums`). Quan hệ trong cùng nhóm dùng `@ManyToOne(fetch = LAZY)`; tham chiếu sang nhóm khác giữ dạng id `Long`.
+- `BaseJpaEntity` (id `UUID`) chỉ còn cho feature mẫu `Sample`; không dùng cho bảng mới.
 - JPA entity phải khớp migration, nếu không app sẽ fail khi khởi động (validate).
 
 ## Cấu hình
