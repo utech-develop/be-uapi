@@ -3,7 +3,7 @@ package com.unou.presentation.rest.controller.travel;
 import com.unou.application.dto.command.CreateEventCommand;
 import com.unou.application.port.in.CreateEventUseCase;
 import com.unou.application.port.in.ListEventsUseCase;
-import com.unou.domain.model.travel.TravelEvent;
+import com.unou.application.dto.result.TravelResults.EventResult;
 import com.unou.presentation.rest.request.travel.CreateEventRequest;
 import com.unou.presentation.rest.response.travel.TravelEventResponse;
 import jakarta.validation.Valid;
@@ -30,12 +30,12 @@ public class EventController {
     @GetMapping("/{code}") public TravelEventResponse get(@PathVariable String code) { return toResponse(listEvents.byCode(code)); }
     @Operation(summary = "Tạo sự kiện nháp")
     @PostMapping public ResponseEntity<TravelEventResponse> create(@Valid @RequestBody CreateEventRequest r) {
-        TravelEvent event = createEvent.execute(new CreateEventCommand(r.companyId(), r.ownerUserId(), r.name(), r.kind(), r.departureId(),
+        EventResult event = createEvent.execute(new CreateEventCommand(r.companyId(), r.ownerUserId(), r.name(), r.kind(), r.departureId(),
                 r.startAt(), r.endAt(), r.meetingPoint(), r.contactName(), r.contactPhone(), r.description()));
         URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{code}").buildAndExpand(event.code()).toUri();
         return ResponseEntity.created(location).body(toResponse(event));
     }
-    private TravelEventResponse toResponse(TravelEvent e) {
+    private TravelEventResponse toResponse(EventResult e) {
         return new TravelEventResponse(e.id(), e.companyId(), e.ownerUserId(), e.code(), e.name(), e.kind(), e.departureId(),
                 e.startAt(), e.endAt(), e.meetingPoint(), e.contactName(), e.contactPhone(), e.status());
     }

@@ -1,5 +1,5 @@
 package com.unou.application.port.in;
 
-import com.unou.domain.model.travel.TravelCompanyProfile;
+import com.unou.application.dto.result.TravelResults.TravelCompanyResult;
 
-public interface GetTravelCompanyProfileUseCase { TravelCompanyProfile execute(String slug); }
+public interface GetTravelCompanyProfileUseCase { TravelCompanyResult execute(String slug); }

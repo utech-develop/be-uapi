@@ -3,7 +3,7 @@ package com.unou.presentation.rest.controller.travel;
 import com.unou.application.dto.query.TourSearchQuery;
 import com.unou.application.dto.result.PageResult;
 import com.unou.application.port.in.SearchToursUseCase;
-import com.unou.domain.model.travel.TourSummary;
+import com.unou.application.dto.result.TravelResults.TourSummaryResult;
 import com.unou.presentation.rest.response.travel.TourSummaryResponse;
 import com.unou.application.port.in.ManageToursUseCase;
 import com.unou.application.dto.command.SaveTourCommand;
@@ -59,7 +59,7 @@ public class TourCatalogController {
         return new PageResult<>(result.items().stream().map(this::toResponse).toList(), result.page(), result.size(), result.totalItems(), result.totalPages());
     }
 
-    private TourSummaryResponse toResponse(TourSummary t) {
+    private TourSummaryResponse toResponse(TourSummaryResult t) {
         return new TourSummaryResponse(t.id(), t.slug(), t.title(), t.durationDays(), t.durationNights(), t.departFrom(),
                 t.priceFrom(), t.nextDeparture(), t.categoryName(), t.companyId(), t.status());
     }

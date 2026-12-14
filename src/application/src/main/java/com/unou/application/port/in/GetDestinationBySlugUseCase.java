@@ -1,7 +1,7 @@
 package com.unou.application.port.in;
 
-import com.unou.domain.model.travel.Destination;
+import com.unou.application.dto.result.TravelResults.DestinationResult;
 
 public interface GetDestinationBySlugUseCase {
-    Destination execute(String slug);
+    DestinationResult execute(String slug);
 }

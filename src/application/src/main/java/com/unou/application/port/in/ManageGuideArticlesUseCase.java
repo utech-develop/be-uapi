@@ -1,6 +1,6 @@
 package com.unou.application.port.in;
 
 import com.unou.application.dto.command.SaveGuideArticleCommand;
-import com.unou.domain.model.travel.GuideArticle;
+import com.unou.application.dto.result.TravelResults.GuideArticleResult;
 
-public interface ManageGuideArticlesUseCase { GuideArticle save(SaveGuideArticleCommand command); }
+public interface ManageGuideArticlesUseCase { GuideArticleResult save(SaveGuideArticleCommand command); }
