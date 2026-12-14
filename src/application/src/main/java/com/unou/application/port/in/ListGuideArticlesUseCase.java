@@ -1,6 +1,6 @@
 package com.unou.application.port.in;
 
-import com.unou.domain.model.travel.GuideArticle;
+import com.unou.application.dto.result.TravelResults.GuideArticleResult;
 import java.util.List;
 
-public interface ListGuideArticlesUseCase { List<GuideArticle> execute(String categorySlug, String keyword); }
+public interface ListGuideArticlesUseCase { List<GuideArticleResult> execute(String categorySlug, String keyword); }

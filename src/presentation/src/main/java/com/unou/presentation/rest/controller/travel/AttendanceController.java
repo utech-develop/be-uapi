@@ -2,7 +2,7 @@ package com.unou.presentation.rest.controller.travel;
 
 import com.unou.application.dto.command.MarkAttendanceCommand;
 import com.unou.application.port.in.MarkAttendanceUseCase;
-import com.unou.domain.model.travel.AttendanceRecord;
+import com.unou.application.dto.result.TravelResults.AttendanceResult;
 import com.unou.presentation.rest.request.travel.MarkAttendanceRequest;
 import com.unou.presentation.rest.response.travel.AttendanceResponse;
 import com.unou.presentation.rest.response.travel.AttendanceStatsResponse;
@@ -32,7 +32,7 @@ public class AttendanceController {
         return toResponse(markAttendance.execute(new MarkAttendanceCommand(eventId, stopId, request.participantId(),
                 request.ticketCode(), request.status(), request.method(), request.checkedBy())));
     }
-    private AttendanceResponse toResponse(AttendanceRecord a) {
+    private AttendanceResponse toResponse(AttendanceResult a) {
         return new AttendanceResponse(a.id(), a.eventId(), a.stopId(), a.participantId(), a.participantName(),
                 a.phone(), a.status(), a.method(), a.checkedAt(), a.checkedBy());
     }

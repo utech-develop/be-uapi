@@ -1,5 +1,5 @@
 package com.unou.application.port.in;
 
-import com.unou.domain.model.travel.GuideArticle;
+import com.unou.application.dto.result.TravelResults.GuideArticleResult;
 
-public interface GetGuideArticleUseCase { GuideArticle execute(String slug); }
+public interface GetGuideArticleUseCase { GuideArticleResult execute(String slug); }

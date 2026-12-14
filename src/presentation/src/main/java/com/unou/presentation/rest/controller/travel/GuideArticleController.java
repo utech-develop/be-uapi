@@ -4,7 +4,7 @@ import com.unou.application.port.in.GetGuideArticleUseCase;
 import com.unou.application.port.in.ListGuideArticlesUseCase;
 import com.unou.application.port.in.ManageGuideArticlesUseCase;
 import com.unou.application.dto.command.SaveGuideArticleCommand;
-import com.unou.domain.model.travel.GuideArticle;
+import com.unou.application.dto.result.TravelResults.GuideArticleResult;
 import com.unou.presentation.rest.request.travel.SaveGuideArticleRequest;
 import com.unou.presentation.rest.response.travel.GuideArticleResponse;
 import jakarta.validation.Valid;
@@ -41,7 +41,7 @@ public class GuideArticleController {
         return new SaveGuideArticleCommand(id, r.categoryId(), r.destinationId(), r.slug(), r.title(), r.summary(), r.content(),
                 r.coverUrl(), r.readingMinutes(), r.status().toUpperCase(), r.actorUserId());
     }
-    private GuideArticleResponse toResponse(GuideArticle a) {
+    private GuideArticleResponse toResponse(GuideArticleResult a) {
         return new GuideArticleResponse(a.id(), a.slug(), a.title(), a.summary(), a.content(), a.coverUrl(),
                 a.readingMinutes(), a.categorySlug(), a.categoryName(), a.destinationSlug(), a.destinationName(), a.publishedAt());
     }

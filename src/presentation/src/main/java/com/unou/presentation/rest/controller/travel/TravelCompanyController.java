@@ -1,7 +1,7 @@
 package com.unou.presentation.rest.controller.travel;
 
 import com.unou.application.port.in.GetTravelCompanyProfileUseCase;
-import com.unou.domain.model.travel.TravelCompanyProfile;
+import com.unou.application.dto.result.TravelResults.TravelCompanyResult;
 import com.unou.presentation.rest.response.travel.TravelCompanyProfileResponse;
 import com.unou.presentation.rest.response.travel.TourSummaryResponse;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +18,7 @@ public class TravelCompanyController {
     private final GetTravelCompanyProfileUseCase profiles;
     @Operation(summary = "Xem hồ sơ công ty lữ hành")
     @GetMapping("/{slug}") public TravelCompanyProfileResponse get(@PathVariable String slug) {
-        TravelCompanyProfile c = profiles.execute(slug);
+        TravelCompanyResult c = profiles.execute(slug);
         var tourResponses = c.tours().stream().map(t -> new TourSummaryResponse(t.id(), t.slug(), t.title(), t.durationDays(), t.durationNights(),
                 t.departFrom(), t.priceFrom(), t.nextDeparture(), t.categoryName(), t.companyId(), t.status())).toList();
         return new TravelCompanyProfileResponse(c.id(), c.slug(), c.name(), c.hotline(), c.email(), c.address(), c.logoUrl(), c.description(), tourResponses);

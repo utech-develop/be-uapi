@@ -2,7 +2,7 @@ package com.unou.presentation.rest.controller.travel;
 
 import com.unou.application.port.in.GetDestinationBySlugUseCase;
 import com.unou.application.port.in.ListDestinationsUseCase;
-import com.unou.domain.model.travel.Destination;
+import com.unou.application.dto.result.TravelResults.DestinationResult;
 import com.unou.presentation.rest.response.travel.DestinationResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,7 +27,7 @@ public class DestinationController {
     @GetMapping("/{slug}")
     public DestinationResponse get(@PathVariable String slug) { return toResponse(getDestination.execute(slug)); }
 
-    private DestinationResponse toResponse(Destination destination) {
+    private DestinationResponse toResponse(DestinationResult destination) {
         return new DestinationResponse(destination.id(), destination.slug(), destination.name(), destination.region(),
                 destination.province(), destination.intro(), destination.coverUrl(), destination.sortOrder(),
                 destination.status(), destination.createdAt(), destination.updatedAt());

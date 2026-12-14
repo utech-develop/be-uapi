@@ -1,5 +1,5 @@
 package com.unou.application.port.in;
 
-import com.unou.domain.model.travel.Booking;
+import com.unou.application.dto.result.TravelResults.BookingResult;
 
-public interface LookupBookingUseCase { Booking execute(String code, String phone); }
+public interface LookupBookingUseCase { BookingResult execute(String code, String phone); }

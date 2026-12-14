@@ -1,8 +1,8 @@
 package com.unou.application.port.in;
 
-import com.unou.domain.model.travel.Destination;
+import com.unou.application.dto.result.TravelResults.DestinationResult;
 import java.util.List;
 
 public interface ListDestinationsUseCase {
-    List<Destination> execute();
+    List<DestinationResult> execute();
 }

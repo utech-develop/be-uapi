@@ -1,6 +1,6 @@
 package com.unou.application.port.in;
 
 import com.unou.application.dto.command.ChangeBookingStatusCommand;
-import com.unou.domain.model.travel.Booking;
+import com.unou.application.dto.result.TravelResults.BookingResult;
 
-public interface ChangeBookingStatusUseCase { Booking execute(ChangeBookingStatusCommand command); }
+public interface ChangeBookingStatusUseCase { BookingResult execute(ChangeBookingStatusCommand command); }

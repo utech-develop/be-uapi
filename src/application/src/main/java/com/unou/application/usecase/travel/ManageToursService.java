@@ -9,22 +9,24 @@ import com.unou.application.exception.ApplicationException;
 import com.unou.application.port.in.ManageToursUseCase;
 import com.unou.application.port.out.TourManagementPort;
 import com.unou.domain.model.travel.TourSummary;
+import com.unou.application.dto.result.TravelResults.TourSummaryResult;
+import com.unou.application.mapper.TravelResultMapper;
 import lombok.RequiredArgsConstructor;
 import java.util.List;
 
 @RequiredArgsConstructor
 public class ManageToursService implements ManageToursUseCase {
     private final TourManagementPort tours;
-    @Override public TourSummary save(SaveTourCommand c) {
+    @Override public TourSummaryResult save(SaveTourCommand c) {
         if (c.companyId() == null || c.actorUserId() == null || blank(c.slug()) || blank(c.title()) || blank(c.departFrom()) || c.durationDays() < 1 || c.durationNights() < 0)
             throw new ApplicationException("Tour company, owner, slug, title, departure city and valid duration are required");
-        return tours.save(c);
+        return TravelResultMapper.toResult(tours.save(c));
     }
-    @Override public TourSummary submit(Long id, Long actor) { return tours.submit(id, actor); }
-    @Override public TourSummary review(ReviewTourCommand c) {
+    @Override public TourSummaryResult submit(Long id, Long actor) { return TravelResultMapper.toResult(tours.submit(id, actor)); }
+    @Override public TourSummaryResult review(ReviewTourCommand c) {
         if (!c.approved() && blank(c.reviewNote())) throw new ApplicationException("A rejection reason is required");
         if (c.reviewerId() == null) throw new ApplicationException("Reviewer is required");
-        return tours.review(c);
+        return TravelResultMapper.toResult(tours.review(c));
     }
     @Override public TourDepartureResult saveDeparture(SaveDepartureCommand c) {
         if (c.departDate() == null || c.adultPrice() < 0 || (c.childPrice() != null && c.childPrice() < 0) || c.capacity() < 1)

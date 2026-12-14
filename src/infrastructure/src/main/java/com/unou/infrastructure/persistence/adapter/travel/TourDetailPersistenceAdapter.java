@@ -2,6 +2,7 @@ package com.unou.infrastructure.persistence.adapter.travel;
 
 import com.unou.application.dto.result.TourDetailResult;
 import com.unou.application.port.out.TourDetailPort;
+import com.unou.application.mapper.TravelResultMapper;
 import com.unou.domain.model.travel.TourSummary;
 import com.unou.infrastructure.persistence.entity.travel.TourJpaEntity;
 import com.unou.infrastructure.persistence.entity.travel.enums.DepartureStatus;
@@ -46,6 +47,6 @@ public class TourDetailPersistenceAdapter implements TourDetailPort {
         TourSummary summary = new TourSummary(t.getId(), t.getSlug(), t.getTitle(), t.getDurationDays(), t.getDurationNights(),
                 t.getDepartFrom(), t.getPriceFrom(), t.getNextDeparture(), t.getCategory() == null ? null : t.getCategory().getName(),
                 t.getCompanyId(), t.getStatus().name());
-        return new TourDetailResult(summary, t.getTransport(), t.getCancelPolicy(), places, pictures, itinerary, included, departuresList);
+        return new TourDetailResult(TravelResultMapper.toResult(summary), t.getTransport(), t.getCancelPolicy(), places, pictures, itinerary, included, departuresList);
     }
 }
