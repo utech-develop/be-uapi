@@ -74,9 +74,12 @@ public class OrganizationStaffAdapter implements OrganizationStaffPort {
                 ),
                 renewed as (
                     update org_employee e set code=i.code,full_name=i.name,email=i.email,
-                        access_role=i.role,department_id=i.dept,position_id=i.pos,updated_at=now()
-                    from valid i where e.company_id=i.cid and e.phone=i.phone and e.status='INVITED'
-                        and e.id in (select employee_id from expired)
+                        access_role=i.role,department_id=i.dept,position_id=i.pos,status='INVITED',updated_at=now()
+                    from valid i where e.company_id=i.cid and e.phone=i.phone
+                        and ((e.status='INVITED' and e.id in (select employee_id from expired))
+                            or (e.status='LEFT' and not exists(select 1 from org_employee other
+                                where other.company_id=i.cid and other.phone=i.phone and other.id<>e.id)))
+                        and (e.user_id is null or exists(select 1 from sys_user u where u.id=e.user_id and u.phone=i.phone))
                         and not exists(select 1 from org_employee_invite v where v.employee_id=e.id
                                        and v.status='PENDING' and v.expires_at>now())
                     returning e.id,e.code
@@ -84,7 +87,7 @@ public class OrganizationStaffAdapter implements OrganizationStaffPort {
                 added as (
                     insert into org_employee(company_id,code,full_name,phone,email,access_role,department_id,position_id)
                     select cid,code,name,phone,email,role,dept,pos from valid i
-                     where not exists(select 1 from org_employee e where e.company_id=i.cid and e.phone=i.phone and e.status<>'LEFT')
+                     where not exists(select 1 from org_employee e where e.company_id=i.cid and e.phone=i.phone)
                     returning id,code
                 ),
                 staff as (select * from added union all select * from renewed)
@@ -106,9 +109,10 @@ public class OrganizationStaffAdapter implements OrganizationStaffPort {
                     from sys_user u where i.company_id=? and i.token=? and i.status='PENDING' and i.expires_at>now()
                     and u.id=? and u.phone=i.phone and u.status='ACTIVE' returning i.employee_id
                 )
-                update org_employee set user_id=?,status='ACTIVE',joined_date=current_date,updated_at=now()
-                where id in (select employee_id from accepted) and company_id=? and status='INVITED' returning id
-                """).params(companyId, form.token(), form.actorUserId(), form.actorUserId(), companyId)
+                update org_employee set user_id=?,status='ACTIVE',joined_date=current_date,left_date=null,updated_at=now()
+                where id in (select employee_id from accepted) and company_id=? and status='INVITED'
+                  and (user_id is null or user_id=?) returning id
+                """).params(companyId, form.token(), form.actorUserId(), form.actorUserId(), companyId, form.actorUserId())
                 .query(Id.class).optional().orElseThrow(() -> new ApplicationException("Lời mời không hợp lệ hoặc đã hết hạn"));
     }
 
@@ -211,10 +215,29 @@ public class OrganizationStaffAdapter implements OrganizationStaffPort {
                 """).params(companyId, to, from, size, page * size).query(Schedule.class).list();
     }
 
+    private record AssignmentKey(long employeeId, Long eventId) {}
+
     @Override
     public Id cancelSchedule(long companyId, long id) {
-        return db.sql("delete from org_work_schedule where company_id=? and id=? and kind<>'LEAVE' returning id")
-                .params(companyId, id).query(Id.class).optional()
+        var assignment = db.sql("""
+                select s.employee_id,s.event_id from org_work_schedule s
+                join org_employee e on e.id=s.employee_id and e.company_id=s.company_id
+                where s.company_id=? and s.id=? and s.kind<>'LEAVE' for update of e,s
+                """).params(companyId, id).query(AssignmentKey.class).optional()
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy lịch có thể hủy"));
+        if (assignment.eventId() != null) {
+            if (db.sql("""
+                    select exists(select 1 from trv_event_task
+                        where assignee_id=? and event_id=? and status<>'DONE')
+                    """).params(assignment.employeeId(), assignment.eventId()).query(Boolean.class).single())
+                throw new ScheduleConflictException("Không thể hủy lịch khi còn nhiệm vụ chưa hoàn thành");
+            db.sql("""
+                    delete from trv_event_member m where m.event_id=? and m.employee_id=?
+                      and not exists(select 1 from org_work_schedule s
+                          where s.employee_id=m.employee_id and s.event_id=m.event_id and s.id<>?)
+                    """).params(assignment.eventId(), assignment.employeeId(), id).update();
+        }
+        db.sql("delete from org_work_schedule where company_id=? and id=?").params(companyId, id).update();
+        return new Id(id);
     }
 }

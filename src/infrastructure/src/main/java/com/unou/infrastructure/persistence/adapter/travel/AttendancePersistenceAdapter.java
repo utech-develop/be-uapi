@@ -51,7 +51,9 @@ public class AttendancePersistenceAdapter implements AttendancePort {
         entity.setUpdatedBy(command.checkedBy());
         entity = attendance.saveAndFlush(entity);
         organization.recalculateTour(command.eventId(), previousUser, previousTime);
-        organization.creditTour(entity);
+        if (entity.getStatus() == AttendanceStatus.PRESENT || entity.getStatus() == AttendanceStatus.LATE) {
+            organization.creditTour(entity.getId());
+        }
         return new AttendanceRecord(entity.getId(), stop.getEvent().getId(), stop.getId(), participant.getId(),
                 participant.getFullName(), participant.getPhone(), entity.getStatus().name(), entity.getMethod().name(),
                 entity.getCheckedAt(), entity.getCheckedBy());

@@ -43,6 +43,9 @@ public class EventTaskPersistenceAdapter implements EventTaskPort {
         EventTaskJpaEntity task = tasks.findByIdAndEvent_Id(c.taskId(), c.eventId())
                 .orElseThrow(() -> new ResourceNotFoundException("Event task not found"));
         EventTaskStatus status = EventTaskStatus.valueOf(c.status());
+        if (task.getStatus() == EventTaskStatus.DONE && status != EventTaskStatus.DONE) {
+            organization.schedule(task.getEvent(), task.getAssigneeId());
+        }
         task.setStatus(status); task.setDoneAt(status == EventTaskStatus.DONE ? Instant.now() : null); task.setUpdatedBy(c.actorUserId());
         return toResult(tasks.save(task));
     }

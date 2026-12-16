@@ -194,12 +194,18 @@ public class OrganizationAttendanceAdapter implements OrganizationAttendancePort
                     insert into org_work_schedule(company_id,employee_id,kind,title,start_at,end_at,leave_request_id)
                     values (?,?,'LEAVE','Nghỉ phép',?,?,?)
                     """).params(companyId, leave.employeeId(), leave.fromAt(), leave.toAt(), id).update();
-            db.sql("""
-                    insert into org_timesheet(company_id,employee_id,work_date,mark,source,leave_request_id)
-                    select ?,?,d::date,'P','LEAVE_REQUEST',? from generate_series(?::date,?::date,interval '1 day') d
-                    where extract(isodow from d)::int::text=any(string_to_array(?,','))
-                    """).params(companyId, leave.employeeId(), id, leave.fromAt().atZoneSameInstant(ZONE).toLocalDate(),
-                            leave.toAt().minusNanos(1).atZoneSameInstant(ZONE).toLocalDate(), policy(companyId).workdays()).update();
+            var policy = policy(companyId);
+            var from = leave.fromAt().atZoneSameInstant(ZONE);
+            var to = leave.toAt().atZoneSameInstant(ZONE);
+            var first = from.toLocalTime().isAfter(policy.workStart()) ? from.toLocalDate().plusDays(1) : from.toLocalDate();
+            var last = to.toLocalTime().isBefore(policy.workEnd()) ? to.toLocalDate().minusDays(1) : to.toLocalDate();
+            if (!first.isAfter(last)) {
+                db.sql("""
+                        insert into org_timesheet(company_id,employee_id,work_date,mark,source,leave_request_id)
+                        select ?,?,d::date,'P','LEAVE_REQUEST',? from generate_series(?::date,?::date,interval '1 day') d
+                        where extract(isodow from d)::int::text=any(string_to_array(?,','))
+                        """).params(companyId, leave.employeeId(), id, first, last, policy.workdays()).update();
+            }
         }
         return new Id(id);
     }
