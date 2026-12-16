@@ -2,27 +2,24 @@ package com.unou.presentation.exception;
 
 import com.unou.application.exception.ApplicationException;
 import com.unou.application.exception.ResourceNotFoundException;
+import com.unou.application.exception.ScheduleConflictException;
 import jakarta.validation.ConstraintViolationException;
+import java.time.Instant;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-import java.time.Instant;
-import java.util.List;
-
-/**
- * Normalises every error into an RFC 9457 {@link ProblemDetail} (application/problem+json).
- * Extra properties: {@code timestamp}, and {@code errors} for validation failures.
- */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
@@ -30,6 +27,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ResourceNotFoundException.class)
     public ProblemDetail handleNotFound(ResourceNotFoundException ex) {
         return problem(HttpStatus.NOT_FOUND, "Resource not found", ex.getMessage());
+    }
+
+    @ExceptionHandler(ScheduleConflictException.class)
+    public ProblemDetail handleScheduleConflict(ApplicationException ex) {
+        return problem(HttpStatus.CONFLICT, "Schedule conflict", ex.getMessage());
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleConflict() {
+        return problem(HttpStatus.CONFLICT, "Data conflict", "Dữ liệu trùng hoặc tham chiếu không hợp lệ");
     }
 
     @ExceptionHandler(ApplicationException.class)
@@ -46,7 +53,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return body;
     }
 
-    /** Skeleton helper: endpoints whose use case is still a TODO answer 501 instead of 500. */
     @ExceptionHandler(UnsupportedOperationException.class)
     public ProblemDetail handleNotImplemented(UnsupportedOperationException ex) {
         return problem(HttpStatus.NOT_IMPLEMENTED, "Not implemented", ex.getMessage());

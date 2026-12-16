@@ -1,5 +1,7 @@
 package com.unou.infrastructure.persistence.adapter.travel;
 
+import com.unou.infrastructure.persistence.adapter.OrganizationEvents;
+
 import com.unou.application.dto.command.ChangeEventTaskStatusCommand;
 import com.unou.application.dto.command.CreateEventTaskCommand;
 import com.unou.application.dto.result.EventTaskResult;
@@ -19,6 +21,7 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor
 public class EventTaskPersistenceAdapter implements EventTaskPort {
+    private final OrganizationEvents organization;
     private final EventTaskJpaRepository tasks;
     private final EventJpaRepository events;
     private final EventPhaseJpaRepository phases;
@@ -26,6 +29,7 @@ public class EventTaskPersistenceAdapter implements EventTaskPort {
     @Override @Transactional
     public EventTaskResult create(CreateEventTaskCommand c) {
         var event = events.findById(c.eventId()).orElseThrow(() -> new ResourceNotFoundException("Event not found"));
+        organization.schedule(event, c.assigneeId());
         EventTaskJpaEntity task = new EventTaskJpaEntity(); task.setEvent(event);
         if (c.phaseId() != null) task.setPhase(phases.findByIdAndEvent_Id(c.phaseId(), c.eventId())
                 .orElseThrow(() -> new ResourceNotFoundException("Event phase not found")));
@@ -39,6 +43,9 @@ public class EventTaskPersistenceAdapter implements EventTaskPort {
         EventTaskJpaEntity task = tasks.findByIdAndEvent_Id(c.taskId(), c.eventId())
                 .orElseThrow(() -> new ResourceNotFoundException("Event task not found"));
         EventTaskStatus status = EventTaskStatus.valueOf(c.status());
+        if (task.getStatus() == EventTaskStatus.DONE && status != EventTaskStatus.DONE) {
+            organization.schedule(task.getEvent(), task.getAssigneeId());
+        }
         task.setStatus(status); task.setDoneAt(status == EventTaskStatus.DONE ? Instant.now() : null); task.setUpdatedBy(c.actorUserId());
         return toResult(tasks.save(task));
     }

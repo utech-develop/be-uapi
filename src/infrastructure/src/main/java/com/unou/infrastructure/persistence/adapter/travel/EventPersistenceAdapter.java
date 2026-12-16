@@ -1,5 +1,7 @@
 package com.unou.infrastructure.persistence.adapter.travel;
 
+import com.unou.infrastructure.persistence.adapter.OrganizationEvents;
+
 import com.unou.application.dto.command.CreateEventCommand;
 import com.unou.application.exception.ResourceNotFoundException;
 import com.unou.application.port.out.EventRepositoryPort;
@@ -19,11 +21,13 @@ import java.util.Optional;
 @Component
 @RequiredArgsConstructor
 public class EventPersistenceAdapter implements EventRepositoryPort {
+    private final OrganizationEvents organization;
     private final EventJpaRepository events;
     private final TourDepartureJpaRepository departures;
 
     @Override @Transactional
     public TravelEvent createDraft(CreateEventCommand c) {
+        organization.checkQuota(c.companyId(), null);
         EventJpaEntity e = new EventJpaEntity();
         e.setCompanyId(c.companyId()); e.setOwnerUserId(c.ownerUserId());
         e.setCode("EVT-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase());
