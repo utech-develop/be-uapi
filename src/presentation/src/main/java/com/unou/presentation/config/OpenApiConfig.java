@@ -1,6 +1,7 @@
 package com.unou.presentation.config;
 
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.servers.Server;
 import org.springdoc.core.models.GroupedOpenApi;
@@ -11,7 +12,8 @@ import java.util.List;
 
 /**
  * Chia Swagger UI theo nhóm tính năng (ô "Select a definition").
- * Mỗi nhóm lấy controller trong package riêng: {@code rest.controller.<nhóm>}.
+ * Controller được sắp theo vai trò dưới {@code rest.controller.travel.admin/customer};
+ * các controller có endpoint dùng chung được lọc theo operation trong từng tài liệu.
  * Thêm nhóm mới (Khám phá, Doanh nghiệp, Hệ thống) khi có controller trong package tương ứng.
  */
 @Configuration
@@ -31,12 +33,55 @@ public class OpenApiConfig {
     }
 
     @Bean
-    public GroupedOpenApi travelApi() {
+    public GroupedOpenApi travelAdminApi() {
         return GroupedOpenApi.builder()
-                .group("travel")
-                .displayName("1. Du lịch và sự kiện")
-                .packagesToScan(CONTROLLER + ".travel")
+                .group("travel-admin")
+                .displayName("1. Du lịch và sự kiện (admin)")
+                .packagesToScan(CONTROLLER + ".travel.admin", CONTROLLER + ".travel.customer")
+                .addOpenApiCustomizer(openApi -> {
+                    removeOperation(openApi, "/api/v1/tours", PathItem.HttpMethod.GET);
+                    removeOperation(openApi, "/api/v1/tours/{slug}", PathItem.HttpMethod.GET);
+                    removeOperation(openApi, "/api/v1/bookings", PathItem.HttpMethod.POST);
+                    removeOperation(openApi, "/api/v1/bookings/lookup", PathItem.HttpMethod.GET);
+                    removeOperation(openApi, "/api/v1/bookings/{code}", PathItem.HttpMethod.GET);
+                    removeOperation(openApi, "/api/v1/bookings/my-trips", PathItem.HttpMethod.GET);
+                    removeOperation(openApi, "/api/v1/destinations", PathItem.HttpMethod.GET);
+                    removeOperation(openApi, "/api/v1/destinations/{slug}", PathItem.HttpMethod.GET);
+                    removeOperation(openApi, "/api/v1/guides", PathItem.HttpMethod.GET);
+                    removeOperation(openApi, "/api/v1/guides/{slug}", PathItem.HttpMethod.GET);
+                    removeOperation(openApi, "/api/v1/guides/categories", PathItem.HttpMethod.GET);
+                    removeOperation(openApi, "/api/v1/tours/categories", PathItem.HttpMethod.GET);
+                    removeOperation(openApi, "/api/v1/travel-companies/{slug}", PathItem.HttpMethod.GET);
+                })
                 .build();
+    }
+
+    @Bean
+    public GroupedOpenApi travelCustomerApi() {
+        return GroupedOpenApi.builder()
+                .group("travel-customer")
+                .displayName("1. Du lịch và sự kiện (customer)")
+                .packagesToScan(CONTROLLER + ".travel.customer")
+                .addOpenApiCustomizer(openApi -> {
+                    removeOperation(openApi, "/api/v1/bookings/{code}/status", PathItem.HttpMethod.PATCH);
+                    removeOperation(openApi, "/api/v1/guides/admin", PathItem.HttpMethod.POST);
+                    removeOperation(openApi, "/api/v1/guides/admin/{id}", PathItem.HttpMethod.PUT);
+                })
+                .build();
+    }
+
+    private static void removeOperation(OpenAPI openApi, String path, PathItem.HttpMethod method) {
+        PathItem pathItem = openApi.getPaths().get(path);
+        if (pathItem == null) return;
+        switch (method) {
+            case GET -> pathItem.setGet(null);
+            case POST -> pathItem.setPost(null);
+            case PUT -> pathItem.setPut(null);
+            case PATCH -> pathItem.setPatch(null);
+            case DELETE -> pathItem.setDelete(null);
+            default -> { return; }
+        }
+        if (pathItem.readOperations().isEmpty()) openApi.getPaths().remove(path);
     }
 
     @Bean

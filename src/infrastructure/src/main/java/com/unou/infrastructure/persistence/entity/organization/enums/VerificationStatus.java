@@ -1,6 +1,6 @@
 package com.unou.infrastructure.persistence.entity.organization.enums;
 
-/** Trạng thái xác minh hồ sơ doanh nghiệp; quản trị Unou duyệt. */
+/** Trạng thái xác minh giấy tờ doanh nghiệp; quản trị Unou duyệt. */
 public enum VerificationStatus {
-    PENDING, VERIFIED, REJECTED
+    UNVERIFIED, PENDING, VERIFIED, REJECTED
 }
