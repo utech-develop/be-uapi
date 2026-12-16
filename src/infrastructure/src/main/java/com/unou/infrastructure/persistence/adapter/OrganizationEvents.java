@@ -8,7 +8,6 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import java.time.ZoneOffset;
 
-/** Participates in the transaction of the travel operation. */
 @Component
 @RequiredArgsConstructor
 public class OrganizationEvents {

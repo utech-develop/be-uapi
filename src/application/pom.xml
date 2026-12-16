@@ -20,7 +20,6 @@
             <artifactId>domain</artifactId>
         </dependency>
 
-        <!-- Only allowed Spring dependency: declarative transactions -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-tx</artifactId>

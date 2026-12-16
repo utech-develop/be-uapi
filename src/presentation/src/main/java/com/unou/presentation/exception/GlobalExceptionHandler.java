@@ -20,10 +20,6 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-/**
- * Normalises every error into an RFC 9457 {@link ProblemDetail} (application/problem+json).
- * Extra properties: {@code timestamp}, and {@code errors} for validation failures.
- */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
@@ -57,7 +53,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return body;
     }
 
-    /** Skeleton helper: endpoints whose use case is still a TODO answer 501 instead of 500. */
     @ExceptionHandler(UnsupportedOperationException.class)
     public ProblemDetail handleNotImplemented(UnsupportedOperationException ex) {
         return problem(HttpStatus.NOT_IMPLEMENTED, "Not implemented", ex.getMessage());
