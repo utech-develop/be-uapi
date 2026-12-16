@@ -1,37 +1,40 @@
 package com.unou.infrastructure.persistence.adapter.travel;
 
-import com.unou.application.dto.command.CreateEventStopCommand;
-import com.unou.application.dto.command.RegisterParticipantCommand;
-import com.unou.application.dto.command.CreateEventPhaseCommand;
 import com.unou.application.dto.command.AddEventMemberCommand;
+import com.unou.application.dto.command.CreateEventPhaseCommand;
+import com.unou.application.dto.command.CreateEventStopCommand;
 import com.unou.application.dto.command.MarkParticipantTicketSentCommand;
+import com.unou.application.dto.command.RegisterParticipantCommand;
+import com.unou.application.dto.result.EventMemberResult;
+import com.unou.application.dto.result.EventPhaseResult;
 import com.unou.application.dto.result.EventStopResult;
 import com.unou.application.dto.result.ParticipantResult;
-import com.unou.application.dto.result.EventPhaseResult;
-import com.unou.application.dto.result.EventMemberResult;
+import com.unou.application.exception.ApplicationException;
 import com.unou.application.exception.ResourceNotFoundException;
 import com.unou.application.port.out.EventOperationsPort;
-import com.unou.infrastructure.persistence.entity.travel.EventParticipantJpaEntity;
+import com.unou.infrastructure.persistence.adapter.OrganizationEvents;
+import com.unou.infrastructure.persistence.entity.travel.enums.Gender;
 import com.unou.infrastructure.persistence.entity.travel.enums.TicketStatus;
 import com.unou.infrastructure.persistence.entity.travel.EventMemberJpaEntity;
+import com.unou.infrastructure.persistence.entity.travel.EventParticipantJpaEntity;
 import com.unou.infrastructure.persistence.entity.travel.EventPhaseJpaEntity;
 import com.unou.infrastructure.persistence.entity.travel.EventStopJpaEntity;
-import com.unou.infrastructure.persistence.entity.travel.enums.Gender;
 import com.unou.infrastructure.persistence.repository.travel.EventJpaRepository;
+import com.unou.infrastructure.persistence.repository.travel.EventMemberJpaRepository;
 import com.unou.infrastructure.persistence.repository.travel.EventParticipantJpaRepository;
 import com.unou.infrastructure.persistence.repository.travel.EventPhaseJpaRepository;
-import com.unou.infrastructure.persistence.repository.travel.EventMemberJpaRepository;
 import com.unou.infrastructure.persistence.repository.travel.EventStopJpaRepository;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.List;
-import java.util.UUID;
-import java.time.Instant;
 
 @Component
 @RequiredArgsConstructor
 public class EventOperationsPersistenceAdapter implements EventOperationsPort {
+    private final OrganizationEvents organization;
     private final EventJpaRepository events;
     private final EventStopJpaRepository stops;
     private final EventParticipantJpaRepository participants;
@@ -58,6 +61,7 @@ public class EventOperationsPersistenceAdapter implements EventOperationsPort {
     @Override @Transactional
     public ParticipantResult register(RegisterParticipantCommand c) {
         var event = events.findById(c.eventId()).orElseThrow(() -> new ResourceNotFoundException("Event not found"));
+        organization.checkQuota(event.getCompanyId(), event.getId());
         EventParticipantJpaEntity p = new EventParticipantJpaEntity();
         p.setEvent(event); p.setFullName(c.fullName().trim()); p.setPhone(c.phone()); p.setEmail(c.email());
         p.setIdNumber(c.idNumber()); p.setBirthDate(c.birthDate());
@@ -91,7 +95,7 @@ public class EventOperationsPersistenceAdapter implements EventOperationsPort {
     @Override @Transactional
     public EventMemberResult addMember(AddEventMemberCommand c) {
         var event = events.findById(c.eventId()).orElseThrow(() -> new ResourceNotFoundException("Event not found"));
-        if (members.existsByEvent_IdAndUserId(c.eventId(), c.userId())) throw new com.unou.application.exception.ApplicationException("User is already assigned to this event");
+        if (members.existsByEvent_IdAndUserId(c.eventId(), c.userId())) throw new ApplicationException("User is already assigned to this event");
         EventMemberJpaEntity m = new EventMemberJpaEntity(); m.setEvent(event); m.setUserId(c.userId());
         m.setEmployeeId(c.employeeId()); m.setRoleId(c.roleId()); m.setCreatedBy(c.actorUserId()); m.setUpdatedBy(c.actorUserId());
         return toMember(members.save(m));

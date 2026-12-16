@@ -1,5 +1,7 @@
 package com.unou.infrastructure.persistence.adapter.travel;
 
+import com.unou.infrastructure.persistence.adapter.OrganizationEvents;
+
 import com.unou.application.dto.command.MarkAttendanceCommand;
 import com.unou.application.exception.ApplicationException;
 import com.unou.application.exception.ResourceNotFoundException;
@@ -23,6 +25,7 @@ import java.util.stream.Collectors;
 @Component
 @RequiredArgsConstructor
 public class AttendancePersistenceAdapter implements AttendancePort {
+    private final OrganizationEvents organization;
     private final EventAttendanceJpaRepository attendance;
     private final EventParticipantJpaRepository participants;
     private final EventStopJpaRepository stops;
@@ -44,7 +47,8 @@ public class AttendancePersistenceAdapter implements AttendancePort {
         entity.setCheckedAt(Instant.now()); entity.setCheckedBy(command.checkedBy());
         if (entity.getId() == null) entity.setCreatedBy(command.checkedBy());
         entity.setUpdatedBy(command.checkedBy());
-        entity = attendance.save(entity);
+        entity = attendance.saveAndFlush(entity);
+        organization.creditTour(entity);
         return new AttendanceRecord(entity.getId(), stop.getEvent().getId(), stop.getId(), participant.getId(),
                 participant.getFullName(), participant.getPhone(), entity.getStatus().name(), entity.getMethod().name(),
                 entity.getCheckedAt(), entity.getCheckedBy());
