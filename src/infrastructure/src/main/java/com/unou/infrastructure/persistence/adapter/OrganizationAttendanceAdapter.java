@@ -21,12 +21,51 @@ public class OrganizationAttendanceAdapter implements OrganizationAttendancePort
     private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
     private List<Sheet> sheets(long companyId, Long employeeId, LocalDate from, LocalDate to, int page, int size) {
+        if (employeeId != null) {
+            return db.sql("""
+                    select s.employee_id,e.full_name,s.work_date,s.check_in_at,s.check_out_at,s.mark,s.work_units,s.source
+                    from org_timesheet s join org_employee e on e.id=s.employee_id
+                    where s.company_id=? and s.employee_id=? and s.work_date>=? and s.work_date<?
+                    order by s.work_date limit ? offset ?
+                    """).params(companyId, employeeId, from, to, size, page * size).query(Sheet.class).list();
+        }
+        if (page == 0 || to.equals(from.plusDays(1))) {
+            return db.sql("""
+                    select s.employee_id,e.full_name,s.work_date,s.check_in_at,s.check_out_at,s.mark,s.work_units,s.source
+                    from (
+                        select employee_id,work_date,check_in_at,check_out_at,mark,work_units,source
+                        from org_timesheet where company_id=? and work_date>=? and work_date<?
+                        order by work_date,employee_id limit ? offset ?
+                    ) s join org_employee e on e.id=s.employee_id
+                    order by s.work_date,s.employee_id
+                    """).params(companyId, from, to, size, page * size).query(Sheet.class).list();
+        }
+        return monthlyPage(companyId, from, to, (long) page * size, size);
+    }
+
+    private List<Sheet> monthlyPage(long companyId, LocalDate from, LocalDate to, long skip, int size) {
         return db.sql("""
+                with days as (
+                    select work_date,count(*) n from org_timesheet
+                    where company_id=:cid and work_date>=:from and work_date<:to
+                    group by work_date
+                ), spans as (
+                    select work_date,n,cast(sum(n) over (order by work_date) as bigint) as last_row from days
+                ), bounds as (
+                    select min(work_date) first_day,max(work_date) last_day,min(last_row-n) preceding_rows
+                    from spans where last_row>:skip and last_row-n<:endRow
+                )
                 select s.employee_id,e.full_name,s.work_date,s.check_in_at,s.check_out_at,s.mark,s.work_units,s.source
-                from org_timesheet s join org_employee e on e.id=s.employee_id
-                where s.company_id=? and (?::bigint is null or s.employee_id=?) and s.work_date>=? and s.work_date<?
-                order by s.work_date,s.employee_id limit ? offset ?
-                """).params(companyId, employeeId, employeeId, from, to, size, page * size).query(Sheet.class).list();
+                from (
+                    select employee_id,work_date,check_in_at,check_out_at,mark,work_units,source
+                    from org_timesheet where company_id=:cid
+                      and work_date between (select first_day from bounds) and (select last_day from bounds)
+                    order by work_date,employee_id limit :size offset (:skip-(select preceding_rows from bounds))
+                ) s join org_employee e on e.id=s.employee_id
+                order by s.work_date,s.employee_id
+                """).param("cid", companyId).param("from", from).param("to", to)
+                .param("skip", skip).param("endRow", skip + size).param("size", size)
+                .query(Sheet.class).list();
     }
 
     @Override
@@ -132,8 +171,9 @@ public class OrganizationAttendanceAdapter implements OrganizationAttendancePort
     @Override
     public List<Leave> requests(long companyId, int page, int size) {
         return db.sql("""
-                select id,employee_id,kind,from_at,to_at,reason,status,approve_note from org_leave_request
-                where company_id=? order by id desc limit ? offset ?
+                select r.id,r.employee_id,r.kind,r.from_at,r.to_at,r.reason,r.status,r.approve_note
+                from (select id from org_leave_request where company_id=? order by id desc limit ? offset ?) page
+                join org_leave_request r on r.id=page.id order by page.id desc
                 """).params(companyId, size, page * size).query(Leave.class).list();
     }
 

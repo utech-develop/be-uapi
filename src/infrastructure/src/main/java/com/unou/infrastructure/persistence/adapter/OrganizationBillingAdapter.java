@@ -122,16 +122,20 @@ public class OrganizationBillingAdapter implements OrganizationBillingPort {
         return db.sql("""
                 select p.id,p.order_id,o.code,o.kind,p.method,p.amount,p.paid_at,o.expires_at,
                        case when p.status='PENDING' and o.expires_at<=now() then 'EXPIRED' else p.status end status
-                from org_payment p join org_order o on o.id=p.order_id
-                where p.company_id=? order by p.id desc limit ? offset ?
+                from (select id from org_payment where company_id=? order by id desc limit ? offset ?) page
+                join org_payment p on p.id=page.id
+                join org_order o on o.id=p.order_id
+                order by page.id desc
                 """).params(companyId, size, page * size).query(Payment.class).list();
     }
 
     @Override
     public List<Invoice> invoices(long companyId, int page, int size) {
         return db.sql("""
-                select id,order_id,invoice_series,invoice_no,buyer_name,buyer_tax_code,amount,vat_amount,total_amount,status,file_url
-                from org_invoice where company_id=? order by id desc limit ? offset ?
+                select i.id,i.order_id,i.invoice_series,i.invoice_no,i.buyer_name,i.buyer_tax_code,
+                       i.amount,i.vat_amount,i.total_amount,i.status,i.file_url
+                from (select id from org_invoice where company_id=? order by id desc limit ? offset ?) page
+                join org_invoice i on i.id=page.id order by page.id desc
                 """).params(companyId, size, page * size).query(Invoice.class).list();
     }
 

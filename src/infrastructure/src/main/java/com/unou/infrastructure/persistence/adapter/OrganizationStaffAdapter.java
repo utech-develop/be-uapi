@@ -186,14 +186,29 @@ public class OrganizationStaffAdapter implements OrganizationStaffPort {
     @Override
     public List<Schedule> calendar(long companyId, Long employeeId, YearMonth month, int page, int size) {
         var start = month.atDay(1).atStartOfDay(ZoneId.of("Asia/Ho_Chi_Minh"));
+        var from = start.toOffsetDateTime();
+        var to = start.plusMonths(1).toOffsetDateTime();
+        if (employeeId != null) {
+            return db.sql("""
+                    select s.id,s.employee_id,e.full_name,s.kind,s.title,s.start_at,s.end_at,s.event_id,t.name event_name
+                    from org_work_schedule s join org_employee e on e.id=s.employee_id
+                    left join trv_event t on t.id=s.event_id
+                    where s.company_id=? and s.employee_id=? and s.period && tstzrange(?,?)
+                    order by s.start_at,s.id limit ? offset ?
+                    """).params(companyId, employeeId, from, to, size, page * size).query(Schedule.class).list();
+        }
         return db.sql("""
                 select s.id,s.employee_id,e.full_name,s.kind,s.title,s.start_at,s.end_at,s.event_id,t.name event_name
-                from org_work_schedule s join org_employee e on e.id=s.employee_id
+                from (
+                    select id,start_at from org_work_schedule
+                    where company_id=? and start_at<? and end_at>?
+                    order by start_at,id limit ? offset ?
+                ) page
+                join org_work_schedule s on s.id=page.id
+                join org_employee e on e.id=s.employee_id
                 left join trv_event t on t.id=s.event_id
-                where s.company_id=? and (?::bigint is null or s.employee_id=?)
-                and s.start_at<? and s.end_at>? order by s.start_at,s.id limit ? offset ?
-                """).params(companyId, employeeId, employeeId, start.plusMonths(1).toOffsetDateTime(),
-                        start.toOffsetDateTime(), size, page * size).query(Schedule.class).list();
+                order by page.start_at,page.id
+                """).params(companyId, to, from, size, page * size).query(Schedule.class).list();
     }
 
     @Override
