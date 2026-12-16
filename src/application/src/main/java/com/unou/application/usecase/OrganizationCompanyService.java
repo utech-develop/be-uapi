@@ -1,13 +1,19 @@
 package com.unou.application.usecase;
 
-import com.unou.application.dto.command.OrganizationCommands.*;
-import com.unou.application.dto.result.OrganizationResults.*;
-import java.util.List;
-import java.time.YearMonth;
+import com.unou.application.dto.command.OrganizationCommands.Decision;
+import com.unou.application.dto.command.OrganizationCommands.DocumentForm;
+import com.unou.application.dto.command.OrganizationCommands.Profile;
+import com.unou.application.dto.command.OrganizationCommands.SettingForm;
+import com.unou.application.dto.result.OrganizationResults.Company;
+import com.unou.application.dto.result.OrganizationResults.Document;
+import com.unou.application.dto.result.OrganizationResults.Id;
+import com.unou.application.dto.result.OrganizationResults.Setting;
+import com.unou.application.exception.ApplicationException;
+import com.unou.application.exception.ResourceNotFoundException;
 import com.unou.application.port.in.OrganizationCompanyUseCase;
 import com.unou.application.port.out.OrganizationCompanyPort;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
-import com.unou.application.exception.ApplicationException;
 import org.springframework.transaction.annotation.Transactional;
 
 @RequiredArgsConstructor
@@ -17,25 +23,31 @@ public class OrganizationCompanyService implements OrganizationCompanyUseCase {
     @Override
     @Transactional
     public Id createCompany(Profile form) {
-        return port.createCompany(form);
+        var company = port.createCompany(form);
+        if (port.insertOwner(company.id(), form.actorUserId()) != 1)
+            throw new ApplicationException("Không thể tạo chủ doanh nghiệp");
+        return company;
     }
 
     @Override
     @Transactional(readOnly = true)
     public Company profile(long companyId) {
-        return port.profile(companyId);
+        return port.profile(companyId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy doanh nghiệp"));
     }
 
     @Override
     @Transactional
     public Id updateProfile(long companyId, Profile form) {
-        return port.updateProfile(companyId, form);
+        return port.updateProfile(companyId, form)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy doanh nghiệp"));
     }
 
     @Override
     @Transactional
     public Id submitDocument(long companyId, DocumentForm form) {
-        return port.submitDocument(companyId, form);
+        if (port.markPending(companyId) == 0) throw new ResourceNotFoundException("Doanh nghiệp chưa hoạt động");
+        return port.insertDocument(companyId, form);
     }
 
     @Override
@@ -56,7 +68,12 @@ public class OrganizationCompanyService implements OrganizationCompanyUseCase {
         if (!form.approved() && (form.note() == null || form.note().isBlank())) {
             throw new ApplicationException("Cần lý do từ chối");
         }
-        return port.verify(companyId, form);
+        int changed = port.reviewCompany(companyId, form, form.approved() ? "VERIFIED" : "REJECTED");
+        if (changed == 0) throw new ApplicationException("Hồ sơ không chờ duyệt");
+        if (form.approved() && port.hasExpiredDocuments(companyId)) throw new ApplicationException("Giấy tờ đã hết hạn");
+        if (port.reviewDocuments(companyId, form, form.approved() ? "APPROVED" : "REJECTED") == 0)
+            throw new ApplicationException("Không có giấy tờ chờ duyệt");
+        return new Id(companyId);
     }
 
     @Override

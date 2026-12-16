@@ -1,6 +1,6 @@
 package com.unou.infrastructure.persistence.adapter.travel;
 
-import com.unou.infrastructure.persistence.adapter.OrganizationEvents;
+import com.unou.application.port.in.OrganizationEventUseCase;
 
 import com.unou.application.dto.command.CreateEventCommand;
 import com.unou.application.exception.ResourceNotFoundException;
@@ -21,7 +21,7 @@ import java.util.Optional;
 @Component
 @RequiredArgsConstructor
 public class EventPersistenceAdapter implements EventRepositoryPort {
-    private final OrganizationEvents organization;
+    private final OrganizationEventUseCase organization;
     private final EventJpaRepository events;
     private final TourDepartureJpaRepository departures;
 

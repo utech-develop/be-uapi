@@ -1,6 +1,6 @@
 package com.unou.infrastructure.persistence.adapter.travel;
 
-import com.unou.infrastructure.persistence.adapter.OrganizationEvents;
+import com.unou.application.port.in.OrganizationEventUseCase;
 
 import com.unou.application.dto.command.MarkAttendanceCommand;
 import com.unou.application.exception.ApplicationException;
@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 @Component
 @RequiredArgsConstructor
 public class AttendancePersistenceAdapter implements AttendancePort {
-    private final OrganizationEvents organization;
+    private final OrganizationEventUseCase organization;
     private final EventAttendanceJpaRepository attendance;
     private final EventParticipantJpaRepository participants;
     private final EventStopJpaRepository stops;

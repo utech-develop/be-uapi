@@ -38,7 +38,7 @@ class OrganizationTest {
     }
 
     @Test void rejectMixedPurchase() {
-        assertThrows(ApplicationException.class, () -> new OrganizationBillingService(null)
+        assertThrows(ApplicationException.class, () -> new OrganizationBillingService(null, null)
                 .order(1, new Purchase("CARD", 1L, "MONTH", 1)));
     }
 
