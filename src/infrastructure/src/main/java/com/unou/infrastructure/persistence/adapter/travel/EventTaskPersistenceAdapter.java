@@ -1,12 +1,13 @@
 package com.unou.infrastructure.persistence.adapter.travel;
 
-import com.unou.infrastructure.persistence.adapter.OrganizationEvents;
+import com.unou.application.port.in.OrganizationEventUseCase;
 
 import com.unou.application.dto.command.ChangeEventTaskStatusCommand;
 import com.unou.application.dto.command.CreateEventTaskCommand;
 import com.unou.application.dto.result.EventTaskResult;
 import com.unou.application.exception.ResourceNotFoundException;
 import com.unou.application.port.out.EventTaskPort;
+import com.unou.infrastructure.persistence.entity.travel.EventJpaEntity;
 import com.unou.infrastructure.persistence.entity.travel.EventTaskJpaEntity;
 import com.unou.infrastructure.persistence.entity.travel.enums.EventTaskStatus;
 import com.unou.infrastructure.persistence.repository.travel.EventJpaRepository;
@@ -21,7 +22,7 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor
 public class EventTaskPersistenceAdapter implements EventTaskPort {
-    private final OrganizationEvents organization;
+    private final OrganizationEventUseCase organization;
     private final EventTaskJpaRepository tasks;
     private final EventJpaRepository events;
     private final EventPhaseJpaRepository phases;
@@ -29,7 +30,7 @@ public class EventTaskPersistenceAdapter implements EventTaskPort {
     @Override @Transactional
     public EventTaskResult create(CreateEventTaskCommand c) {
         var event = events.findById(c.eventId()).orElseThrow(() -> new ResourceNotFoundException("Event not found"));
-        organization.schedule(event, c.assigneeId());
+        schedule(event, c.assigneeId());
         EventTaskJpaEntity task = new EventTaskJpaEntity(); task.setEvent(event);
         if (c.phaseId() != null) task.setPhase(phases.findByIdAndEvent_Id(c.phaseId(), c.eventId())
                 .orElseThrow(() -> new ResourceNotFoundException("Event phase not found")));
@@ -44,7 +45,7 @@ public class EventTaskPersistenceAdapter implements EventTaskPort {
                 .orElseThrow(() -> new ResourceNotFoundException("Event task not found"));
         EventTaskStatus status = EventTaskStatus.valueOf(c.status());
         if (task.getStatus() == EventTaskStatus.DONE && status != EventTaskStatus.DONE) {
-            organization.schedule(task.getEvent(), task.getAssigneeId());
+            schedule(task.getEvent(), task.getAssigneeId());
         }
         task.setStatus(status); task.setDoneAt(status == EventTaskStatus.DONE ? Instant.now() : null); task.setUpdatedBy(c.actorUserId());
         return toResult(tasks.save(task));
@@ -54,6 +55,11 @@ public class EventTaskPersistenceAdapter implements EventTaskPort {
         if (!events.existsById(eventId)) throw new ResourceNotFoundException("Event not found");
         return tasks.findByEvent_IdOrderByDueAtAsc(eventId).stream().map(this::toResult).toList();
     }
+    private void schedule(EventJpaEntity event, Long employeeId) {
+        organization.schedule(event.getCompanyId(), employeeId, event.getId(), event.getName(),
+                event.getStartAt(), event.getEndAt());
+    }
+
     private EventTaskResult toResult(EventTaskJpaEntity t) {
         return new EventTaskResult(t.getId(), t.getEvent().getId(), t.getPhase() == null ? null : t.getPhase().getId(), t.getTitle(),
                 t.getAssigneeId(), t.getDueAt(), t.getStatus().name(), t.getDoneAt());

@@ -12,7 +12,7 @@ import com.unou.application.dto.result.ParticipantResult;
 import com.unou.application.exception.ApplicationException;
 import com.unou.application.exception.ResourceNotFoundException;
 import com.unou.application.port.out.EventOperationsPort;
-import com.unou.infrastructure.persistence.adapter.OrganizationEvents;
+import com.unou.application.port.in.OrganizationEventUseCase;
 import com.unou.infrastructure.persistence.entity.travel.enums.Gender;
 import com.unou.infrastructure.persistence.entity.travel.enums.TicketStatus;
 import com.unou.infrastructure.persistence.entity.travel.EventMemberJpaEntity;
@@ -34,7 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 @RequiredArgsConstructor
 public class EventOperationsPersistenceAdapter implements EventOperationsPort {
-    private final OrganizationEvents organization;
+    private final OrganizationEventUseCase organization;
     private final EventJpaRepository events;
     private final EventStopJpaRepository stops;
     private final EventParticipantJpaRepository participants;

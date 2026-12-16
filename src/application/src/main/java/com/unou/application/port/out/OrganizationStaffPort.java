@@ -1,28 +1,47 @@
 package com.unou.application.port.out;
 
-import com.unou.application.dto.command.OrganizationCommands.*;
-import com.unou.application.dto.result.OrganizationResults.*;
+import com.unou.application.dto.command.OrganizationCommands.Acceptance;
+import com.unou.application.dto.command.OrganizationCommands.Assignment;
+import com.unou.application.dto.command.OrganizationCommands.ChangeEmployee;
+import com.unou.application.dto.command.OrganizationCommands.Invite;
+import com.unou.application.dto.result.OrganizationResults.AssignmentKey;
+import com.unou.application.dto.result.OrganizationResults.Employee;
+import com.unou.application.dto.result.OrganizationResults.Id;
+import com.unou.application.dto.result.OrganizationResults.Invitation;
+import com.unou.application.dto.result.OrganizationResults.Schedule;
+import com.unou.application.dto.result.OrganizationResults.Task;
+import java.time.OffsetDateTime;
 import java.util.List;
-import java.time.YearMonth;
+import java.util.Optional;
 
-public interface OrganizationStaffPort {
-    Invitation invite(long companyId, Invite form);
+public interface OrganizationStaffPort extends OrganizationSchedulePort {
+    Optional<Long> lockActiveCompany(long companyId);
+
+    boolean exceedsStaffLimit(long companyId);
 
     List<Invitation> importEmployees(long companyId, List<Invite> rows);
 
-    Id accept(long companyId, Acceptance form);
+    Optional<Id> accept(long companyId, Acceptance form);
+
+    Optional<Employee> employee(long companyId, long employeeId);
 
     List<Employee> employees(long companyId, int page, int size);
 
-    Employee employee(long companyId, long employeeId);
-
-    Id changeEmployee(long companyId, long employeeId, ChangeEmployee form);
+    Optional<Id> changeEmployee(long companyId, long employeeId, ChangeEmployee form);
 
     List<Task> tasks(long companyId, long employeeId, int page, int size);
 
-    Id assign(long companyId, Assignment form);
+    int upsertMember(long companyId, Assignment form);
 
-    List<Schedule> calendar(long companyId, Long employeeId, YearMonth month, int page, int size);
+    Id insertSchedule(long companyId, Assignment form);
 
-    Id cancelSchedule(long companyId, long id);
+    List<Schedule> calendar(long companyId, Long employeeId, OffsetDateTime from, OffsetDateTime to, int page, int size);
+
+    Optional<AssignmentKey> lockSchedule(long companyId, long id);
+
+    boolean hasOpenTasks(AssignmentKey assignment);
+
+    void removeLastMembership(AssignmentKey assignment, long id);
+
+    void deleteSchedule(long companyId, long id);
 }

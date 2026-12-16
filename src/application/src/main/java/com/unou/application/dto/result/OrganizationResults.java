@@ -6,6 +6,10 @@ import java.math.BigDecimal;
 public final class OrganizationResults {
     private OrganizationResults() {}
 
+    public record AssignmentKey(long employeeId, Long eventId) {}
+
+    public record PaidOrder(long id, Long planId, String cycle, Integer smsQty) {}
+
     public record Id(long id) {}
 
     public record Company(long id,

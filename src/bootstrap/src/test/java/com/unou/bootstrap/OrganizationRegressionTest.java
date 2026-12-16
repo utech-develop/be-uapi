@@ -1,40 +1,55 @@
-package com.unou.infrastructure.persistence.adapter;
+package com.unou.bootstrap;
 
 import com.unou.application.dto.command.OrganizationCommands.*;
 import com.unou.application.exception.ScheduleConflictException;
-import org.flywaydb.core.Flyway;
+import com.unou.application.port.in.OrganizationAttendanceUseCase;
+import com.unou.application.port.in.OrganizationBillingUseCase;
+import com.unou.application.port.in.OrganizationCompanyUseCase;
+import com.unou.application.port.in.OrganizationEventUseCase;
+import com.unou.application.port.in.OrganizationStaffUseCase;
+import java.time.OffsetDateTime;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.springframework.boot.WebApplicationType;
+import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.jdbc.datasource.SingleConnectionDataSource;
-
-import java.sql.SQLException;
-import java.time.OffsetDateTime;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.support.DefaultTransactionDefinition;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @EnabledIfEnvironmentVariable(named = "ORG_TEST_PORT", matches = "[0-9]{1,5}")
 class OrganizationRegressionTest {
-    private static final String URL = "jdbc:postgresql://127.0.0.1:" + System.getenv("ORG_TEST_PORT") + "/org_test";
-    private static final String PASSWORD = System.getenv("ORG_TEST_PASSWORD");
     private static final OffsetDateTime START = OffsetDateTime.parse("2028-02-28T08:00:00+07:00");
-    private final SingleConnectionDataSource source = new SingleConnectionDataSource(URL, "postgres", PASSWORD, true);
-    private final JdbcClient db = JdbcClient.create(source);
-    private final OrganizationStaffAdapter staff = new OrganizationStaffAdapter(db);
-    private final OrganizationEvents events = new OrganizationEvents(db);
-    private final OrganizationAttendanceAdapter attendance = new OrganizationAttendanceAdapter(db);
+    private static ConfigurableApplicationContext context;
+    private PlatformTransactionManager transactions;
+    private TransactionStatus transaction;
+    private JdbcClient db;
+    private OrganizationStaffUseCase staff;
+    private OrganizationEventUseCase events;
+    private OrganizationAttendanceUseCase attendance;
     private long user;
     private long company;
     private long employee;
     private long event;
 
     @BeforeAll
-    static void migrate() {
-        Flyway.configure().dataSource(URL, "postgres", PASSWORD)
-                .locations("filesystem:../bootstrap/src/main/resources/db/migration").load().migrate();
+    static void start() {
+        context = new SpringApplicationBuilder(UnouApplication.class).web(WebApplicationType.NONE)
+                .run("--spring.profiles.active=local", "--spring.datasource.username=postgres",
+                        "--spring.datasource.password=" + System.getenv("ORG_TEST_PASSWORD"),
+                        "--spring.datasource.url=jdbc:postgresql://127.0.0.1:" + System.getenv("ORG_TEST_PORT") + "/org_test");
+    }
+
+    @AfterAll
+    static void stop() {
+        if (context != null) context.close();
     }
 
     private long number(String sql, Object... args) {
@@ -43,7 +58,12 @@ class OrganizationRegressionTest {
 
     @BeforeEach
     void prepare() {
-        source.setAutoCommit(false);
+        transactions = context.getBean(PlatformTransactionManager.class);
+        transaction = transactions.getTransaction(new DefaultTransactionDefinition());
+        db = context.getBean(JdbcClient.class);
+        staff = context.getBean(OrganizationStaffUseCase.class);
+        events = context.getBean(OrganizationEventUseCase.class);
+        attendance = context.getBean(OrganizationAttendanceUseCase.class);
         user = number("insert into sys_user(full_name,phone) values ('Guide','0901111111') returning id");
         company = number("insert into org_company(slug,name,owner_user_id) values ('org-test','Org',?) returning id", user);
         employee = number("""
@@ -57,10 +77,8 @@ class OrganizationRegressionTest {
     }
 
     @AfterEach
-    void rollback() throws SQLException {
-        try (source) {
-            source.getConnection().rollback();
-        }
+    void rollback() {
+        if (transaction != null) transactions.rollback(transaction);
     }
 
     private long assign() {
@@ -75,6 +93,31 @@ class OrganizationRegressionTest {
                 insert into trv_event_attendance(event_id,stop_id,participant_id,status,method,checked_at,checked_by)
                 values (?,?,?,'PRESENT','MANUAL',?,?) returning id
                 """, event, stop, guest, START, user);
+    }
+
+    @Test
+    void companyReadModelsMatchPendingSubmission() {
+        var companies = context.getBean(OrganizationCompanyUseCase.class);
+        var document = companies.submitDocument(company,
+                new DocumentForm("BUSINESS_REG", "https://example.org/doc", null, user));
+        var profile = companies.profile(company);
+        assertEquals("PENDING", profile.verifyStatus());
+        assertEquals(profile, companies.pending(0, 10).getFirst());
+        assertEquals(document.id(), companies.documents(company, 0, 10).getFirst().id());
+        assertTrue(companies.documents(company, 1, 10).isEmpty());
+    }
+
+    @Test
+    void planProjectionKeepsPricesAndExcludesPrivatePlans() {
+        var billing = context.getBean(OrganizationBillingUseCase.class);
+        long plan = number("insert into org_plan(code,name,price_month,price_year) values ('TEAM','Team',100,900) returning id");
+        db.sql("insert into org_plan(code,name,is_public) values ('INTERNAL','Internal',false)").update();
+        var plans = billing.plans(0, 10);
+        assertEquals(1, plans.size());
+        assertEquals(plan, plans.getFirst().id());
+        assertEquals(100, plans.getFirst().priceMonth());
+        assertEquals(900, plans.getFirst().priceYear());
+        assertNull(plans.getFirst().maxEmployees());
     }
 
     @Test

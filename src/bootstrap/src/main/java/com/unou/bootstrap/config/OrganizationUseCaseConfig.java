@@ -3,6 +3,8 @@ package com.unou.bootstrap.config;
 import com.unou.application.port.in.*;
 import com.unou.application.port.out.*;
 import com.unou.application.usecase.*;
+import java.math.BigDecimal;
+import org.springframework.core.env.Environment;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -24,7 +26,15 @@ public class OrganizationUseCaseConfig {
     }
 
     @Bean
-    OrganizationBillingUseCase organizationBilling(OrganizationBillingPort port) {
-        return new OrganizationBillingService(port);
+    OrganizationBillingUseCase organizationBilling(OrganizationBillingPort port, Environment env) {
+        var settings = new OrganizationBillingService.Settings(env.getProperty("org.vietqr-url", ""),
+                env.getProperty("org.card-url", ""), env.getProperty("org.sms-price", Long.class, 0L),
+                env.getProperty("org.vat-rate", BigDecimal.class, BigDecimal.TEN));
+        return new OrganizationBillingService(port, settings);
+    }
+
+    @Bean
+    OrganizationEventUseCase organizationEvent(OrganizationEventPort port) {
+        return new OrganizationEventService(port);
     }
 }
