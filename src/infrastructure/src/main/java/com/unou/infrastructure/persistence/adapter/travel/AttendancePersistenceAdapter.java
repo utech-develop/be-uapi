@@ -42,12 +42,15 @@ public class AttendancePersistenceAdapter implements AttendancePort {
         if (!Boolean.TRUE.equals(stop.getRequiresCheckin())) throw new ApplicationException("Check-in is disabled for this stop");
         EventAttendanceJpaEntity entity = attendance.findByStop_IdAndParticipant_Id(stop.getId(), participant.getId())
                 .orElseGet(EventAttendanceJpaEntity::new);
+        Long previousUser = entity.getCheckedBy();
+        Instant previousTime = entity.getCheckedAt();
         entity.setEvent(stop.getEvent()); entity.setStop(stop); entity.setParticipant(participant);
         entity.setStatus(AttendanceStatus.valueOf(command.status())); entity.setMethod(CheckinMethod.valueOf(command.method()));
         entity.setCheckedAt(Instant.now()); entity.setCheckedBy(command.checkedBy());
         if (entity.getId() == null) entity.setCreatedBy(command.checkedBy());
         entity.setUpdatedBy(command.checkedBy());
         entity = attendance.saveAndFlush(entity);
+        organization.recalculateTour(command.eventId(), previousUser, previousTime);
         organization.creditTour(entity);
         return new AttendanceRecord(entity.getId(), stop.getEvent().getId(), stop.getId(), participant.getId(),
                 participant.getFullName(), participant.getPhone(), entity.getStatus().name(), entity.getMethod().name(),

@@ -1,4 +1,4 @@
-package com.unou.presentation.rest.controller;
+package com.unou.presentation.rest.controller.organization.admin;
 
 import com.unou.application.dto.result.OrganizationResults.*;
 import com.unou.application.port.in.OrganizationStaffUseCase;
@@ -32,13 +32,6 @@ public class OrganizationStaffController {
             @PathVariable @Positive long companyId,
             @RequestParam("file") MultipartFile rows) {
         return service.importEmployees(companyId, sheet.read(rows));
-    }
-
-    @PostMapping("/{companyId}/invitations/accept")
-    public Id accept(
-            @PathVariable @Positive long companyId,
-            @Valid @RequestBody AcceptanceRequest form) {
-        return service.accept(companyId, form.command());
     }
 
     @GetMapping("/{companyId}/employees")

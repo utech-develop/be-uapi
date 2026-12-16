@@ -10,12 +10,6 @@ import org.springframework.context.annotation.Configuration;
 
 import java.util.List;
 
-/**
- * Chia Swagger UI theo nhóm tính năng (ô "Select a definition").
- * Controller được sắp theo vai trò dưới {@code rest.controller.travel.admin/customer};
- * các controller có endpoint dùng chung được lọc theo operation trong từng tài liệu.
- * Thêm nhóm mới (Khám phá, Doanh nghiệp, Hệ thống) khi có controller trong package tương ứng.
- */
 @Configuration
 public class OpenApiConfig {
 
@@ -82,6 +76,24 @@ public class OpenApiConfig {
             default -> { return; }
         }
         if (pathItem.readOperations().isEmpty()) openApi.getPaths().remove(path);
+    }
+
+    @Bean
+    public GroupedOpenApi organizationAdminApi() {
+        return GroupedOpenApi.builder()
+                .group("organization-admin")
+                .displayName("3. Doanh nghiệp (admin)")
+                .packagesToScan(CONTROLLER + ".organization.admin")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi organizationCustomerApi() {
+        return GroupedOpenApi.builder()
+                .group("organization-customer")
+                .displayName("3. Doanh nghiệp (customer)")
+                .packagesToScan(CONTROLLER + ".organization.customer")
+                .build();
     }
 
     @Bean

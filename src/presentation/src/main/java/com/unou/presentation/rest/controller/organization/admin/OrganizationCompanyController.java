@@ -1,9 +1,8 @@
-package com.unou.presentation.rest.controller;
+package com.unou.presentation.rest.controller.organization.admin;
 
 import com.unou.presentation.rest.request.OrganizationRequests.*;
 import com.unou.application.dto.result.OrganizationResults.*;
 import java.util.List;
-import java.time.YearMonth;
 import com.unou.application.port.in.OrganizationCompanyUseCase;
 import lombok.RequiredArgsConstructor;
 import jakarta.validation.Valid;
@@ -15,12 +14,6 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/companies")
 public class OrganizationCompanyController {
     private final OrganizationCompanyUseCase service;
-
-    @PostMapping
-    public Id createCompany(
-            @Valid @RequestBody ProfileRequest form) {
-        return service.createCompany(form.command());
-    }
 
     @GetMapping("/{companyId}")
     public Company profile(

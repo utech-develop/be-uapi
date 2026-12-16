@@ -30,15 +30,24 @@ public class OrganizationBillingAdapter implements OrganizationBillingPort {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy doanh nghiệp hoạt động"));
     }
 
+    private void validateLimits(long companyId, Plan plan, Balance usage) {
+        if ((plan.maxEmployees() != null && usage.employees() > plan.maxEmployees())
+                || (plan.maxActiveEvents() != null && usage.activeEvents() > plan.maxActiveEvents())
+                || (plan.maxParticipantsPerEvent() != null && db.sql("""
+                    select exists(select 1 from trv_event t join trv_event_participant p on p.event_id=t.id
+                        where t.company_id=? and t.status in ('DRAFT','UPCOMING','ONGOING')
+                        group by t.id having count(*)>?)
+                    """).params(companyId, plan.maxParticipantsPerEvent()).query(Boolean.class).single()))
+            throw new ApplicationException("Đang sử dụng vượt hạn mức gói mới");
+    }
+
     private int activate(long companyId, PaidOrder order) {
         var plan = db.sql("""
                 select id,code,name,price_month,price_year,max_employees,max_active_events,
                        max_participants_per_event,sms_per_month from org_plan where id=?
                 """).param(order.planId()).query(Plan.class).single();
         var usage = subscription(companyId);
-        if ((plan.maxEmployees() != null && usage.employees() > plan.maxEmployees())
-                || (plan.maxActiveEvents() != null && usage.activeEvents() > plan.maxActiveEvents()))
-            throw new ApplicationException("Đang sử dụng vượt hạn mức gói mới");
+        validateLimits(companyId, plan, usage);
         LocalDate today = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
         LocalDate start = order.planId().equals(usage.planId()) ? usage.endDate().plusDays(1) : today;
         LocalDate end = "YEAR".equals(order.cycle()) ? start.plusYears(1) : start.plusMonths(1);
@@ -81,10 +90,18 @@ public class OrganizationBillingAdapter implements OrganizationBillingPort {
         String gateway = env.getProperty("VIETQR".equals(form.method()) ? "org.vietqr-url" : "org.card-url", "");
         if (!gateway.startsWith("https://")) throw new ApplicationException("Chưa cấu hình cổng thanh toán");
         boolean sms = form.smsQty() != null;
-        long unit = sms ? env.getProperty("org.sms-price", Long.class, 0L) : db.sql("""
-                select case when ?='YEAR' then price_year else price_month end from org_plan where id=? and is_public
-                """).params(form.cycle(), form.planId()).query(Long.class).optional()
-                .orElseThrow(() -> new ApplicationException("Gói không hợp lệ"));
+        long unit;
+        if (sms) {
+            unit = env.getProperty("org.sms-price", Long.class, 0L);
+        } else {
+            var plan = db.sql("""
+                    select id,code,name,price_month,price_year,max_employees,max_active_events,
+                           max_participants_per_event,sms_per_month from org_plan where id=? and is_public
+                    """).param(form.planId()).query(Plan.class).optional()
+                    .orElseThrow(() -> new ApplicationException("Gói không hợp lệ"));
+            validateLimits(companyId, plan, subscription(companyId));
+            unit = "YEAR".equals(form.cycle()) ? plan.priceYear() : plan.priceMonth();
+        }
         if (unit < 0 || (sms && unit == 0)) throw new ApplicationException("Chưa cấu hình đơn giá");
         BigDecimal rate = env.getProperty("org.vat-rate", BigDecimal.class, BigDecimal.TEN);
         var price = OrderPrice.quote(unit, sms ? form.smsQty() : 1, rate);

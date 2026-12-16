@@ -95,6 +95,7 @@ public class EventOperationsPersistenceAdapter implements EventOperationsPort {
     @Override @Transactional
     public EventMemberResult addMember(AddEventMemberCommand c) {
         var event = events.findById(c.eventId()).orElseThrow(() -> new ResourceNotFoundException("Event not found"));
+        organization.validateMember(event.getCompanyId(), c.userId(), c.employeeId(), c.roleId());
         if (members.existsByEvent_IdAndUserId(c.eventId(), c.userId())) throw new ApplicationException("User is already assigned to this event");
         EventMemberJpaEntity m = new EventMemberJpaEntity(); m.setEvent(event); m.setUserId(c.userId());
         m.setEmployeeId(c.employeeId()); m.setRoleId(c.roleId()); m.setCreatedBy(c.actorUserId()); m.setUpdatedBy(c.actorUserId());

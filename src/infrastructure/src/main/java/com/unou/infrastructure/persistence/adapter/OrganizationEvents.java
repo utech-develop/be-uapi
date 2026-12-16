@@ -6,6 +6,8 @@ import com.unou.infrastructure.persistence.entity.travel.EventAttendanceJpaEntit
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 
 @Component
@@ -30,6 +32,18 @@ public class OrganizationEvents {
             throw new ApplicationException("Đã đạt hạn mức sự kiện hoặc người tham gia");
     }
 
+    public void validateMember(Long companyId, Long userId, Long employeeId, Long roleId) {
+        if (employeeId == null && roleId == null) return;
+        if (companyId == null || !db.sql("""
+                select (?::bigint is null or exists(
+                    select 1 from org_employee where id=? and company_id=? and user_id=? and status='ACTIVE'))
+                and (?::bigint is null or exists(
+                    select 1 from org_event_role where id=? and company_id=?))
+                """).params(employeeId, employeeId, companyId, userId, roleId, roleId, companyId)
+                .query(Boolean.class).single())
+            throw new ApplicationException("Nhân viên, tài khoản hoặc vai trò không thuộc doanh nghiệp của sự kiện");
+    }
+
     public void schedule(EventJpaEntity event, Long employeeId) {
         if (employeeId == null) return;
         if (event.getCompanyId() == null) throw new ApplicationException("Sự kiện không thuộc doanh nghiệp");
@@ -44,6 +58,36 @@ public class OrganizationEvents {
                  where not exists(select 1 from org_work_schedule where employee_id=? and event_id=?)
                 """).params(event.getCompanyId(), employeeId, event.getName(), start, end, event.getId(),
                         employeeId, event.getId()).update();
+    }
+
+    public void recalculateTour(Long eventId, Long userId, Instant checkedAt) {
+        if (checkedAt == null || userId == null) return;
+        var start = checkedAt.atZone(ZoneId.of("Asia/Ho_Chi_Minh")).toLocalDate()
+                .atStartOfDay(ZoneId.of("Asia/Ho_Chi_Minh"));
+        var employee = db.sql("""
+                select e.id from org_employee e join trv_event t on t.company_id=e.company_id
+                where t.id=? and t.kind='TOUR' and e.user_id=? for update of e
+                """).params(eventId, userId).query(Long.class).optional();
+        if (employee.isEmpty()) return;
+        db.sql("""
+                with marks as (
+                    select a.event_id,a.checked_at from trv_event_attendance a
+                    join trv_event t on t.id=a.event_id
+                    join org_employee e on e.company_id=t.company_id and e.id=? and e.user_id=a.checked_by
+                    join trv_event_member m on m.event_id=t.id and m.user_id=e.user_id
+                    where a.checked_by=? and a.checked_at>=? and a.checked_at<?
+                      and t.kind='TOUR' and t.status<>'CANCELLED' and a.status in ('PRESENT','LATE')
+                ), refreshed as (
+                    update org_timesheet set check_in_at=(select min(checked_at) from marks),
+                        check_out_at=(select max(checked_at) from marks),
+                        event_id=(select event_id from marks order by checked_at desc,event_id limit 1),updated_at=now()
+                    where employee_id=? and work_date=? and source='TOUR_ATTENDANCE' and not locked
+                      and exists(select 1 from marks) returning id
+                )
+                delete from org_timesheet where employee_id=? and work_date=? and source='TOUR_ATTENDANCE'
+                  and not locked and not exists(select 1 from marks)
+                """).params(employee.get(), userId, start.toOffsetDateTime(), start.plusDays(1).toOffsetDateTime(),
+                        employee.get(), start.toLocalDate(), employee.get(), start.toLocalDate()).update();
     }
 
     public void creditTour(EventAttendanceJpaEntity attendance) {

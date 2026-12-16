@@ -48,5 +48,10 @@
             <artifactId>fastexcel-reader</artifactId>
             <version>0.19.0</version>
         </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 </project>

@@ -24,16 +24,19 @@ public class OrganizationStaffAdapter implements OrganizationStaffPort {
             from org_employee where company_id=?
             """;
 
-    private void checkCapacity(long companyId, int additions) {
+    private void lockCompany(long companyId) {
         db.sql("select id from org_company where id=? and status='ACTIVE' for update")
                 .param(companyId).query(Long.class).optional()
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy doanh nghiệp hoạt động"));
+    }
+
+    private void checkCapacity(long companyId) {
         if (db.sql("""
                 select exists(select 1 from org_subscription s join org_plan p on p.id=s.plan_id
                   where s.company_id=? and s.status in ('ACTIVE','TRIAL')
                   and (now() at time zone 'Asia/Ho_Chi_Minh')::date between s.start_date and s.end_date
-                  and p.max_employees < ? + (select count(*) from org_employee where company_id=? and status <> 'LEFT'))
-                """).params(companyId, additions, companyId).query(Boolean.class).single())
+                  and p.max_employees < (select count(*) from org_employee where company_id=? and status <> 'LEFT'))
+                """).params(companyId, companyId).query(Boolean.class).single())
             throw new ApplicationException("Vượt hạn mức nhân sự");
     }
 
@@ -44,30 +47,54 @@ public class OrganizationStaffAdapter implements OrganizationStaffPort {
 
     @Override
     public List<Invitation> importEmployees(long companyId, List<Invite> rows) {
-        checkCapacity(companyId, rows.size());
+        if (rows.stream().map(Invite::phone).distinct().count() != rows.size()
+                || rows.stream().map(Invite::code).distinct().count() != rows.size())
+            throw new ApplicationException("Trùng mã hoặc số điện thoại trong danh sách");
+        lockCompany(companyId);
         var args = new ArrayList<Object>();
         for (var row : rows) {
             Collections.addAll(args, row.code(), row.fullName().strip(), row.phone(), row.email(), row.role(),
                     row.departmentId(), row.positionId(), UUID.randomUUID().toString().replace("-", ""));
         }
         String values = String.join(",", Collections.nCopies(rows.size(), "(?,?,?,?,?,?::bigint,?::bigint,?)"));
-        Collections.addAll(args, companyId, companyId, companyId, companyId, companyId);
+        args.add(companyId);
         var invites = db.sql("""
                 with input(code,name,phone,email,role,dept,pos,token) as (values %s),
-                staff as (
+                company as (select ?::bigint cid),
+                valid as (
+                    select i.*,c.cid from input i cross join company c
+                     where (dept is null or exists(select 1 from org_department where id=i.dept and company_id=c.cid))
+                       and (pos is null or exists(select 1 from org_position where id=i.pos and company_id=c.cid))
+                ),
+                expired as (
+                    update org_employee_invite v set status='EXPIRED',updated_at=now()
+                    from valid i where v.company_id=i.cid and v.phone=i.phone
+                    and v.status='PENDING' and v.expires_at<=now()
+                    returning v.employee_id
+                ),
+                renewed as (
+                    update org_employee e set code=i.code,full_name=i.name,email=i.email,
+                        access_role=i.role,department_id=i.dept,position_id=i.pos,updated_at=now()
+                    from valid i where e.company_id=i.cid and e.phone=i.phone and e.status='INVITED'
+                        and e.id in (select employee_id from expired)
+                        and not exists(select 1 from org_employee_invite v where v.employee_id=e.id
+                                       and v.status='PENDING' and v.expires_at>now())
+                    returning e.id,e.code
+                ),
+                added as (
                     insert into org_employee(company_id,code,full_name,phone,email,access_role,department_id,position_id)
-                    select ?,code,name,phone,email,role,dept,pos from input i
-                     where (dept is null or exists(select 1 from org_department where id=i.dept and company_id=?))
-                       and (pos is null or exists(select 1 from org_position where id=i.pos and company_id=?))
-                       and not exists(select 1 from org_employee e where e.company_id=? and e.phone=i.phone and e.status<>'LEFT')
+                    select cid,code,name,phone,email,role,dept,pos from valid i
+                     where not exists(select 1 from org_employee e where e.company_id=i.cid and e.phone=i.phone and e.status<>'LEFT')
                     returning id,code
-                )
+                ),
+                staff as (select * from added union all select * from renewed)
                 insert into org_employee_invite(company_id,employee_id,phone,email,token,expires_at)
-                select ?,s.id,i.phone,i.email,i.token,now()+interval '7 days' from staff s join input i using(code)
+                select i.cid,s.id,i.phone,i.email,i.token,now()+interval '7 days' from staff s join valid i using(code)
                 returning employee_id,token
                 """.formatted(values)).params(args).query(Invitation.class).list();
-        if (invites.size() != rows.size() || rows.stream().map(Invite::phone).distinct().count() != rows.size())
+        if (invites.size() != rows.size())
             throw new ApplicationException("Trùng số điện thoại hoặc phòng ban, chức danh không hợp lệ");
+        checkCapacity(companyId);
         return invites;
     }
 

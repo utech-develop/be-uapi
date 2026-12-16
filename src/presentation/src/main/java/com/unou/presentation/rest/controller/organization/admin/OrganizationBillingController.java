@@ -1,4 +1,4 @@
-package com.unou.presentation.rest.controller;
+package com.unou.presentation.rest.controller.organization.admin;
 
 import com.unou.application.dto.result.OrganizationResults.*;
 import com.unou.application.exception.ApplicationException;
@@ -8,7 +8,6 @@ import jakarta.validation.constraints.*;
 import jakarta.validation.Valid;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.time.YearMonth;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.env.Environment;
@@ -29,13 +28,6 @@ public class OrganizationBillingController {
                 key.getBytes(StandardCharsets.UTF_8))) {
             throw new ApplicationException("Không xác thực được giao dịch");
         }
-    }
-
-    @GetMapping("/plans")
-    public List<Plan> plans(
-            @RequestParam(defaultValue = "0") @Min(0) @Max(100000) int page,
-            @RequestParam(defaultValue = "50") @Min(1) @Max(100) int size) {
-        return service.plans(page, size);
     }
 
     @GetMapping("/{companyId}/subscription")

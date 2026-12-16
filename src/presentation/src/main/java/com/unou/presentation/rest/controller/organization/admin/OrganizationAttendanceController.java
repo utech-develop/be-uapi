@@ -1,4 +1,4 @@
-package com.unou.presentation.rest.controller;
+package com.unou.presentation.rest.controller.organization.admin;
 
 import com.unou.application.dto.result.OrganizationResults.*;
 import com.unou.application.port.in.OrganizationAttendanceUseCase;
@@ -30,14 +30,6 @@ public class OrganizationAttendanceController {
         return service.changePolicy(companyId, form.command());
     }
 
-    @PostMapping("/{companyId}/employees/{employeeId}/clock")
-    public Id clock(
-            @PathVariable @Positive long companyId,
-            @PathVariable @Positive long employeeId,
-            @Valid @RequestBody PunchRequest form) {
-        return service.clock(companyId, employeeId, form.command());
-    }
-
     @GetMapping("/{companyId}/attendance/today")
     public List<Sheet> today(
             @PathVariable @Positive long companyId,
@@ -63,14 +55,6 @@ public class OrganizationAttendanceController {
             @PathVariable @Positive long employeeId,
             @Valid @RequestBody CorrectionRequest form) {
         return service.correct(companyId, employeeId, form.command());
-    }
-
-    @PostMapping("/{companyId}/employees/{employeeId}/requests")
-    public Id request(
-            @PathVariable @Positive long companyId,
-            @PathVariable @Positive long employeeId,
-            @Valid @RequestBody LeaveFormRequest form) {
-        return service.request(companyId, employeeId, form.command());
     }
 
     @GetMapping("/{companyId}/requests")
