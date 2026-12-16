@@ -1,6 +1,6 @@
 package com.unou.infrastructure.persistence.entity.organization.enums;
 
-/** Doanh nghiệp đang hoạt động hay bị khoá. */
+/** Trạng thái doanh nghiệp: hoạt động, bị quản trị khoá, đã đóng. */
 public enum CompanyStatus {
-    ACTIVE, LOCKED
+    ACTIVE, SUSPENDED, CLOSED
 }

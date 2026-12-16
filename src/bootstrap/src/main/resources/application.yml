@@ -31,7 +31,7 @@ server:
 
 springdoc:
   swagger-ui:
-    urls-primary-name: travel   # nhóm mở sẵn trên Swagger UI (xem presentation/config/OpenApiConfig)
+    urls-primary-name: travel-customer   # nhóm mở sẵn trên Swagger UI (xem presentation/config/OpenApiConfig)
 
 management:
   endpoints:
