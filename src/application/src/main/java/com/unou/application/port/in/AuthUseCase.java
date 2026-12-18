@@ -11,6 +11,6 @@ public interface AuthUseCase {
                                  String platform, String deviceName, String ip, String userAgent);
     OtpRequestResult requestAdminOtp(String phone, String ip);
     AuthResult verifyAdminOtp(String phone, String code, String platform, String deviceName, String ip, String userAgent);
-    AuthResult refresh(String refreshToken);
-    void logout(String refreshToken);
+    AuthResult refresh(String refreshToken, String expectedAccountType);
+    void logout(String refreshToken, String expectedAccountType);
 }

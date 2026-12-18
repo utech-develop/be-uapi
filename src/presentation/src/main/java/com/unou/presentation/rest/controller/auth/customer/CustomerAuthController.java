@@ -4,6 +4,7 @@ import com.unou.application.dto.result.AuthResult;
 import com.unou.application.port.in.AuthUseCase;
 import com.unou.presentation.rest.request.auth.customer.CustomerOtpRequest;
 import com.unou.presentation.rest.request.auth.customer.CustomerOtpVerifyRequest;
+import com.unou.presentation.rest.request.auth.session.RefreshTokenRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
@@ -36,5 +37,18 @@ public class CustomerAuthController {
     @GetMapping("/me")
     public AuthResult.Account me(@RequestAttribute("authenticatedUserId") long userId) {
         return auth.me(userId);
+    }
+
+    @Operation(summary = "Gia hạn phiên đăng nhập khách hàng")
+    @PostMapping("/session/refresh")
+    public AuthResult refresh(@Valid @RequestBody RefreshTokenRequest request) {
+        return auth.refresh(request.refreshToken(), "CUSTOMER");
+    }
+
+    @Operation(summary = "Đăng xuất tài khoản khách hàng")
+    @PostMapping("/session/logout")
+    @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
+    public void logout(@Valid @RequestBody RefreshTokenRequest request) {
+        auth.logout(request.refreshToken(), "CUSTOMER");
     }
 }
