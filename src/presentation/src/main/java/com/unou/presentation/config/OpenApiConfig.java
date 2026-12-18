@@ -33,7 +33,7 @@ public class OpenApiConfig {
     @Bean
     public GroupedOpenApi authAdminApi() {
         return GroupedOpenApi.builder().group("auth-admin")
-                .displayName("0. TÃ i khoáº£n quáº£n trá»‹")
+                .displayName("0. Tài khoản quản trị")
                 .packagesToScan(CONTROLLER + ".auth.admin")
                 .pathsToMatch("/api/v1/auth/admin/**")
                 .build();
@@ -42,7 +42,7 @@ public class OpenApiConfig {
     @Bean
     public GroupedOpenApi authCustomerApi() {
         return GroupedOpenApi.builder().group("auth-customer")
-                .displayName("0. TÃ i khoáº£n khÃ¡ch hÃ ng")
+                .displayName("0. Tài khoản khách hàng")
                 .packagesToScan(CONTROLLER + ".auth.customer")
                 .pathsToMatch("/api/v1/auth/customer/**")
                 .build();
@@ -52,7 +52,7 @@ public class OpenApiConfig {
     @Bean
     public GroupedOpenApi systemAdminApi() {
         return GroupedOpenApi.builder().group("system-admin")
-                .displayName("4. Há»‡ thá»‘ng (quáº£n trá»‹)")
+                .displayName("4. Hệ thống (quản trị)")
                 .packagesToScan(CONTROLLER + ".system.admin")
                 .pathsToMatch("/api/v1/system/admin/**")
                 .build();
@@ -61,7 +61,7 @@ public class OpenApiConfig {
     @Bean
     public GroupedOpenApi systemCustomerApi() {
         return GroupedOpenApi.builder().group("system-customer")
-                .displayName("4. Há»‡ thá»‘ng (ngÆ°á»i dÃ¹ng)")
+                .displayName("4. Hệ thống (người dùng)")
                 .packagesToScan(CONTROLLER + ".system.customer")
                 .pathsToMatch("/api/v1/system/notifications/**")
                 .build();
@@ -71,7 +71,7 @@ public class OpenApiConfig {
     public GroupedOpenApi travelAdminApi() {
         return GroupedOpenApi.builder()
                 .group("travel-admin")
-                .displayName("1. Du lá»‹ch vÃ  sá»± kiá»‡n (admin)")
+                .displayName("1. Du lịch và sự kiện (admin)")
                 .packagesToScan(CONTROLLER + ".travel.admin", CONTROLLER + ".travel.customer")
                 .addOpenApiCustomizer(openApi -> {
                     removeOperation(openApi, "/api/v1/tours", PathItem.HttpMethod.GET);
@@ -95,7 +95,7 @@ public class OpenApiConfig {
     public GroupedOpenApi travelCustomerApi() {
         return GroupedOpenApi.builder()
                 .group("travel-customer")
-                .displayName("1. Du lá»‹ch vÃ  sá»± kiá»‡n (customer)")
+                .displayName("1. Du lịch và sự kiện (customer)")
                 .packagesToScan(CONTROLLER + ".travel.customer")
                 .addOpenApiCustomizer(openApi -> {
                     removeOperation(openApi, "/api/v1/bookings/{code}/status", PathItem.HttpMethod.PATCH);
@@ -123,7 +123,7 @@ public class OpenApiConfig {
     public GroupedOpenApi organizationAdminApi() {
         return GroupedOpenApi.builder()
                 .group("organization-admin")
-                .displayName("3. Doanh nghiá»‡p (admin)")
+                .displayName("3. Doanh nghiệp (admin)")
                 .packagesToScan(CONTROLLER + ".organization.admin")
                 .build();
     }
@@ -132,7 +132,7 @@ public class OpenApiConfig {
     public GroupedOpenApi organizationCustomerApi() {
         return GroupedOpenApi.builder()
                 .group("organization-customer")
-                .displayName("3. Doanh nghiá»‡p (customer)")
+                .displayName("3. Doanh nghiệp (customer)")
                 .packagesToScan(CONTROLLER + ".organization.customer")
                 .build();
     }
