@@ -110,10 +110,13 @@ public class AuthService implements AuthUseCase {
     }
 
     @Override
-    public AuthResult refresh(String refreshToken) {
+    public AuthResult refresh(String refreshToken, String expectedAccountType) {
         var session = auth.activeSession(hashToken(refreshToken), Instant.now()).orElseThrow(InvalidCredentialsException::new);
         var user = auth.findById(session.userId()).orElseThrow(InvalidCredentialsException::new);
-        if (!"ACTIVE".equals(user.status()) || !session.accountType().equals(user.accountType())) throw new InvalidCredentialsException();
+        boolean wrongAccountType = "CUSTOMER".equals(expectedAccountType)
+                ? "ADMIN".equals(user.accountType()) : !expectedAccountType.equals(user.accountType());
+        if (!"ACTIVE".equals(user.status()) || !session.accountType().equals(user.accountType()) || wrongAccountType)
+            throw new InvalidCredentialsException();
         String replacement = tokens.newRefreshToken();
         auth.rotateSession(session.id(), hashToken(replacement), Instant.now().plusSeconds(REFRESH_TOKEN_TTL_SECONDS));
         return new AuthResult(tokens.issue(user.id(), user.accountType(), ACCESS_TOKEN_TTL_SECONDS), replacement,
@@ -121,8 +124,11 @@ public class AuthService implements AuthUseCase {
     }
 
     @Override
-    public void logout(String refreshToken) {
-        auth.activeSession(hashToken(refreshToken), Instant.now()).ifPresent(session -> auth.revokeSession(session.id()));
+    public void logout(String refreshToken, String expectedAccountType) {
+        auth.activeSession(hashToken(refreshToken), Instant.now())
+                .filter(session -> "CUSTOMER".equals(expectedAccountType)
+                        ? !"ADMIN".equals(session.accountType()) : expectedAccountType.equals(session.accountType()))
+                .ifPresent(session -> auth.revokeSession(session.id()));
     }
 
     private AuthResult session(AuthResult.Account account, String platform, String deviceName, String ip, String userAgent) {

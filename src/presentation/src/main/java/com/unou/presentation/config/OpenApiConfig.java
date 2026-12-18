@@ -18,8 +18,8 @@ public class OpenApiConfig {
     private static final String CONTROLLER = "com.unou.presentation.rest.controller";
 
     /**
-     * Server URL tương đối "/": Swagger "Try it out" luôn gọi đúng host/cổng/giao thức đang mở trang
-     * (localhost, IP VPS, domain sau proxy HTTPS), tránh lỗi "Failed to fetch / CORS".
+     * Server URL tÆ°Æ¡ng Ä‘á»‘i "/": Swagger "Try it out" luÃ´n gá»i Ä‘Ãºng host/cá»•ng/giao thá»©c Ä‘ang má»Ÿ trang
+     * (localhost, IP VPS, domain sau proxy HTTPS), trÃ¡nh lá»—i "Failed to fetch / CORS".
      */
     @Bean
     public OpenAPI unouOpenApi() {
@@ -33,7 +33,7 @@ public class OpenApiConfig {
     @Bean
     public GroupedOpenApi authAdminApi() {
         return GroupedOpenApi.builder().group("auth-admin")
-                .displayName("0. Tài khoản quản trị")
+                .displayName("0. TÃ i khoáº£n quáº£n trá»‹")
                 .packagesToScan(CONTROLLER + ".auth.admin")
                 .pathsToMatch("/api/v1/auth/admin/**")
                 .build();
@@ -42,25 +42,17 @@ public class OpenApiConfig {
     @Bean
     public GroupedOpenApi authCustomerApi() {
         return GroupedOpenApi.builder().group("auth-customer")
-                .displayName("0. Tài khoản khách hàng")
+                .displayName("0. TÃ i khoáº£n khÃ¡ch hÃ ng")
                 .packagesToScan(CONTROLLER + ".auth.customer")
                 .pathsToMatch("/api/v1/auth/customer/**")
                 .build();
     }
 
-    @Bean
-    public GroupedOpenApi authSessionApi() {
-        return GroupedOpenApi.builder().group("auth-session")
-                .displayName("0. Phiên đăng nhập")
-                .packagesToScan(CONTROLLER + ".auth.session")
-                .pathsToMatch("/api/v1/auth/refresh", "/api/v1/auth/logout")
-                .build();
-    }
 
     @Bean
     public GroupedOpenApi systemAdminApi() {
         return GroupedOpenApi.builder().group("system-admin")
-                .displayName("4. Hệ thống (quản trị)")
+                .displayName("4. Há»‡ thá»‘ng (quáº£n trá»‹)")
                 .packagesToScan(CONTROLLER + ".system.admin")
                 .pathsToMatch("/api/v1/system/admin/**")
                 .build();
@@ -69,7 +61,7 @@ public class OpenApiConfig {
     @Bean
     public GroupedOpenApi systemCustomerApi() {
         return GroupedOpenApi.builder().group("system-customer")
-                .displayName("4. Hệ thống (người dùng)")
+                .displayName("4. Há»‡ thá»‘ng (ngÆ°á»i dÃ¹ng)")
                 .packagesToScan(CONTROLLER + ".system.customer")
                 .pathsToMatch("/api/v1/system/notifications/**")
                 .build();
@@ -79,7 +71,7 @@ public class OpenApiConfig {
     public GroupedOpenApi travelAdminApi() {
         return GroupedOpenApi.builder()
                 .group("travel-admin")
-                .displayName("1. Du lịch và sự kiện (admin)")
+                .displayName("1. Du lá»‹ch vÃ  sá»± kiá»‡n (admin)")
                 .packagesToScan(CONTROLLER + ".travel.admin", CONTROLLER + ".travel.customer")
                 .addOpenApiCustomizer(openApi -> {
                     removeOperation(openApi, "/api/v1/tours", PathItem.HttpMethod.GET);
@@ -103,7 +95,7 @@ public class OpenApiConfig {
     public GroupedOpenApi travelCustomerApi() {
         return GroupedOpenApi.builder()
                 .group("travel-customer")
-                .displayName("1. Du lịch và sự kiện (customer)")
+                .displayName("1. Du lá»‹ch vÃ  sá»± kiá»‡n (customer)")
                 .packagesToScan(CONTROLLER + ".travel.customer")
                 .addOpenApiCustomizer(openApi -> {
                     removeOperation(openApi, "/api/v1/bookings/{code}/status", PathItem.HttpMethod.PATCH);
@@ -131,7 +123,7 @@ public class OpenApiConfig {
     public GroupedOpenApi organizationAdminApi() {
         return GroupedOpenApi.builder()
                 .group("organization-admin")
-                .displayName("3. Doanh nghiệp (admin)")
+                .displayName("3. Doanh nghiá»‡p (admin)")
                 .packagesToScan(CONTROLLER + ".organization.admin")
                 .build();
     }
@@ -140,7 +132,7 @@ public class OpenApiConfig {
     public GroupedOpenApi organizationCustomerApi() {
         return GroupedOpenApi.builder()
                 .group("organization-customer")
-                .displayName("3. Doanh nghiệp (customer)")
+                .displayName("3. Doanh nghiá»‡p (customer)")
                 .packagesToScan(CONTROLLER + ".organization.customer")
                 .build();
     }

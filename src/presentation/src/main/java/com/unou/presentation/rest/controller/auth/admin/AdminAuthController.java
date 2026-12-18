@@ -4,11 +4,13 @@ import com.unou.application.dto.result.AuthResult;
 import com.unou.application.port.in.AuthUseCase;
 import com.unou.presentation.rest.request.auth.admin.AdminOtpRequest;
 import com.unou.presentation.rest.request.auth.admin.AdminOtpVerifyRequest;
+import com.unou.presentation.rest.request.auth.session.RefreshTokenRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
 import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
@@ -35,5 +37,18 @@ public class AdminAuthController {
     @GetMapping("/me")
     public AuthResult.Account me(@RequestAttribute("authenticatedUserId") long userId) {
         return auth.me(userId);
+    }
+
+    @Operation(summary = "Gia hạn phiên đăng nhập quản trị")
+    @PostMapping("/session/refresh")
+    public AuthResult refresh(@Valid @RequestBody RefreshTokenRequest request) {
+        return auth.refresh(request.refreshToken(), "ADMIN");
+    }
+
+    @Operation(summary = "Đăng xuất tài khoản quản trị")
+    @PostMapping("/session/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void logout(@Valid @RequestBody RefreshTokenRequest request) {
+        auth.logout(request.refreshToken(), "ADMIN");
     }
 }

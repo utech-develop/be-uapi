@@ -25,8 +25,10 @@ public class AccessTokenFilter extends OncePerRequestFilter {
         String path = request.getRequestURI();
         return "OPTIONS".equals(request.getMethod()) || path.equals("/api/v1/auth/customer/otp")
                 || path.equals("/api/v1/auth/customer/verify") || path.equals("/api/v1/auth/admin/otp")
-                || path.equals("/api/v1/auth/admin/verify") || path.equals("/api/v1/auth/refresh")
-                || path.equals("/api/v1/auth/logout")
+                || path.equals("/api/v1/auth/admin/verify") || path.equals("/api/v1/auth/admin/session/refresh")
+                || path.equals("/api/v1/auth/admin/session/logout")
+                || path.equals("/api/v1/auth/customer/session/refresh")
+                || path.equals("/api/v1/auth/customer/session/logout")
                 || path.startsWith("/swagger-ui") || path.startsWith("/v3/api-docs") || path.startsWith("/actuator");
     }
 
