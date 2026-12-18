@@ -1,5 +1,5 @@
 package com.unou.application.exception;
 
 public class InvalidCredentialsException extends ApplicationException {
-    public InvalidCredentialsException() { super("Số điện thoại hoặc mật khẩu không đúng"); }
+    public InvalidCredentialsException() { super("Thông tin xác thực không hợp lệ hoặc mã OTP đã hết hạn"); }
 }
