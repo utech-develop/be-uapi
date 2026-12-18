@@ -49,6 +49,33 @@ public class OpenApiConfig {
     }
 
     @Bean
+    public GroupedOpenApi authSessionApi() {
+        return GroupedOpenApi.builder().group("auth-session")
+                .displayName("0. Phiên đăng nhập")
+                .packagesToScan(CONTROLLER + ".auth.session")
+                .pathsToMatch("/api/v1/auth/refresh", "/api/v1/auth/logout")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi systemAdminApi() {
+        return GroupedOpenApi.builder().group("system-admin")
+                .displayName("4. Hệ thống (quản trị)")
+                .packagesToScan(CONTROLLER + ".system.admin")
+                .pathsToMatch("/api/v1/system/admin/**")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi systemCustomerApi() {
+        return GroupedOpenApi.builder().group("system-customer")
+                .displayName("4. Hệ thống (người dùng)")
+                .packagesToScan(CONTROLLER + ".system.customer")
+                .pathsToMatch("/api/v1/system/notifications/**")
+                .build();
+    }
+
+    @Bean
     public GroupedOpenApi travelAdminApi() {
         return GroupedOpenApi.builder()
                 .group("travel-admin")

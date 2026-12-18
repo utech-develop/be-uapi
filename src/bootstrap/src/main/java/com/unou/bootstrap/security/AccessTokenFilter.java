@@ -23,8 +23,10 @@ public class AccessTokenFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
-        return "OPTIONS".equals(request.getMethod()) || path.equals("/api/v1/auth/customer/register")
-                || path.equals("/api/v1/auth/customer/login") || path.equals("/api/v1/auth/admin/login")
+        return "OPTIONS".equals(request.getMethod()) || path.equals("/api/v1/auth/customer/otp")
+                || path.equals("/api/v1/auth/customer/verify") || path.equals("/api/v1/auth/admin/otp")
+                || path.equals("/api/v1/auth/admin/verify") || path.equals("/api/v1/auth/refresh")
+                || path.equals("/api/v1/auth/logout")
                 || path.startsWith("/swagger-ui") || path.startsWith("/v3/api-docs") || path.startsWith("/actuator");
     }
 
@@ -40,7 +42,8 @@ public class AccessTokenFilter extends OncePerRequestFilter {
             var identity = tokens.identity(authorization.substring(7));
             var user = auth.findById(identity.userId()).orElseThrow(() -> new IllegalArgumentException("Unknown user"));
             if (!"ACTIVE".equals(user.status()) || !identity.accountType().equals(user.accountType())) throw new IllegalArgumentException("Inactive or changed account");
-            boolean adminRoute = request.getRequestURI().startsWith("/api/v1/auth/admin/");
+            boolean adminRoute = request.getRequestURI().startsWith("/api/v1/auth/admin/")
+                    || request.getRequestURI().startsWith("/api/v1/system/admin/");
             boolean customerRoute = request.getRequestURI().startsWith("/api/v1/auth/customer/");
             if ((adminRoute && !"ADMIN".equals(user.accountType())) || (customerRoute && "ADMIN".equals(user.accountType()))) {
                 response.sendError(HttpServletResponse.SC_FORBIDDEN, "This account type cannot access this authentication route");

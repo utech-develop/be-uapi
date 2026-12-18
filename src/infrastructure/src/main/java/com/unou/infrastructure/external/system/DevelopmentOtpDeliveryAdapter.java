@@ -1,0 +1,21 @@
+package com.unou.infrastructure.external.system;
+
+import com.unou.application.exception.ApplicationException;
+import com.unou.application.port.out.OtpDeliveryPort;
+import java.util.Arrays;
+import lombok.RequiredArgsConstructor;
+import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Component;
+
+@Component
+@RequiredArgsConstructor
+public class DevelopmentOtpDeliveryAdapter implements OtpDeliveryPort {
+    private final Environment environment;
+
+    @Override
+    public String send(String phone, String code) {
+        boolean development = Arrays.asList(environment.getActiveProfiles()).contains("dev");
+        if (development && environment.getProperty("auth.otp.expose-code", Boolean.class, false)) return code;
+        throw new ApplicationException("Chưa cấu hình cổng gửi SMS OTP");
+    }
+}
