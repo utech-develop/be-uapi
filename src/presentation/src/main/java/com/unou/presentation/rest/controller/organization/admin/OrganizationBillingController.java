@@ -12,6 +12,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.env.Environment;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.Operation;
 
 @RestController
 @RequiredArgsConstructor
@@ -30,12 +31,14 @@ public class OrganizationBillingController {
         }
     }
 
+    @Operation(summary = "Xem gói đăng ký và số dư doanh nghiệp")
     @GetMapping("/{companyId}/subscription")
     public Balance subscription(
             @PathVariable @Positive long companyId) {
         return service.subscription(companyId);
     }
 
+    @Operation(summary = "Tạo đơn mua gói dịch vụ")
     @PostMapping("/{companyId}/orders")
     public Checkout order(
             @PathVariable @Positive long companyId,
@@ -43,6 +46,7 @@ public class OrganizationBillingController {
         return service.order(companyId, form.command());
     }
 
+    @Operation(summary = "Xem lịch sử thanh toán")
     @GetMapping("/{companyId}/payments")
     public List<Payment> payments(
             @PathVariable @Positive long companyId,
@@ -51,6 +55,7 @@ public class OrganizationBillingController {
         return service.payments(companyId, page, size);
     }
 
+    @Operation(summary = "Xem danh sách hóa đơn")
     @GetMapping("/{companyId}/invoices")
     public List<Invoice> invoices(
             @PathVariable @Positive long companyId,
@@ -59,6 +64,7 @@ public class OrganizationBillingController {
         return service.invoices(companyId, page, size);
     }
 
+    @Operation(summary = "Xác nhận thanh toán đơn hàng")
     @PostMapping("/{companyId}/orders/{id}/settlement")
     public Id settle(
             @RequestHeader("X-Settlement-Key") String key,
@@ -69,6 +75,7 @@ public class OrganizationBillingController {
         return service.settle(companyId, id, form.command());
     }
 
+    @Operation(summary = "Phát hành hóa đơn")
     @PatchMapping("/{companyId}/invoices/{id}")
     public Id issue(
             @RequestHeader("X-Settlement-Key") String key,

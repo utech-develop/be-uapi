@@ -1,6 +1,8 @@
 package com.unou.presentation.exception;
 
 import com.unou.application.exception.ApplicationException;
+import com.unou.application.exception.InvalidCredentialsException;
+import com.unou.application.exception.AccountAlreadyExistsException;
 import com.unou.application.exception.ResourceNotFoundException;
 import com.unou.application.exception.ScheduleConflictException;
 import jakarta.validation.ConstraintViolationException;
@@ -27,6 +29,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ResourceNotFoundException.class)
     public ProblemDetail handleNotFound(ResourceNotFoundException ex) {
         return problem(HttpStatus.NOT_FOUND, "Resource not found", ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ProblemDetail handleInvalidCredentials(InvalidCredentialsException ex) {
+        return problem(HttpStatus.UNAUTHORIZED, "Authentication failed", ex.getMessage());
+    }
+
+    @ExceptionHandler(AccountAlreadyExistsException.class)
+    public ProblemDetail handleAccountAlreadyExists(AccountAlreadyExistsException ex) {
+        return problem(HttpStatus.CONFLICT, "Account already exists", ex.getMessage());
     }
 
     @ExceptionHandler(ScheduleConflictException.class)

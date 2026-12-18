@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import io.swagger.v3.oas.annotations.Operation;
 
 @RestController
 @RequiredArgsConstructor
@@ -20,6 +21,7 @@ public class OrganizationStaffController {
     private final OrganizationStaffUseCase service;
     private final EmployeeSheet sheet;
 
+    @Operation(summary = "Mời nhân viên vào doanh nghiệp")
     @PostMapping("/{companyId}/employees")
     public Invitation invite(
             @PathVariable @Positive long companyId,
@@ -27,6 +29,7 @@ public class OrganizationStaffController {
         return service.invite(companyId, form.command());
     }
 
+    @Operation(summary = "Nhập danh sách nhân viên từ tệp")
     @PostMapping("/{companyId}/employees/import")
     public List<Invitation> importEmployees(
             @PathVariable @Positive long companyId,
@@ -34,6 +37,7 @@ public class OrganizationStaffController {
         return service.importEmployees(companyId, sheet.read(rows));
     }
 
+    @Operation(summary = "Xem danh sách nhân viên của doanh nghiệp")
     @GetMapping("/{companyId}/employees")
     public List<Employee> employees(
             @PathVariable @Positive long companyId,
@@ -42,6 +46,7 @@ public class OrganizationStaffController {
         return service.employees(companyId, page, size);
     }
 
+    @Operation(summary = "Xem thông tin nhân viên")
     @GetMapping("/{companyId}/employees/{employeeId}")
     public Employee employee(
             @PathVariable @Positive long companyId,
@@ -49,6 +54,7 @@ public class OrganizationStaffController {
         return service.employee(companyId, employeeId);
     }
 
+    @Operation(summary = "Cập nhật thông tin nhân viên")
     @PatchMapping("/{companyId}/employees/{employeeId}")
     public Id changeEmployee(
             @PathVariable @Positive long companyId,
@@ -57,6 +63,7 @@ public class OrganizationStaffController {
         return service.changeEmployee(companyId, employeeId, form.command());
     }
 
+    @Operation(summary = "Xem danh sách công việc của nhân viên")
     @GetMapping("/{companyId}/employees/{employeeId}/tasks")
     public List<Task> tasks(
             @PathVariable @Positive long companyId,
@@ -66,6 +73,7 @@ public class OrganizationStaffController {
         return service.tasks(companyId, employeeId, page, size);
     }
 
+    @Operation(summary = "Phân công lịch làm việc")
     @PostMapping("/{companyId}/schedules")
     public Id assign(
             @PathVariable @Positive long companyId,
@@ -73,6 +81,7 @@ public class OrganizationStaffController {
         return service.assign(companyId, form.command());
     }
 
+    @Operation(summary = "Xem lịch làm việc theo tháng")
     @GetMapping("/{companyId}/schedules")
     public List<Schedule> calendar(
             @PathVariable @Positive long companyId,
@@ -83,6 +92,7 @@ public class OrganizationStaffController {
         return service.calendar(companyId, employeeId, month, page, size);
     }
 
+    @Operation(summary = "Hủy lịch làm việc")
     @DeleteMapping("/{companyId}/schedules/{id}")
     public Id cancelSchedule(
             @PathVariable @Positive long companyId,

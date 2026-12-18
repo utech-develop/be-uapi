@@ -10,6 +10,8 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class OrganizationUseCaseConfig {
+    @Bean AuthUseCase authUseCase(AuthPort port, AccessTokenPort tokens) { return new AuthService(port, tokens); }
+
     @Bean
     OrganizationCompanyUseCase organizationCompany(OrganizationCompanyPort port) {
         return new OrganizationCompanyService(port);

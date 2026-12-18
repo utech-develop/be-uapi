@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.Operation;
 
 @RestController
 @RequiredArgsConstructor
@@ -18,12 +19,14 @@ public class OrganizationRegistrationController {
     private final OrganizationCompanyUseCase company;
     private final OrganizationBillingUseCase billing;
 
+    @Operation(summary = "Đăng ký doanh nghiệp")
     @PostMapping
     public Id createCompany(
             @Valid @RequestBody ProfileRequest form) {
         return company.createCompany(form.command());
     }
 
+    @Operation(summary = "Xem danh sách gói dịch vụ")
     @GetMapping("/plans")
     public List<Plan> plans(
             @RequestParam(defaultValue = "0") @Min(0) @Max(100000) int page,
