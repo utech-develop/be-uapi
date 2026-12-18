@@ -1,6 +1,8 @@
 package com.unou.application.port.out;
 
 public interface AccessTokenPort {
-    String issue(long userId, long ttlSeconds);
-    long subject(String token);
+    String issue(long userId, String accountType, long ttlSeconds);
+    TokenIdentity identity(String token);
+
+    record TokenIdentity(long userId, String accountType) {}
 }

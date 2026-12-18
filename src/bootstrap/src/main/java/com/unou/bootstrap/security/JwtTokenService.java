@@ -25,11 +25,11 @@ public class JwtTokenService implements AccessTokenPort {
     }
 
     @Override
-    public String issue(long userId, long ttlSeconds) {
+    public String issue(long userId, String accountType, long ttlSeconds) {
         try {
             String header = ENCODER.encodeToString(mapper.writeValueAsBytes(Map.of("alg", "HS256", "typ", "JWT")));
             String payload = ENCODER.encodeToString(mapper.writeValueAsBytes(Map.of(
-                    "sub", Long.toString(userId), "iat", Instant.now().getEpochSecond(),
+                    "sub", Long.toString(userId), "accountType", accountType, "iat", Instant.now().getEpochSecond(),
                     "exp", Instant.now().plusSeconds(ttlSeconds).getEpochSecond())));
             String content = header + "." + payload;
             return content + "." + ENCODER.encodeToString(sign(content));
@@ -37,7 +37,7 @@ public class JwtTokenService implements AccessTokenPort {
     }
 
     @Override
-    public long subject(String token) {
+    public TokenIdentity identity(String token) {
         try {
             String[] parts = token.split("\\.");
             if (parts.length != 3) throw new IllegalArgumentException();
@@ -46,7 +46,9 @@ public class JwtTokenService implements AccessTokenPort {
             var header = mapper.readTree(DECODER.decode(parts[0]));
             var payload = mapper.readTree(DECODER.decode(parts[1]));
             if (!"HS256".equals(header.path("alg").asText()) || payload.path("exp").asLong() <= Instant.now().getEpochSecond()) throw new IllegalArgumentException();
-            return Long.parseLong(payload.path("sub").asText());
+            String accountType = payload.path("accountType").asText();
+            if (accountType.isBlank()) throw new IllegalArgumentException();
+            return new TokenIdentity(Long.parseLong(payload.path("sub").asText()), accountType);
         } catch (Exception e) { throw new IllegalArgumentException("Invalid access token", e); }
     }
 

@@ -23,7 +23,8 @@ public class AccessTokenFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
-        return "OPTIONS".equals(request.getMethod()) || path.equals("/api/v1/auth/register") || path.equals("/api/v1/auth/login")
+        return "OPTIONS".equals(request.getMethod()) || path.equals("/api/v1/auth/customer/register")
+                || path.equals("/api/v1/auth/customer/login") || path.equals("/api/v1/auth/admin/login")
                 || path.startsWith("/swagger-ui") || path.startsWith("/v3/api-docs") || path.startsWith("/actuator");
     }
 
@@ -36,10 +37,16 @@ public class AccessTokenFilter extends OncePerRequestFilter {
             return;
         }
         try {
-            long userId = tokens.subject(authorization.substring(7));
-            var user = auth.findById(userId).orElseThrow(() -> new IllegalArgumentException("Unknown user"));
-            if (!"ACTIVE".equals(user.status())) throw new IllegalArgumentException("Inactive user");
-            request.setAttribute("authenticatedUserId", userId);
+            var identity = tokens.identity(authorization.substring(7));
+            var user = auth.findById(identity.userId()).orElseThrow(() -> new IllegalArgumentException("Unknown user"));
+            if (!"ACTIVE".equals(user.status()) || !identity.accountType().equals(user.accountType())) throw new IllegalArgumentException("Inactive or changed account");
+            boolean adminRoute = request.getRequestURI().startsWith("/api/v1/auth/admin/");
+            boolean customerRoute = request.getRequestURI().startsWith("/api/v1/auth/customer/");
+            if ((adminRoute && !"ADMIN".equals(user.accountType())) || (customerRoute && "ADMIN".equals(user.accountType()))) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "This account type cannot access this authentication route");
+                return;
+            }
+            request.setAttribute("authenticatedUserId", identity.userId());
             chain.doFilter(request, response);
         } catch (IllegalArgumentException ex) {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Access token is invalid or expired");

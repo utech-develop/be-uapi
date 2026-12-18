@@ -19,7 +19,7 @@ public class AuthService implements AuthUseCase {
     public AuthService(AuthPort auth, AccessTokenPort tokens) { this.auth = auth; this.tokens = tokens; }
 
     @Override
-    public AuthResult register(String phone, String password, String fullName) {
+    public AuthResult registerCustomer(String phone, String password, String fullName) {
         String normalizedPhone = phone.strip();
         if (!PHONE.matcher(normalizedPhone).matches()) throw new ApplicationException("Số điện thoại không hợp lệ");
         if (password.length() < 8 || password.getBytes(StandardCharsets.UTF_8).length > 72) throw new ApplicationException("Mật khẩu phải có ít nhất 8 ký tự và tối đa 72 byte UTF-8");
@@ -30,11 +30,25 @@ public class AuthService implements AuthUseCase {
     }
 
     @Override
-    public AuthResult login(String phone, String password) {
-        var user = auth.findByPhone(phone.strip()).orElseThrow(InvalidCredentialsException::new);
-        if (!"ACTIVE".equals(user.status()) || !auth.matchesPassword(password, user.passwordHash())) throw new InvalidCredentialsException();
+    public AuthResult loginCustomer(String phone, String password) {
+        var user = authenticate(phone, password);
+        if ("ADMIN".equals(user.accountType())) throw new InvalidCredentialsException();
         auth.recordLogin(user.id());
         return session(user.publicAccount());
+    }
+
+    @Override
+    public AuthResult loginAdmin(String phone, String password) {
+        var user = authenticate(phone, password);
+        if (!"ADMIN".equals(user.accountType())) throw new InvalidCredentialsException();
+        auth.recordLogin(user.id());
+        return session(user.publicAccount());
+    }
+
+    private AuthPort.UserCredential authenticate(String phone, String password) {
+        var user = auth.findByPhone(phone.strip()).orElseThrow(InvalidCredentialsException::new);
+        if (!"ACTIVE".equals(user.status()) || !auth.matchesPassword(password, user.passwordHash())) throw new InvalidCredentialsException();
+        return user;
     }
 
     @Override
@@ -48,6 +62,6 @@ public class AuthService implements AuthUseCase {
     }
 
     private AuthResult session(com.unou.application.dto.result.AuthResult.Account account) {
-        return session(account, tokens.issue(account.id(), TOKEN_TTL_SECONDS));
+        return session(account, tokens.issue(account.id(), account.accountType(), TOKEN_TTL_SECONDS));
     }
 }
