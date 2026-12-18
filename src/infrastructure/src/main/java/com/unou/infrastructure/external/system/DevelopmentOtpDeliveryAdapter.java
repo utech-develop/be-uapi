@@ -13,12 +13,6 @@ public class DevelopmentOtpDeliveryAdapter implements OtpDeliveryPort {
     private final Environment environment;
 
     @Override
-    public String challengeCode(String generatedCode) {
-        boolean development = Arrays.asList(environment.getActiveProfiles()).contains("dev");
-        return development ? environment.getProperty("auth.otp.fixed-code", "123456") : generatedCode;
-    }
-
-    @Override
     public String send(String phone, String code) {
         boolean development = Arrays.asList(environment.getActiveProfiles()).contains("dev");
         if (development) return environment.getProperty("auth.otp.expose-code", Boolean.class, false) ? code : null;
