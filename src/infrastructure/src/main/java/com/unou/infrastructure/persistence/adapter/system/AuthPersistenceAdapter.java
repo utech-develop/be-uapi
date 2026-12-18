@@ -57,8 +57,11 @@ public class AuthPersistenceAdapter implements AuthPort {
                 .map(o -> new OtpChallenge(o.getId(), o.getCodeHash(), o.getAttempts(), o.getMaxAttempts(), o.getExpiresAt()));
     }
 
-    @Override public void incrementOtpAttempts(long id) { otps.incrementAttempts(id); }
-    @Override public void consumeOtp(long id) { otps.consume(id, Instant.now()); }
+    @Override @Transactional
+    public void incrementOtpAttempts(long id) { otps.incrementAttempts(id); }
+
+    @Override @Transactional
+    public void consumeOtp(long id) { otps.consume(id, Instant.now()); }
 
     @Override
     @Transactional
