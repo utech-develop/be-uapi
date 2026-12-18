@@ -31,11 +31,20 @@ public class OpenApiConfig {
     }
 
     @Bean
-    public GroupedOpenApi authApi() {
-        return GroupedOpenApi.builder().group("auth")
-                .displayName("0. Tài khoản")
-                .packagesToScan(CONTROLLER + ".auth")
-                .pathsToMatch("/api/v1/auth/**")
+    public GroupedOpenApi authAdminApi() {
+        return GroupedOpenApi.builder().group("auth-admin")
+                .displayName("0. Tài khoản quản trị")
+                .packagesToScan(CONTROLLER + ".auth.admin")
+                .pathsToMatch("/api/v1/auth/admin/**")
+                .build();
+    }
+
+    @Bean
+    public GroupedOpenApi authCustomerApi() {
+        return GroupedOpenApi.builder().group("auth-customer")
+                .displayName("0. Tài khoản khách hàng")
+                .packagesToScan(CONTROLLER + ".auth.customer")
+                .pathsToMatch("/api/v1/auth/customer/**")
                 .build();
     }
 
