@@ -12,6 +12,7 @@ spring:
 auth:
   otp:
     expose-code: ${AUTH_OTP_EXPOSE_CODE:false}
+    fixed-code: ${AUTH_OTP_FIXED_CODE:123456}
 
 storage:
   r2:
