@@ -6,6 +6,7 @@ import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.servers.Server;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
 import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -55,6 +56,7 @@ public class OpenApiConfig {
                 .displayName("4. Hệ thống (quản trị)")
                 .packagesToScan(CONTROLLER + ".system.admin")
                 .pathsToMatch("/api/v1/system/admin/**")
+                .addOpenApiCustomizer(OpenApiConfig::requireBearer)
                 .build();
     }
 
@@ -64,6 +66,7 @@ public class OpenApiConfig {
                 .displayName("4. Hệ thống (người dùng)")
                 .packagesToScan(CONTROLLER + ".system.customer")
                 .pathsToMatch("/api/v1/system/notifications/**")
+                .addOpenApiCustomizer(OpenApiConfig::requireBearer)
                 .build();
     }
 
@@ -73,6 +76,7 @@ public class OpenApiConfig {
                 .group("travel-admin")
                 .displayName("1. Du lịch và sự kiện (admin)")
                 .packagesToScan(CONTROLLER + ".travel.admin", CONTROLLER + ".travel.customer")
+                .addOpenApiCustomizer(OpenApiConfig::requireBearer)
                 .addOpenApiCustomizer(openApi -> {
                     removeOperation(openApi, "/api/v1/tours", PathItem.HttpMethod.GET);
                     removeOperation(openApi, "/api/v1/tours/{slug}", PathItem.HttpMethod.GET);
@@ -97,12 +101,20 @@ public class OpenApiConfig {
                 .group("travel-customer")
                 .displayName("1. Du lịch và sự kiện (customer)")
                 .packagesToScan(CONTROLLER + ".travel.customer")
+                .addOpenApiCustomizer(OpenApiConfig::requireBearer)
                 .addOpenApiCustomizer(openApi -> {
                     removeOperation(openApi, "/api/v1/bookings/{code}/status", PathItem.HttpMethod.PATCH);
                     removeOperation(openApi, "/api/v1/guides/admin", PathItem.HttpMethod.POST);
                     removeOperation(openApi, "/api/v1/guides/admin/{id}", PathItem.HttpMethod.PUT);
                 })
                 .build();
+    }
+
+    private static void requireBearer(OpenAPI openApi) {
+        if (openApi.getPaths() == null) return;
+        var requirement = new SecurityRequirement().addList("bearerAuth");
+        openApi.getPaths().values().forEach(path -> path.readOperations()
+                .forEach(operation -> operation.addSecurityItem(requirement)));
     }
 
     private static void removeOperation(OpenAPI openApi, String path, PathItem.HttpMethod method) {
@@ -125,6 +137,7 @@ public class OpenApiConfig {
                 .group("organization-admin")
                 .displayName("3. Doanh nghiệp (admin)")
                 .packagesToScan(CONTROLLER + ".organization.admin")
+                .addOpenApiCustomizer(OpenApiConfig::requireBearer)
                 .build();
     }
 
@@ -134,6 +147,7 @@ public class OpenApiConfig {
                 .group("organization-customer")
                 .displayName("3. Doanh nghiệp (customer)")
                 .packagesToScan(CONTROLLER + ".organization.customer")
+                .addOpenApiCustomizer(OpenApiConfig::requireBearer)
                 .build();
     }
 
