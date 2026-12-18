@@ -11,7 +11,7 @@ spring:
 
 auth:
   otp:
-    expose-code: ${AUTH_OTP_EXPOSE_CODE:false}
+    expose-code: ${AUTH_OTP_EXPOSE_CODE:true}
 
 storage:
   r2:
