@@ -25,6 +25,9 @@ public class UserJpaEntity extends AuditableJpaEntity {
     @Column(name = "email", length = 200)
     private String email;
 
+    @Column(name = "password_hash", length = 100)
+    private String passwordHash;
+
     @Column(name = "full_name", nullable = false, length = 120)
     private String fullName;
 

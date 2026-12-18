@@ -4,6 +4,8 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.servers.Server;
+import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,7 +25,18 @@ public class OpenApiConfig {
     public OpenAPI unouOpenApi() {
         return new OpenAPI()
                 .info(new Info().title("Unou API").version("v1"))
+                .components(new Components().addSecuritySchemes("bearerAuth", new SecurityScheme()
+                        .type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")))
                 .servers(List.of(new Server().url("/")));
+    }
+
+    @Bean
+    public GroupedOpenApi authApi() {
+        return GroupedOpenApi.builder().group("auth")
+                .displayName("0. Tài khoản")
+                .packagesToScan(CONTROLLER + ".auth")
+                .pathsToMatch("/api/v1/auth/**")
+                .build();
     }
 
     @Bean
@@ -96,12 +109,4 @@ public class OpenApiConfig {
                 .build();
     }
 
-    @Bean
-    public GroupedOpenApi sampleApi() {
-        return GroupedOpenApi.builder()
-                .group("sample")
-                .displayName("Mẫu (Sample)")
-                .pathsToMatch("/api/v1/samples/**")
-                .build();
-    }
 }

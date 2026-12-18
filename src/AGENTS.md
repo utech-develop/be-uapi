@@ -3,7 +3,7 @@
 > Quy tắc chung của monorepo (hợp đồng API FE↔BE, lệnh kiểm tra, ngôn ngữ) nằm ở `../AGENTS.md`. Nếu file đó chưa có trong ngữ cảnh, hãy đọc nó trước.
 
 Java 21 · Spring Boot 3.5 · Maven multi-module · PostgreSQL · Spring Data JPA · Flyway · Lombok · MapStruct · ArchUnit.
-Base package: `com.unou`. Feature tham chiếu: `Sample`.
+Base package: `com.unou`.
 
 ## Lệnh
 
@@ -61,7 +61,6 @@ Các quy tắc này được kiểm tra bởi `architecture-test/.../CleanArchit
 - Trạng thái/loại: `varchar` + `CHECK (... IN (...))`, giá trị viết HOA; entity map bằng enum `@Enumerated(EnumType.STRING)`.
 - Đặt tên index `ix_<bảng>_<mục đích>`, unique index `uq_<bảng>_<mục đích>`.
 - JPA entity kế thừa `infrastructure/.../persistence/entity/AuditableJpaEntity` (id `Long` identity + 5 cột chung), đặt trong package theo nhóm: `entity/travel`, `entity/organization`, `entity/system` (enum ở `<nhóm>/enums`). Quan hệ trong cùng nhóm dùng `@ManyToOne(fetch = LAZY)`; tham chiếu sang nhóm khác giữ dạng id `Long`.
-- `BaseJpaEntity` (id `UUID`) chỉ còn cho feature mẫu `Sample`; không dùng cho bảng mới.
 - JPA entity phải khớp migration, nếu không app sẽ fail khi khởi động (validate).
 
 ## Cấu hình

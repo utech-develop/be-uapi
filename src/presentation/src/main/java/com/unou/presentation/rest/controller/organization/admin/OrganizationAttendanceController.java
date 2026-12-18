@@ -10,6 +10,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.Operation;
 
 @RestController
 @RequiredArgsConstructor
@@ -17,12 +18,14 @@ import org.springframework.web.bind.annotation.*;
 public class OrganizationAttendanceController {
     private final OrganizationAttendanceUseCase service;
 
+    @Operation(summary = "Xem chính sách chấm công của doanh nghiệp")
     @GetMapping("/{companyId}/policy")
     public Policy policy(
             @PathVariable @Positive long companyId) {
         return service.policy(companyId);
     }
 
+    @Operation(summary = "Cập nhật chính sách chấm công")
     @PutMapping("/{companyId}/policy")
     public Id changePolicy(
             @PathVariable @Positive long companyId,
@@ -30,6 +33,7 @@ public class OrganizationAttendanceController {
         return service.changePolicy(companyId, form.command());
     }
 
+    @Operation(summary = "Xem bảng chấm công trong ngày")
     @GetMapping("/{companyId}/attendance/today")
     public List<Sheet> today(
             @PathVariable @Positive long companyId,
@@ -39,6 +43,7 @@ public class OrganizationAttendanceController {
         return service.today(companyId, employeeId, page, size);
     }
 
+    @Operation(summary = "Xem bảng chấm công theo tháng")
     @GetMapping("/{companyId}/attendance")
     public List<Sheet> monthly(
             @PathVariable @Positive long companyId,
@@ -49,6 +54,7 @@ public class OrganizationAttendanceController {
         return service.monthly(companyId, employeeId, month, page, size);
     }
 
+    @Operation(summary = "Điều chỉnh chấm công của nhân viên")
     @PutMapping("/{companyId}/employees/{employeeId}/attendance")
     public Id correct(
             @PathVariable @Positive long companyId,
@@ -57,6 +63,7 @@ public class OrganizationAttendanceController {
         return service.correct(companyId, employeeId, form.command());
     }
 
+    @Operation(summary = "Xem danh sách đơn nghỉ phép")
     @GetMapping("/{companyId}/requests")
     public List<Leave> requests(
             @PathVariable @Positive long companyId,
@@ -65,6 +72,7 @@ public class OrganizationAttendanceController {
         return service.requests(companyId, page, size);
     }
 
+    @Operation(summary = "Duyệt hoặc từ chối đơn nghỉ phép")
     @PatchMapping("/{companyId}/requests/{id}")
     public Id review(
             @PathVariable @Positive long companyId,

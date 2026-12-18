@@ -1,8 +1,8 @@
-# Unou Backend — Clean Architecture skeleton
+# Unou Backend
 
 Spring Boot 3.5 · Java 21 · Maven multi-module · PostgreSQL · Spring Data JPA · Flyway · Lombok · MapStruct · ArchUnit
 
-> Đây là khung dự án với feature `Sample` làm ví dụ CRUD theo Clean Architecture.
+> Backend cho các tính năng du lịch, sự kiện, doanh nghiệp và tài khoản.
 
 ## Kiến trúc
 
@@ -33,20 +33,6 @@ Spring Boot 3.5 · Java 21 · Maven multi-module · PostgreSQL · Spring Data JP
 | `presentation` | `application` | REST controller, request/response, mapper, `GlobalExceptionHandler` (RFC 9457 `ProblemDetail`). |
 | `bootstrap` | tất cả | `@SpringBootApplication`, đăng ký use case thành bean (`UseCaseConfig`), `application*.yml`, Flyway migration. |
 | `architecture-test` | `bootstrap` (test) | ArchUnit kiểm tra các quy tắc phụ thuộc. |
-
-### Luồng của feature mẫu
-
-```
-POST /api/v1/samples
-  SampleController ──(SampleRestMapper)──► CreateSampleCommand
-      └─► CreateSampleUseCase (port.in)
-            └─ CreateSampleService (usecase, bean khai báo trong bootstrap/UseCaseConfig)
-                 ├─ Sample.create(...)                    (domain)
-                 └─ SampleRepositoryPort.save(...)        (port.out)
-                      └─ SamplePersistenceAdapter         (infrastructure)
-                           ├─ SamplePersistenceMapper     Sample ⇄ SampleJpaEntity
-                           └─ SampleJpaRepository         (Spring Data JPA)
-```
 
 ### Quy tắc (được ArchUnit kiểm tra — `architecture-test/.../CleanArchitectureTest.java`)
 
@@ -111,18 +97,6 @@ của môi trường, không đưa file `.env` vào image.
 Actuator chỉ expose health endpoint. Kubernetes có thể dùng `/livez` làm liveness probe và
 `/readyz` làm readiness probe; readiness kiểm tra cả PostgreSQL. Container chạy UID `10001`
 và hỗ trợ graceful shutdown với thời gian chờ 20 giây.
-
-Các endpoint CRUD mẫu:
-
-```bash
-curl -i -X POST http://localhost:8080/api/v1/samples \
-     -H "Content-Type: application/json" -d '{"name":"demo"}'
-```
-
-`GET /api/v1/samples`, `GET /api/v1/samples/{id}`, `PUT /api/v1/samples/{id}` và
-`DELETE /api/v1/samples/{id}` hoàn thiện bộ CRUD mẫu. Persistence dùng `BaseJpaEntity`
-(UUID, `createdAt`, `updatedAt`) và `BaseJpaRepository`; feature mới có thể kế thừa hai
-base class này, còn port/use case vẫn khai báo theo nghiệp vụ của từng feature.
 
 ### Validation và request middleware
 

@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.Operation;
 
 @RestController
 @RequiredArgsConstructor
@@ -15,12 +16,14 @@ import org.springframework.web.bind.annotation.*;
 public class OrganizationCompanyController {
     private final OrganizationCompanyUseCase service;
 
+    @Operation(summary = "Xem hồ sơ doanh nghiệp")
     @GetMapping("/{companyId}")
     public Company profile(
             @PathVariable @Positive long companyId) {
         return service.profile(companyId);
     }
 
+    @Operation(summary = "Cập nhật hồ sơ doanh nghiệp")
     @PutMapping("/{companyId}")
     public Id updateProfile(
             @PathVariable @Positive long companyId,
@@ -28,6 +31,7 @@ public class OrganizationCompanyController {
         return service.updateProfile(companyId, form.command());
     }
 
+    @Operation(summary = "Gửi hồ sơ xác minh doanh nghiệp")
     @PostMapping("/{companyId}/documents")
     public Id submitDocument(
             @PathVariable @Positive long companyId,
@@ -35,6 +39,7 @@ public class OrganizationCompanyController {
         return service.submitDocument(companyId, form.command());
     }
 
+    @Operation(summary = "Xem danh sách hồ sơ doanh nghiệp")
     @GetMapping("/{companyId}/documents")
     public List<Document> documents(
             @PathVariable @Positive long companyId,
@@ -43,6 +48,7 @@ public class OrganizationCompanyController {
         return service.documents(companyId, page, size);
     }
 
+    @Operation(summary = "Xem danh sách doanh nghiệp chờ xác minh")
     @GetMapping("/pending")
     public List<Company> pending(
             @RequestParam(defaultValue = "0") @Min(0) @Max(100000) int page,
@@ -50,6 +56,7 @@ public class OrganizationCompanyController {
         return service.pending(page, size);
     }
 
+    @Operation(summary = "Duyệt hoặc từ chối xác minh doanh nghiệp")
     @PatchMapping("/{companyId}/verification")
     public Id verify(
             @PathVariable @Positive long companyId,
@@ -57,6 +64,7 @@ public class OrganizationCompanyController {
         return service.verify(companyId, form.command());
     }
 
+    @Operation(summary = "Cập nhật cài đặt doanh nghiệp")
     @PutMapping("/{companyId}/settings")
     public Id configure(
             @PathVariable @Positive long companyId,
@@ -64,6 +72,7 @@ public class OrganizationCompanyController {
         return service.configure(companyId, form.command());
     }
 
+    @Operation(summary = "Xem danh sách cài đặt doanh nghiệp")
     @GetMapping("/{companyId}/settings")
     public List<Setting> settings(
             @PathVariable @Positive long companyId,
