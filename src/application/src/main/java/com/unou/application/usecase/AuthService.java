@@ -88,7 +88,7 @@ public class AuthService implements AuthUseCase {
         Instant now = Instant.now();
         if (auth.countOtpRequests(phone, ip, now.minusSeconds(600)) >= 5)
             throw new ApplicationException("Đã vượt quá số lần yêu cầu mã xác thực, vui lòng thử lại sau");
-        String code = "%06d".formatted(random.nextInt(1_000_000));
+        String code = otpDelivery.challengeCode("%06d".formatted(random.nextInt(1_000_000)));
         String developmentCode = otpDelivery.send(phone, code);
         auth.createOtp(phone, purpose, auth.hashPassword(code), now.plusSeconds(300), ip);
         return new OtpRequestResult(300, developmentCode);
