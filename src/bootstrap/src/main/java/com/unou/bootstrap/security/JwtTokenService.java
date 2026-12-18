@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Map;
+import java.security.SecureRandom;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,6 +18,7 @@ public class JwtTokenService implements AccessTokenPort {
     private static final Base64.Decoder DECODER = Base64.getUrlDecoder();
     private final ObjectMapper mapper;
     private final byte[] secret;
+    private final SecureRandom random = new SecureRandom();
 
     public JwtTokenService(ObjectMapper mapper, @Value("${auth.jwt-secret}") String secret) {
         this.mapper = mapper;
@@ -50,6 +52,13 @@ public class JwtTokenService implements AccessTokenPort {
             if (accountType.isBlank()) throw new IllegalArgumentException();
             return new TokenIdentity(Long.parseLong(payload.path("sub").asText()), accountType);
         } catch (Exception e) { throw new IllegalArgumentException("Invalid access token", e); }
+    }
+
+    @Override
+    public String newRefreshToken() {
+        byte[] bytes = new byte[32];
+        random.nextBytes(bytes);
+        return ENCODER.encodeToString(bytes);
     }
 
     private byte[] sign(String value) throws Exception {

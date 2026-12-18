@@ -9,6 +9,10 @@ spring:
       hibernate:
         format_sql: true
 
+auth:
+  otp:
+    expose-code: ${AUTH_OTP_EXPOSE_CODE:false}
+
 storage:
   r2:
     endpoint: https://49dd897dacb575046da0eae4ddc9b221.r2.cloudflarestorage.com
