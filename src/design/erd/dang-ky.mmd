@@ -1,0 +1,145 @@
+erDiagram
+  sys_signup }o--o| sys_otp : "xác nhận bằng"
+  sys_signup }o--o| sys_user : "tạo ra"
+  sys_signup }o--o| org_company : "tạo ra"
+  sys_user ||--o{ sys_user_identity : "đăng nhập bằng"
+  sys_user ||--o{ org_company : "chủ tài khoản"
+  sys_user ||--o{ org_employee : "làm việc tại"
+  org_company ||--o{ org_employee : "có nhân viên"
+  sys_admin_unit ||--o{ sys_admin_unit : "gồm phường xã"
+  sys_admin_unit ||--o{ org_company : "địa chỉ"
+  org_company ||--o{ org_company_verification : "gửi xác minh"
+  org_company_verification ||--o{ org_company_document : "kèm giấy tờ"
+  org_company ||--o{ org_company_document : "lưu giấy tờ"
+  sys_file ||--o{ org_company_document : "tệp"
+  org_company ||--o{ org_company_bank : "nhận tiền vào"
+  org_company ||--o{ org_sale_invite : "phát mã mời"
+  org_sale_invite ||--o{ org_sale_agent : "dùng mã"
+  org_company ||--o{ org_sale_agent : "có sale"
+  sys_user ||--o{ org_sale_agent : "là sale"
+
+  sys_signup:::new {
+    bigint id PK
+    varchar account_type "BUSINESS | SALE"
+    varchar phone
+    varchar full_name
+    varchar email
+    varchar company_name "doanh nghiệp"
+    varchar company_type "loại hình"
+    varchar invite_code "sale, không bắt buộc"
+    bigint otp_id FK
+    varchar status "PENDING | COMPLETED | EXPIRED"
+    bigint user_id FK
+    bigint company_id FK
+    timestamptz expires_at
+  }
+  sys_otp {
+    bigint id PK
+    varchar phone
+    varchar purpose "REGISTER, LOGIN…"
+    varchar code_hash
+    timestamptz expires_at
+    smallint attempts
+  }
+  sys_user:::changed {
+    bigint id PK
+    varchar phone UK
+    varchar email UK
+    varchar full_name
+    varchar account_type "+ SALE"
+    timestamptz phone_verified_at
+    timestamptz email_verified_at "mới"
+    varchar status
+  }
+  sys_user_identity {
+    bigint id PK
+    bigint user_id FK
+    varchar provider "PHONE | GOOGLE | FACEBOOK | ZALO"
+    varchar provider_uid
+  }
+  sys_admin_unit:::new {
+    bigint id PK
+    varchar code UK
+    varchar name
+    varchar level "PROVINCE | WARD"
+    bigint parent_id FK
+  }
+  org_company:::changed {
+    bigint id PK
+    varchar name
+    varchar company_type "mới"
+    varchar legal_name
+    varchar short_name "mới"
+    varchar tax_code UK
+    smallint founded_year "mới"
+    varchar staff_size "mới"
+    varchar address_line "mới"
+    bigint ward_id FK "mới"
+    bigint province_id FK "mới"
+    varchar rep_name "mới"
+    varchar hotline
+    varchar fanpage_url "mới"
+    varchar zalo_oa "mới"
+    varchar working_hours "mới"
+    varchar invoice_tax_code "mới, + 3 cột hoá đơn"
+    bigint owner_user_id FK
+    varchar verify_status "lưu sẵn"
+    timestamptz trial_started_at "mới"
+  }
+  org_company_verification:::new {
+    bigint id PK
+    bigint company_id FK
+    smallint round_no
+    varchar status "DRAFT | SUBMITTED | APPROVED | REJECTED"
+    smallint current_step "1–5"
+    jsonb snapshot
+    timestamptz submitted_at
+    bigint reviewed_by FK
+    varchar reject_reason
+  }
+  org_company_document:::changed {
+    bigint id PK
+    bigint company_id FK
+    bigint verification_id FK "mới"
+    bigint file_id FK "mới"
+    varchar kind "BUSINESS_REG | TRAVEL_LICENSE | REP_ID"
+    varchar doc_no
+    varchar status
+  }
+  sys_file {
+    bigint id PK
+    varchar object_key
+    varchar purpose "DOCUMENT, LOGO…"
+  }
+  org_company_bank:::new {
+    bigint id PK
+    bigint company_id FK
+    varchar bank_code
+    varchar account_no
+    varchar account_name
+    boolean is_default
+  }
+  org_employee {
+    bigint id PK
+    bigint company_id FK
+    bigint user_id FK
+    varchar access_role "OWNER khi đăng ký"
+  }
+  org_sale_invite:::new {
+    bigint id PK
+    bigint company_id FK
+    varchar code UK "XANH24"
+    numeric commission_percent
+    int max_uses
+    int used_count
+  }
+  org_sale_agent:::new {
+    bigint id PK
+    bigint company_id FK
+    bigint user_id FK
+    bigint invite_id FK
+    numeric commission_percent
+    varchar status
+  }
+  classDef new fill:#E7F4EC,stroke:#1F7A4D,stroke-width:2px
+  classDef changed fill:#FFF6DD,stroke:#B7791F,stroke-width:2px

@@ -63,6 +63,18 @@ Các quy tắc này được kiểm tra bởi `architecture-test/.../CleanArchit
 - JPA entity kế thừa `infrastructure/.../persistence/entity/AuditableJpaEntity` (id `Long` identity + 5 cột chung), đặt trong package theo nhóm: `entity/travel`, `entity/organization`, `entity/system` (enum ở `<nhóm>/enums`). Quan hệ trong cùng nhóm dùng `@ManyToOne(fetch = LAZY)`; tham chiếu sang nhóm khác giữ dạng id `Long`.
 - JPA entity phải khớp migration, nếu không app sẽ fail khi khởi động (validate).
 
+## Thiết kế: làm theo `design/`
+
+Thư mục `design/` là nguồn sự thật (xem `design/README.md`): mockup admin, mockup cổng khách, ERD.
+
+Khi được yêu cầu làm API cho một màn hoặc một tính năng:
+
+1. Mở màn tương ứng trong `design/mockup-admin.html` (route `#<tên>`) hoặc `design/mockup-cong-khach.html`. Đọc ô nhập, nút, trạng thái, câu báo lỗi và trạng thái trống của màn đó.
+2. Đọc phần liên quan trong `design/erd/erd-dang-ky-va-tour.html`: bảng, luồng dữ liệu, quy tắc backend.
+3. Dùng bảng có sẵn trong migration. Chỉ tạo migration mới khi màn cần thứ ERD chưa có, và nói rõ trong mô tả PR.
+4. API: tiền tố `/api/v1`, danh từ số nhiều, tài nguyên của doanh nghiệp nằm dưới `/api/v1/companies/{companyId}/…`, thao tác đổi trạng thái là `POST …/{id}/<động từ>` (VD `/tours/{id}/publish`). Trường JSON `camelCase`. Lỗi validate trả `ProblemDetail` kèm danh sách trường lỗi, câu báo lỗi lấy đúng chữ trong mockup.
+5. Chỗ mockup và ERD chưa rõ hoặc mâu thuẫn: hỏi lại, đừng tự đoán.
+
 ## Cấu hình
 
 - `application.yml`: cấu hình chung. `application-dev.yml`: local (giá trị mặc định qua `${VAR:default}`). `application-prod.yml`: chỉ đọc biến môi trường, không hard-code secret.
