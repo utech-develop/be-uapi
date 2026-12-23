@@ -1,0 +1,151 @@
+erDiagram
+  org_company ||--o{ trv_tour : "đăng"
+  trv_tour_category ||--o{ trv_tour : "phân loại"
+  trv_tour ||--|{ trv_tour_destination : "đi qua"
+  trv_destination ||--o{ trv_tour_destination : "có tour"
+  trv_tour ||--o{ trv_tour_image : "ảnh"
+  trv_tour ||--|{ trv_tour_day : "lịch trình"
+  trv_tour_day ||--|{ trv_tour_stop : "điểm dừng"
+  trv_tour ||--o{ trv_tour_inclusion : "bao gồm"
+  trv_tour ||--o{ trv_tour_departure : "ngày khởi hành"
+  trv_tour_departure ||--o{ trv_booking : "giữ chỗ"
+  trv_booking ||--o{ trv_booking_status_log : "lịch sử"
+  trv_tour ||--o{ trv_quote_request : "nhận yêu cầu"
+  trv_quote_request ||--o{ trv_quotation : "báo giá các lần"
+  trv_tour_departure |o--o{ trv_event : "tạo đoàn ghép"
+  trv_quote_request |o--o| trv_event : "tạo đoàn riêng"
+  trv_event |o--o{ trv_booking : "xếp khách vào"
+  org_sale_agent |o--o{ trv_booking : "giới thiệu"
+  org_sale_agent |o--o{ trv_quote_request : "giới thiệu"
+
+  trv_tour:::changed {
+    bigint id PK
+    bigint company_id FK
+    bigint category_id FK
+    varchar code "mới, VD XT-SP3N"
+    varchar title
+    varchar summary "mới"
+    smallint duration_days
+    smallint duration_nights
+    varchar depart_from
+    varchar meeting_point "mới"
+    text cancel_policy
+    varchar sale_mode "mới: JOIN | PRIVATE | BOTH"
+    smallint private_min_pax "mới"
+    bigint private_ref_price "mới"
+    bigint price_from "lưu sẵn"
+    date next_departure "lưu sẵn"
+    varchar status "DRAFT | PUBLISHED | HIDDEN"
+  }
+  trv_tour_category {
+    bigint id PK
+    varchar name
+  }
+  trv_destination {
+    bigint id PK
+    varchar name
+  }
+  trv_tour_destination {
+    bigint tour_id FK
+    bigint destination_id FK
+    boolean is_primary
+  }
+  trv_tour_image:::changed {
+    bigint id PK
+    bigint tour_id FK
+    bigint file_id FK "mới"
+    smallint sort_order "0 là ảnh bìa"
+  }
+  trv_tour_day {
+    bigint id PK
+    bigint tour_id FK
+    smallint day_no
+    varchar title
+  }
+  trv_tour_stop {
+    bigint id PK
+    bigint tour_day_id FK
+    time at_time
+    varchar title
+  }
+  trv_tour_inclusion {
+    bigint id PK
+    bigint tour_id FK
+    varchar kind "INCLUDED | EXCLUDED"
+    varchar content
+  }
+  trv_tour_departure:::changed {
+    bigint id PK
+    bigint tour_id FK
+    date depart_date "UK cùng tour_id"
+    bigint adult_price
+    bigint child_price
+    smallint capacity
+    smallint seats_held
+    varchar status "OPEN | CLOSED | CANCELLED"
+    timestamptz closed_at "mới"
+  }
+  trv_booking:::changed {
+    bigint id PK
+    varchar code UK
+    bigint departure_id FK
+    bigint sale_agent_id FK "mới"
+    smallint adults
+    bigint total_amount
+    varchar status "REQUESTED → TICKETED"
+    bigint event_id FK
+  }
+  trv_booking_status_log {
+    bigint id PK
+    bigint booking_id FK
+    varchar to_status
+  }
+  trv_quote_request:::new {
+    bigint id PK
+    varchar code UK "YC-2611"
+    bigint tour_id FK
+    bigint company_id FK
+    bigint sale_agent_id FK
+    varchar contact_name
+    varchar group_name
+    smallint adults
+    smallint children
+    date desired_date
+    smallint flex_days
+    bigint budget_per_pax
+    varchar status "NEW → QUOTED → ACCEPTED → DEPOSITED → DONE | LOST"
+    bigint deposit_amount
+    varchar lost_reason
+  }
+  trv_quotation:::new {
+    bigint id PK
+    bigint quote_request_id FK
+    smallint version_no
+    varchar price_mode "PER_PAX | TOTAL"
+    bigint adult_price
+    bigint total_amount
+    smallint deposit_percent
+    date depart_date
+    date valid_until
+    text adjustments
+    varchar status "SENT | ACCEPTED | SUPERSEDED"
+  }
+  trv_event:::changed {
+    bigint id PK
+    varchar code UK
+    bigint departure_id FK
+    bigint quote_request_id FK "mới"
+    timestamptz start_at
+    varchar status
+  }
+  org_company {
+    bigint id PK
+    varchar name
+  }
+  org_sale_agent:::new {
+    bigint id PK
+    bigint company_id FK
+    bigint user_id FK
+  }
+  classDef new fill:#E7F4EC,stroke:#1F7A4D,stroke-width:2px
+  classDef changed fill:#FFF6DD,stroke:#B7791F,stroke-width:2px

@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unou Du lịch</title>
+<meta name="claude:search" content="Mockup cổng du lịch công khai của Unou: tin và cẩm nang du lịch, danh sách tour của nhiều công ty lữ hành, chi tiết tour với lịch trình và lịch khởi hành, gửi yêu cầu giữ chỗ và tra cứu đặt chỗ, bản đồ Việt Nam mở khoá địa điểm khi check-in bằng GPS, tạo nhân vật du lịch và bảng xếp hạng mở khoá, đăng nhập bằng Google, Facebook, Zalo hoặc số điện thoại. Giống một trang đặt tour trực tuyến, nền trắng toàn trang, điểm nhấn xanh lá đậm, cảnh điểm đến vẽ minh hoạ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: một quầy bán tour đáng tin, ấm và rõ ràng, nói chuyện như nhân viên tư vấn.
+   IDEA: tấm vé và đường lịch trình — tìm kiếm như cuống vé, lịch trình vẽ thành tuyến có điểm dừng.
+   PICTURE: cảnh điểm đến vẽ lớp (núi đá, ruộng bậc thang, phố đèn lồng) thay chỗ ảnh thật.
+   COLOUR and TYPE: nền trắng toàn trang, xanh lá đậm của Unou làm điểm nhấn, hổ phách cho giá và chỗ còn ít; Be Vietnam Pro, 4 cỡ.
+   LAYOUT: trang chủ là cuốn catalogue; trang tour hai cột với hộp đặt chỗ dính bên phải; mọi thứ xếp chồng dưới 760px. */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;--bg:#FFFFFF;--alt:#FFFFFF;--card:#FFFFFF;--ink:#13241B;--soft:#4A5C52;--line:#E1E6E2;--field:#C8D1CB;--pri:#12623F;--pri-ink:#FFFFFF;--tint:#EEF6F1;--amber:#B7791F;--amber-bg:#FDF3E1;--err:#B42318}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Be Vietnam Pro',system-ui,sans-serif;overflow-x:clip}
+a{color:var(--pri)}h1,h2,h3{margin:0;text-wrap:balance;line-height:1.1;letter-spacing:-.02em}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
+.btn{font:inherit;font-weight:600;border:0;border-radius:6px;padding:11px 20px;min-height:44px;cursor:pointer;background:var(--pri);color:var(--pri-ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--pri);border:1px solid var(--field)}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--field);border-radius:6px;padding:10px 12px;min-height:46px;width:100%}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.muted{color:var(--soft)}.small{font-size:14px}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scene{display:block;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px 28px;min-height:64px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800;font-size:19px}
+.brand small{font-weight:500;color:var(--soft);font-size:14px}
+.nav{display:flex;gap:4px 22px;flex:1;overflow-x:auto;scrollbar-width:none}
+.nav a{color:var(--ink);text-decoration:none;font-weight:500;padding:10px 0;white-space:nowrap;border-bottom:2px solid transparent}
+.nav a[aria-current=page]{border-color:var(--pri);color:var(--pri)}
+@media(max-width:760px){.nav{order:3;flex:1 1 100%}.top .wrap{padding-top:8px}.top .btn{padding:9px 14px}}
+</style>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#trang-chu" aria-label="Unou Du lịch, trang chủ"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="6" fill="#12623F"/><path d="M7 20c3-6 6-1 8-5s5-6 8-4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="7" cy="20" r="2.4" fill="#fff"/><circle cx="23" cy="11" r="2.4" fill="#F0B54E"/></svg>Unou <small>Du lịch</small></a>
+  <nav class="nav" id="nav" aria-label="Chính">
+    <a href="#tour">Tour</a><a href="#diem-den">Điểm đến</a><a href="#ban-do">Bản đồ khám phá</a><a href="#cam-nang">Cẩm nang</a><a href="#doanh-nghiep">Đơn vị lữ hành</a>
+  </nav>
+  <a class="btn ghost" href="#tra-cuu">Tra cứu đặt chỗ</a>
+  <div id="acct"></div>
+</div></header>
+
+<main id="app" tabindex="-1"></main>
+
+<style>
+footer{background:#FFFFFF;color:var(--soft);border-top:1px solid var(--line);margin-top:0}
+footer .wrap{padding-top:40px;padding-bottom:40px;display:grid;grid-template-columns:2fr 1fr 1fr;gap:24px}
+footer a{color:var(--pri)}footer b{color:var(--ink)}
+@media(max-width:760px){footer .wrap{grid-template-columns:1fr}}
+</style>
+<footer><div class="wrap">
+  <div><b>Unou Du lịch</b><p class="small" style="margin:8px 0 0;max-width:36em">Tour do các doanh nghiệp lữ hành đã xác minh đăng trên Unou. Unou nhận yêu cầu giữ chỗ và chuyển cho doanh nghiệp gọi xác nhận.</p></div>
+  <div class="small" style="display:flex;flex-direction:column;gap:6px"><b>Khám phá</b><a href="#tour">Tất cả tour</a><a href="#diem-den">Điểm đến</a><a href="#cam-nang">Cẩm nang du lịch</a></div>
+  <div class="small" style="display:flex;flex-direction:column;gap:6px"><b>Hỗ trợ</b><span>Hotline 1900 6868</span><a href="#tra-cuu">Tra cứu đặt chỗ</a><a href="#doanh-nghiep">Đăng tour cho doanh nghiệp</a></div>
+</div></footer>
+
+<style>
+/* Trang chủ */
+.hero{position:relative;min-height:520px;display:flex;align-items:flex-end;color:var(--ink);overflow:hidden}
+.hero .bg{position:absolute;inset:0}.hero .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.80) 55%,#FFFFFF 100%)}
+.hero .wrap{position:relative;width:100%;padding-bottom:40px;display:flex;flex-direction:column;gap:22px}
+.hero h1{font-size:clamp(34px,5vw,52px);max-width:15em}
+.search{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px rgba(19,36,27,.10);overflow:hidden}
+.search label{padding:12px 16px;border-right:1px dashed var(--field);font-size:13px;color:var(--soft)}
+.search label select,.search label input{border:0;padding:4px 0;min-height:34px;font-weight:600;background:transparent}
+.search .btn{border-radius:0;padding:0 28px;font-size:16px}
+@media(max-width:760px){.search{grid-template-columns:1fr}.search label{border-right:0;border-bottom:1px dashed var(--field)}.search .btn{min-height:52px}}
+.band{padding:clamp(36px,5vw,64px) 0}.band.alt{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 32px;flex-wrap:wrap;margin-bottom:24px}
+.head h2{font-size:clamp(26px,3vw,34px)}
+.dests{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.dest{position:relative;aspect-ratio:3/4;border-radius:8px;overflow:hidden;color:#fff;text-decoration:none;display:flex;align-items:flex-end}
+.dest .bg{position:absolute;inset:0}.dest .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(7,30,20,.8))}
+.dest span{position:relative;padding:14px;font-weight:700;font-size:17px;line-height:1.25}.dest small{display:block;font-weight:500;font-size:13px;opacity:.85}
+@media(max-width:960px){.dests{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:960px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.cards{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:var(--ink)}
+.card .pic{aspect-ratio:16/10;position:relative}
+.tag{position:absolute;left:12px;top:12px;background:var(--card);color:var(--ink);font-size:13px;font-weight:600;padding:3px 9px;border-radius:4px}
+.card .body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{font-size:18px;line-height:1.3}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--soft)}
+.price{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:auto;padding-top:12px;border-top:1px dashed var(--field)}
+.price b{font-size:20px;color:var(--ink)}
+.low{color:var(--amber);font-weight:600;font-size:13px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;counter-reset:s}
+.steps li{list-style:none;display:flex;flex-direction:column;gap:6px;padding-top:16px;border-top:2px solid var(--pri)}
+.steps b{font-size:18px}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+.cos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:960px){.cos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.co{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:8px}
+.logo{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff}
+.ok{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--pri)}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+</style>
+
+<style>
+/* Danh sách tour */
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;align-items:start}
+.filters{position:sticky;top:84px;display:flex;flex-direction:column;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;font-weight:600;padding:7px 12px;min-height:38px;border-radius:999px;border:1px solid var(--field);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.row{display:grid;grid-template-columns:220px minmax(0,1fr) 200px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card);text-decoration:none;color:var(--ink)}
+.row .pic{min-height:170px;position:relative}.row .body{padding:18px;display:flex;flex-direction:column;gap:8px}
+.row .side{padding:18px;border-left:1px dashed var(--field);display:flex;flex-direction:column;justify-content:space-between;gap:10px;text-align:right}
+.row h3{font-size:20px;line-height:1.3}
+.empty{padding:48px 24px;text-align:center;border:1px dashed var(--field);border-radius:8px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.filters{position:static}.row{grid-template-columns:1fr}.row .pic{aspect-ratio:16/8;min-height:0}.row .side{border-left:0;border-top:1px dashed var(--field);flex-direction:row;align-items:center;text-align:left}}
+</style>
+
+<style>
+/* Chi tiết tour */
+.gal{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:200px 200px;gap:8px;border-radius:8px;overflow:hidden;margin:20px 0 28px}
+.gal>div:first-child{grid-row:span 2}
+@media(max-width:760px){.gal{grid-template-columns:1fr;grid-template-rows:240px}.gal>div:not(:first-child){display:none}}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:40px;align-items:start}
+@media(max-width:960px){.detail{grid-template-columns:1fr}}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;margin:20px 0}
+.facts div{padding:12px 14px;border-left:1px solid var(--line)}.facts div:first-child{border-left:0}
+.facts span{display:block;font-size:13px;color:var(--soft)}
+@media(max-width:600px){.facts{grid-template-columns:1fr 1fr}.facts div:nth-child(3){border-left:0}.facts div:nth-child(n+3){border-top:1px solid var(--line)}}
+.sec{padding:24px 0;border-top:1px solid var(--line)}.sec h2{font-size:24px;margin-bottom:14px}
+.route{list-style:none;margin:0;padding:0}
+.route>li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px;padding-bottom:22px;position:relative}
+.route>li::before{content:"";position:absolute;left:13px;top:26px;bottom:0;width:2px;background:var(--pri)}
+.route>li:last-child::before{display:none}
+.route .dot{width:28px;height:28px;border-radius:50%;background:var(--pri);color:var(--pri-ink);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.route ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.route ul li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px;font-size:15px}
+.inc{display:grid;grid-template-columns:1fr 1fr;gap:24px}@media(max-width:600px){.inc{grid-template-columns:1fr}}
+.inc ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--soft);font-weight:600}td.r,th.r{text-align:right}
+.book{position:sticky;top:84px;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden;box-shadow:0 12px 30px rgba(11,59,38,.08)}
+.book .hd{padding:18px;background:var(--tint);color:var(--ink);border-bottom:1px solid var(--line)}
+.book .bd{padding:18px;display:flex;flex-direction:column;gap:14px}
+.qty{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.qty div{display:flex;align-items:center;gap:6px}
+.qty button{width:44px;height:44px;border-radius:6px;border:1px solid var(--field);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.qty output{width:28px;text-align:center;font-weight:700}
+.total{display:flex;justify-content:space-between;align-items:baseline;padding-top:12px;border-top:1px dashed var(--field)}
+.total b{font-size:24px}
+.crumb{font-size:14px;color:var(--soft);padding-top:20px}.crumb a{color:var(--soft)}
+</style>
+
+<style>
+/* Đặt chỗ, tra cứu, bài viết */
+.form{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px;align-items:start;padding:28px 0 64px}
+@media(max-width:900px){.form{grid-template-columns:1fr}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+.err{color:var(--err);font-size:13px;font-weight:500}
+.chk{flex-direction:row;align-items:flex-start;gap:10px;font-weight:500}.chk input{width:22px;min-height:22px;height:22px;margin-top:2px;flex:none}
+.stub{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.stub .pic{height:140px}.stub .bd{padding:16px;display:flex;flex-direction:column;gap:8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:15px}.kv dt{color:var(--soft)}.kv dd{margin:0;text-align:right}
+.ticket{max-width:640px;margin:40px auto 72px;border-radius:10px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.ticket .t1{padding:28px;background:var(--tint);color:var(--ink);display:flex;flex-direction:column;gap:8px}
+.ticket .code{font-size:30px;font-weight:800;letter-spacing:.02em;color:var(--pri)}
+.ticket .t2{padding:24px 28px;border-top:2px dashed var(--field);display:flex;flex-direction:column;gap:16px}
+.status{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.status li{display:grid;grid-template-columns:22px 1fr;gap:12px;padding-bottom:16px;position:relative}
+.status li::before{content:"";position:absolute;left:10px;top:20px;bottom:0;width:2px;background:var(--line)}.status li:last-child::before{display:none}
+.status i{width:22px;height:22px;border-radius:50%;border:2px solid var(--field);background:var(--card)}
+.status li.done i{background:var(--pri);border-color:var(--pri)}.status li.now i{border:6px solid var(--pri)}
+.art{max-width:760px;margin:0 auto;padding:24px 0 56px}
+.art .pic{aspect-ratio:16/8;border-radius:8px;overflow:hidden;margin:20px 0}
+.art p{font-size:17px;line-height:1.7;margin:0 0 16px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+</style>
+
+<style>
+/* Bản đồ khám phá + nhân vật */
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:32px;align-items:start}
+.mapbox{background:#EAF3F6;border-radius:8px;border:1px solid var(--line);padding:12px}
+.vnmap{width:100%;height:auto;display:block;max-height:80vh}
+.pin{cursor:pointer}.pl{font-size:11px;font-weight:700;fill:#13241B;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.isl{font-size:10px;font-weight:600;fill:#4A5C52}.isl2{font-size:9px;fill:#5B6B62}.sea{font-size:13px;font-style:italic;fill:#7E9BA7}
+.panel{border:1px solid var(--line);border-radius:8px;padding:16px;background:var(--card)}
+.meter{height:8px;background:var(--tint);border-radius:4px;overflow:hidden;margin-top:8px}.meter span{display:block;height:100%;background:var(--pri)}
+.plist{list-style:none;margin:0 0 8px;padding:0}
+.plist button{width:100%;display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 6px;min-height:44px;cursor:pointer;color:var(--ink)}
+.plist button[aria-pressed=true]{background:var(--tint)}
+.plist .dot{width:12px;height:12px;border-radius:50%;border:2px solid #8C9C93}.plist .dot.on{background:var(--pri);border-color:var(--pri)}
+.panel summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:44px;list-style:none}
+.okmsg{color:var(--pri);font-weight:600;font-size:14px}
+.ph{width:56px;height:56px;border-radius:50%;background:var(--tint);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--soft)}
+.chargrid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:40px;align-items:start}
+.stage{position:sticky;top:84px;background:linear-gradient(180deg,#EAF3F6,#FFFFFF);border:1px solid var(--line);border-radius:8px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.sw{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);cursor:pointer}
+.sw[aria-checked=true]{outline:3px solid var(--pri);outline-offset:2px}
+.chip[role=radio][aria-checked=true]{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.explore{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:32px;align-items:center}
+.auth{max-width:440px;margin:40px auto 72px;border:1px solid var(--line);border-radius:10px;padding:28px;background:var(--card);display:flex;flex-direction:column;gap:14px}
+.sso{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font:inherit;font-weight:600;font-size:16px;min-height:48px;border-radius:6px;border:1px solid var(--field);background:#fff;color:var(--ink);cursor:pointer}
+.sso.fb{background:#1877F2;border-color:#1877F2;color:#fff}.sso.zl{background:#0068FF;border-color:#0068FF;color:#fff}
+.sso:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.or{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:14px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.bizcta{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:16px;margin-top:4px}
+.bizcta .btn{width:100%}
+.consent{border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:10px;background:#FAFBFA}
+.acct{position:relative}.acct summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600}
+.acct summary::-webkit-details-marker{display:none}
+.acct .menu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 30px rgba(19,36,27,.12);min-width:240px;padding:6px;z-index:30;display:flex;flex-direction:column}
+.acct .menu a,.acct .menu button{font:inherit;text-align:left;background:none;border:0;padding:10px 12px;border-radius:6px;color:var(--ink);text-decoration:none;cursor:pointer;min-height:44px}
+.acct .menu a:hover,.acct .menu button:hover{background:var(--tint)}
+.via{font-size:12px;font-weight:600;color:var(--soft)}
+.lb{width:100%;border-collapse:collapse}.lb th,.lb td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}.lb td.r,.lb th.r{text-align:right}
+.lb tr.you td{background:var(--tint);font-weight:600}
+.rk{display:inline-flex;width:32px;height:32px;border-radius:50%;align-items:center;justify-content:center;font-weight:800;font-variant-numeric:tabular-nums;background:var(--tint);color:var(--ink)}
+.rk.g1{background:#E8B04B;color:#3A2A08}.rk.g2{background:#C9D1CC}.rk.g3{background:#D9A57A;color:#3A2208}
+.who{display:flex;align-items:center;gap:10px}.who svg{flex:none;border-radius:50%;background:#EAF3F6}
+.badges{display:flex;gap:4px;flex-wrap:wrap}.bd{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--tint);color:var(--pri);white-space:nowrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin:8px 0 24px}
+.podium div{border:1px solid var(--line);border-radius:8px;padding:14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--card)}
+.podium .p1{padding-top:22px;border-color:#E8B04B}
+@media(max-width:600px){.hide-s{display:none}.lb .hide-s{display:none}.podium{gap:6px}.podium div{padding:10px 6px}}
+@media(max-width:900px){.mapgrid,.chargrid,.explore{grid-template-columns:1fr}.stage{position:static}}
+</style>
+
+<script>
+{
+/* ---------- Cảnh minh hoạ (thay ảnh thật từ CMS) ---------- */
+const SC = {
+  halong: ['#F3D7A7','#A9CFDD','#5E97A8','#3F6F78','#2D5560','#1F4048'],
+  sapa: ['#DCEBF0','#B9D7DE','#7FA889','#5E8C5E','#477A43','#C9B45C'],
+  hoian: ['#F4B46B','#8E5A86','#3E3A5C','#2B2742','#F2C14E','#D9432F'],
+  dalat: ['#E3ECEF','#C3D6DA','#6F9A8C','#4C7A69','#2F5A4A','#9CC3C9'],
+  phuquoc: ['#9FD8EA','#D8F0F5','#2E9CB5','#1C7F98','#F0DDB0','#3E7B46'],
+  hanoi: ['#F6E1C4','#E9C99E','#8FB8A8','#6E9C8B','#B5523B','#47705C']
+};
+function scene(k, v = 0) {
+  const c = SC[k], id = k + v;
+  const sky = `<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><rect width="400" height="250" fill="url(#g${id})"/>`;
+  const s = v * 23;
+  let art = '';
+  if (k === 'halong') art = `<circle cx="${300 - s}" cy="60" r="22" fill="#FFF3D6" opacity=".8"/><path d="M0 170 L30 90 Q45 70 60 95 L80 170Z M90 170 L120 60 Q140 40 155 70 L175 170Z M220 170 L250 80 Q268 58 285 85 L300 170Z M310 170 L340 100 Q352 84 366 104 L390 170Z" fill="${c[2]}"/><path d="M-10 185 L40 110 Q58 92 72 116 L110 185Z M150 185 L190 95 Q210 70 228 100 L260 185Z M330 185 L360 120 Q372 104 384 122 L410 185Z" fill="${c[3]}"/><rect y="180" width="400" height="70" fill="${c[4]}"/><path d="M0 196 H400 M0 214 H400" stroke="${c[0]}" stroke-opacity=".25"/><path d="M${170 + s} 205 h46 l-8 10 h-30z" fill="${c[5]}"/><path d="M${190 + s} 205 v-26 l16 22z" fill="#F7EAD0"/>`;
+  if (k === 'sapa') art = `<path d="M0 120 L70 60 L130 100 L210 40 L290 95 L350 65 L400 90 V250 H0Z" fill="${c[2]}"/><path d="M0 150 Q100 110 200 140 T400 130 V250 H0Z" fill="${c[3]}"/>${[0,1,2,3,4,5].map(i => `<path d="M0 ${165 + i * 15} Q100 ${145 + i * 15 - s / 4} 200 ${170 + i * 14} T400 ${160 + i * 15} V${172 + i * 15} Q300 ${178 + i * 15} 200 ${182 + i * 14} T0 ${177 + i * 15}Z" fill="${i % 2 ? c[4] : c[5]}" opacity=".9"/>`).join('')}`;
+  if (k === 'hoian') art = `<circle cx="${80 + s}" cy="70" r="26" fill="#FFD89A" opacity=".85"/>${[0,1,2,3,4,5,6].map(i => `<g transform="translate(${i * 58 - 6},0)"><rect y="${118 + (i % 3) * 8}" width="52" height="${70 - (i % 3) * 8}" fill="${c[2]}"/><path d="M-6 ${120 + (i % 3) * 8} L26 ${100 + (i % 3) * 8} L58 ${120 + (i % 3) * 8}Z" fill="${c[3]}"/><rect x="8" y="${150}" width="12" height="16" fill="${c[4]}" opacity=".8"/><rect x="30" y="${150}" width="12" height="16" fill="${c[4]}" opacity=".8"/></g>`).join('')}${[0,1,2,3,4,5,6,7,8].map(i => `<circle cx="${20 + i * 45}" cy="${112 + (i % 2) * 8}" r="7" fill="${i % 3 ? c[4] : c[5]}"/>`).join('')}<path d="M0 108 Q200 ${92 + s / 3} 400 108" stroke="#2B2742" fill="none"/><rect y="188" width="400" height="62" fill="${c[3]}"/>${[0,1,2,3,4].map(i => `<rect x="${30 + i * 80}" y="${200 + (i % 2) * 14}" width="26" height="3" fill="${c[4]}" opacity=".7"/>`).join('')}`;
+  if (k === 'dalat') art = `<path d="M0 130 Q80 90 160 120 T320 100 T400 115 V250 H0Z" fill="${c[2]}"/><path d="M0 160 Q120 130 220 155 T400 145 V250 H0Z" fill="${c[3]}"/>${[0,1,2,3,4,5,6,7,8,9].map(i => `<path d="M${12 + i * 40 + (i % 2) * 8} ${178 - (i % 3) * 10} l12 -44 l12 44z" fill="${c[4]}"/>`).join('')}<path d="M0 196 Q200 186 400 198 V250 H0Z" fill="${c[5]}"/><path d="M${120 + s} 212 h60" stroke="#fff" stroke-opacity=".6"/>`;
+  if (k === 'phuquoc') art = `<circle cx="${320 - s}" cy="56" r="20" fill="#FFF6D8"/><rect y="140" width="400" height="60" fill="${c[2]}"/><path d="M0 150 H400 M0 168 H400" stroke="#fff" stroke-opacity=".3"/><rect y="182" width="400" height="20" fill="${c[3]}" opacity=".6"/><path d="M0 196 Q200 180 400 198 V250 H0Z" fill="${c[4]}"/><path d="M${70 + s} 240 Q${84 + s} 180 ${104 + s} 130" stroke="#7A5A3A" stroke-width="6" fill="none"/>${[0,1,2,3,4].map(i => `<path d="M${104 + s} 130 q${-40 + i * 20} ${-8 + Math.abs(i - 2) * 8} ${-60 + i * 30} ${20 + Math.abs(i - 2) * 6}" stroke="${c[5]}" stroke-width="8" fill="none" stroke-linecap="round"/>`).join('')}`;
+  if (k === 'hanoi') art = `<path d="M0 140 Q60 110 120 135 T260 125 T400 135 V250 H0Z" fill="${c[3]}"/><rect y="160" width="400" height="90" fill="${c[2]}"/><path d="M0 178 H400 M0 200 H400" stroke="#fff" stroke-opacity=".3"/><g transform="translate(${190 + s / 2},150)"><rect x="-26" y="0" width="52" height="16" fill="#D9C7A4"/><rect x="-18" y="-16" width="36" height="16" fill="#D9C7A4"/><rect x="-11" y="-30" width="22" height="14" fill="#D9C7A4"/><path d="M-32 0 h64 M-24 -16 h48 M-16 -30 h32" stroke="${c[4]}" stroke-width="4"/><path d="M0 -44 v14" stroke="${c[4]}" stroke-width="3"/></g>${[0,1,2,3].map(i => `<circle cx="${30 + i * 110}" cy="${128 - (i % 2) * 6}" r="${22 + (i % 2) * 6}" fill="${c[5]}"/>`).join('')}`;
+  return `<svg class="scene" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ảnh minh hoạ ${DEST[k] ? DEST[k].name : ''}">${sky}${art}</svg>`;
+}
+
+/* ---------- Dữ liệu mẫu ---------- */
+const DEST = {
+  halong: { name: 'Hạ Long', area: 'Quảng Ninh', intro: 'Vịnh với gần hai nghìn đảo đá vôi, đi du thuyền, chèo kayak hang Luồn, ngủ đêm trên vịnh.' },
+  sapa: { name: 'Sa Pa', area: 'Lào Cai', intro: 'Ruộng bậc thang, bản làng người Mông, Dao và đỉnh Fansipan. Đẹp nhất mùa lúa chín tháng 9.' },
+  hoian: { name: 'Hội An', area: 'Quảng Nam', intro: 'Phố cổ đèn lồng, chùa Cầu, làng gốm Thanh Hà và biển An Bàng cách 4 km.' },
+  dalat: { name: 'Đà Lạt', area: 'Lâm Đồng', intro: 'Thành phố cao nguyên mát quanh năm, đồi thông, hồ Tuyền Lâm và chợ đêm.' },
+  phuquoc: { name: 'Phú Quốc', area: 'Kiên Giang', intro: 'Đảo ngọc với bãi Sao, cáp treo Hòn Thơm, làng chài Hàm Ninh và hoàng hôn Dinh Cậu.' },
+  hanoi: { name: 'Hà Nội', area: 'Hà Nội', intro: 'Hồ Gươm, phố cổ 36 phố phường, Văn Miếu và ẩm thực đường phố.' }
+};
+const CO = {
+  xanh: { name: 'Du lịch Xanh Travel', color: '#12623F', short: 'XT', city: 'Hà Nội', since: 2016, hot: '024 3936 8899', about: 'Chuyên tour miền Bắc và du thuyền Hạ Long, đoàn nhỏ dưới 30 khách.' },
+  may: { name: 'Lữ hành Mây Trắng', color: '#2F6FA8', short: 'MT', city: 'Lào Cai', since: 2012, hot: '0214 387 2211', about: 'Tour trekking Sa Pa, Hà Giang do hướng dẫn viên người địa phương dẫn.' },
+  song: { name: 'Sóng Biển Tours', color: '#0F8C84', short: 'SB', city: 'TP. Hồ Chí Minh', since: 2018, hot: '028 3822 5566', about: 'Tour biển đảo phía Nam: Phú Quốc, Côn Đảo, Nam Du.' },
+  phuongnam: { name: 'Hành trình Phương Nam', color: '#B7791F', short: 'PN', city: 'Đà Nẵng', since: 2014, hot: '0236 381 4455', about: 'Tour miền Trung và Tây Nguyên, nhận đoàn công ty và MICE.' }
+};
+const D = (s) => s;
+const TOURS = [
+  { id: 'halong-2n1d', t: 'Hạ Long 2 ngày 1 đêm, ngủ du thuyền 5 sao', d: 'halong', co: 'xanh', days: 2, from: 'Hà Nội', car: 'Xe limousine + du thuyền', price: 3290000, kid: 2490000, type: 'Nghỉ dưỡng',
+    dep: [['2026-12-12', 6, 3290000], ['2026-12-19', 2, 3290000], ['2026-12-26', 14, 3490000], ['2027-01-09', 20, 3290000]],
+    plan: [['Hà Nội – Vịnh Hạ Long', [['07:30', 'Đón khách tại phố cổ'], ['11:30', 'Lên du thuyền, ăn trưa'], ['14:30', 'Hang Sửng Sốt, chèo kayak'], ['19:00', 'Ăn tối, câu mực đêm']]], ['Vịnh Lan Hạ – Hà Nội', [['06:00', 'Tập thái cực quyền trên boong'], ['08:00', 'Làng chài Cửa Vạn'], ['11:00', 'Trả phòng, ăn trưa sớm'], ['17:30', 'Về đến Hà Nội']]]],
+    inc: ['Xe limousine 2 chiều', 'Cabin đôi có ban công', '4 bữa ăn trên tàu', 'Vé tham quan, kayak', 'Hướng dẫn viên tiếng Việt'], exc: ['Đồ uống gọi thêm', 'Chi phí cá nhân', 'Phụ thu phòng đơn 1.200.000đ'] },
+  { id: 'sapa-3n2d', t: 'Sa Pa 3 ngày: bản Cát Cát, Fansipan, ruộng bậc thang', d: 'sapa', co: 'may', days: 3, from: 'Hà Nội', car: 'Xe giường nằm', price: 2890000, kid: 2190000, type: 'Khám phá',
+    dep: [['2026-12-11', 9, 2890000], ['2026-12-18', 0, 2890000], ['2027-01-01', 4, 3190000], ['2027-01-15', 22, 2890000]],
+    plan: [['Hà Nội – Sa Pa', [['21:30', 'Xe giường nằm rời Hà Nội'], ['05:30', 'Đến Sa Pa, nghỉ ngơi']]], ['Fansipan – bản Cát Cát', [['08:00', 'Cáp treo Fansipan'], ['14:00', 'Đi bộ bản Cát Cát'], ['19:00', 'Chợ đêm Sa Pa']]], ['Lao Chải – Tả Van – Hà Nội', [['08:00', 'Trekking 9 km qua ruộng bậc thang'], ['12:30', 'Ăn trưa nhà dân'], ['16:00', 'Xe về Hà Nội']]]],
+    inc: ['Xe giường nằm 2 chiều', '2 đêm khách sạn 3 sao', 'Hướng dẫn viên người Mông', 'Ăn theo chương trình'], exc: ['Vé cáp treo Fansipan 750.000đ', 'Chi phí cá nhân'] },
+  { id: 'hoian-4n3d', t: 'Đà Nẵng – Hội An – Bà Nà 4 ngày 3 đêm', d: 'hoian', co: 'phuongnam', days: 4, from: 'Đà Nẵng', car: 'Xe du lịch 16–45 chỗ', price: 4590000, kid: 3290000, type: 'Văn hoá',
+    dep: [['2026-12-14', 12, 4590000], ['2026-12-21', 5, 4590000], ['2027-01-04', 18, 4390000]],
+    plan: [['Đón sân bay – Sơn Trà', [['10:00', 'Đón tại sân bay Đà Nẵng'], ['15:00', 'Chùa Linh Ứng, bán đảo Sơn Trà']]], ['Bà Nà Hills', [['08:00', 'Cáp treo, Cầu Vàng'], ['17:00', 'Về khách sạn']]], ['Hội An', [['09:00', 'Làng gốm Thanh Hà'], ['16:00', 'Phố cổ, thả đèn hoa đăng']]], ['Mỹ Khê – tiễn sân bay', [['08:00', 'Tắm biển Mỹ Khê'], ['12:00', 'Tiễn sân bay']]]],
+    inc: ['3 đêm khách sạn 4 sao', 'Vé Bà Nà, vé phố cổ', 'Ăn sáng và 5 bữa chính', 'Hướng dẫn viên'], exc: ['Vé máy bay', 'Đồ uống'] },
+  { id: 'dalat-3n2d', t: 'Đà Lạt 3 ngày: đồi chè Cầu Đất, hồ Tuyền Lâm', d: 'dalat', co: 'song', days: 3, from: 'TP. Hồ Chí Minh', car: 'Xe giường nằm', price: 2490000, kid: 1890000, type: 'Nghỉ dưỡng',
+    dep: [['2026-12-17', 16, 2490000], ['2026-12-24', 3, 2790000], ['2027-01-07', 20, 2490000]],
+    plan: [['TP. HCM – Đà Lạt', [['22:00', 'Xe rời TP. HCM'], ['06:00', 'Đến Đà Lạt, ăn sáng']]], ['Cầu Đất – Tuyền Lâm', [['08:00', 'Đồi chè Cầu Đất'], ['14:00', 'Thiền viện Trúc Lâm, hồ Tuyền Lâm'], ['19:00', 'Chợ đêm']]], ['Thung lũng Tình Yêu – về', [['08:00', 'Thung lũng Tình Yêu'], ['13:00', 'Xe về TP. HCM']]]],
+    inc: ['Xe giường nằm 2 chiều', '2 đêm khách sạn 3 sao', 'Vé tham quan', 'Hướng dẫn viên'], exc: ['Bữa tối tự túc', 'Chi phí cá nhân'] },
+  { id: 'phuquoc-3n2d', t: 'Phú Quốc 3 ngày: cáp treo Hòn Thơm, lặn ngắm san hô', d: 'phuquoc', co: 'song', days: 3, from: 'Phú Quốc', car: 'Xe du lịch + cano', price: 3890000, kid: 2690000, type: 'Biển đảo',
+    dep: [['2026-12-13', 8, 3890000], ['2026-12-20', 11, 3890000], ['2026-12-30', 1, 4290000], ['2027-01-10', 24, 3690000]],
+    plan: [['Đón sân bay – Nam đảo', [['10:00', 'Đón sân bay Phú Quốc'], ['16:00', 'Hoàng hôn Dinh Cậu']]], ['Cano 4 đảo', [['08:00', 'Cano ra Hòn Móng Tay, Gầm Ghì'], ['11:00', 'Lặn ngắm san hô'], ['15:00', 'Cáp treo Hòn Thơm']]], ['Bãi Sao – tiễn', [['08:00', 'Tắm biển Bãi Sao'], ['12:00', 'Tiễn sân bay']]]],
+    inc: ['2 đêm resort 4 sao', 'Cano, đồ lặn', 'Vé cáp treo', 'Ăn theo chương trình'], exc: ['Vé máy bay', 'Chi phí cá nhân'] },
+  { id: 'hanoi-1n', t: 'City tour Hà Nội 1 ngày: Lăng Bác, Văn Miếu, phố cổ', d: 'hanoi', co: 'xanh', days: 1, from: 'Hà Nội', car: 'Xe du lịch', price: 890000, kid: 590000, type: 'Văn hoá',
+    dep: [['2026-12-10', 18, 890000], ['2026-12-12', 4, 890000], ['2026-12-13', 26, 890000], ['2026-12-19', 30, 890000]],
+    plan: [['Một ngày ở Hà Nội', [['07:30', 'Đón khách tại phố cổ'], ['08:15', 'Lăng Chủ tịch Hồ Chí Minh'], ['09:40', 'Văn Miếu – Quốc Tử Giám'], ['11:30', 'Ăn trưa phố cổ'], ['14:00', 'Hoàng thành Thăng Long'], ['17:30', 'Trả khách']]]],
+    inc: ['Xe du lịch', 'Vé tham quan', 'Bữa trưa', 'Hướng dẫn viên'], exc: ['Đồ uống', 'Chi phí cá nhân'] }
+];
+const POSTS = [
+  { id: 'mua-lua-sapa', t: 'Mùa lúa chín Sa Pa: đi tháng nào, ở bản nào', d: 'sapa', cat: 'Mùa đẹp', date: '05/12/2026', min: 6, lead: 'Lúa ở Lao Chải, Tả Van chín vàng từ giữa tháng 9 đến đầu tháng 10. Đây là mấy điều nên biết trước khi đặt tour.' },
+  { id: 'an-gi-hoian', t: 'Ăn gì ở Hội An ngoài cao lầu và bánh mì', d: 'hoian', cat: 'Ẩm thực', date: '02/12/2026', min: 5, lead: 'Cơm gà, bánh bao bánh vạc, chè bắp Cẩm Nam… và giờ nào quán mở để không đi hụt.' },
+  { id: 'du-thuyen-halong', t: 'Chọn du thuyền Hạ Long: vịnh Hạ Long hay Lan Hạ?', d: 'halong', cat: 'Kinh nghiệm', date: '28/11/2026', min: 7, lead: 'Lan Hạ vắng hơn, nước trong hơn nhưng đi xa hơn. So sánh hai tuyến để chọn tour phù hợp.' },
+  { id: 'phuquoc-mua-kho', t: 'Phú Quốc mùa khô: từ tháng 11 đến tháng 4', d: 'phuquoc', cat: 'Mùa đẹp', date: '24/11/2026', min: 4, lead: 'Biển êm, trời trong, đúng mùa lặn ngắm san hô ở Nam đảo.' }
+];
+let BOOKINGS = [{ code: 'UNU-261205-0417', phone: '0912345678', tour: 'halong-2n1d', dep: 0, ad: 2, kid: 1, name: 'Nguyễn Thu Trang', st: 2 }];
+const NOW = new Date(2026, 11, 8);
+
+/* ---------- Tiện ích ---------- */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const vnd = (n) => n.toLocaleString('vi-VN') + 'đ';
+const pd = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const WD = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+const dm = (s) => { const d = pd(s); return `${WD[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`; };
+const dur = (t) => t.days === 1 ? '1 ngày' : `${t.days} ngày ${t.days - 1} đêm`;
+const nextDep = (t) => t.dep.find((x) => x[1] > 0 && pd(x[0]) >= NOW);
+const seatTag = (n) => n === 0 ? '<span class="muted small">Hết chỗ</span>' : n <= 5 ? `<span class="low">Còn ${n} chỗ</span>` : `<span class="small muted">Còn ${n} chỗ</span>`;
+const logo = (k, sz = 44) => `<span class="logo" style="background:${CO[k].color};width:${sz}px;height:${sz}px">${CO[k].short}</span>`;
+const okBadge = '<span class="ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Đã xác minh giấy phép lữ hành</span>';
+const SAMPLE = '<p class="note">Tour, giá, công ty và bài viết trên trang là dữ liệu mẫu cho mockup.</p>';
+
+function tourCard(t, i = 0) {
+  const n = nextDep(t);
+  return `<a class="card" href="#tour-${t.id}"><div class="pic">${scene(t.d, i % 3)}<span class="tag">${esc(t.type)}</span></div><div class="body">
+    <h3>${esc(t.t)}</h3><div class="meta"><span>${dur(t)}</span><span>Khởi hành từ ${esc(t.from)}</span></div>
+    <div class="meta"><span>${esc(CO[t.co].name)}</span></div>
+    <div class="price"><span class="small">${n ? `Gần nhất <b class="num" style="font-size:14px">${dm(n[0])}</b><br>${seatTag(n[1])}` : '<span class="muted">Chưa có lịch</span>'}</span><span style="text-align:right"><span class="small muted">từ</span><br><b class="num">${vnd(t.price)}</b></span></div>
+  </div></a>`;
+}
+
+/* ---------- Trạng thái ---------- */
+let F = { d: '', days: '', price: '', month: '', sort: 'soon' };
+let SEL = null; // { id, dep, ad, kid }
+let ERR = {}, FORM = { name: '', phone: '', email: '', note: '', agree: false }, LAST = null, LOOK = { code: '', phone: '', res: null, err: '' };
+
+/* ---------- Màn hình ---------- */
+function home() {
+  return `<section class="hero"><div class="bg">${scene('halong', 1)}</div><div class="wrap">
+    <h1>Chọn tour của các công ty lữ hành uy tín, giữ chỗ trong một phút</h1>
+    <p style="margin:0;max-width:36em;font-size:17px;color:var(--soft)">Xem lịch trình từng giờ, so giá giữa các công ty, gửi yêu cầu giữ chỗ. Công ty gọi xác nhận, bạn chỉ chuyển khoản khi đã chắc chắn.</p>
+    <form class="search" id="homeSearch" aria-label="Tìm tour">
+      <label>Đi đâu<select id="hs-d"><option value="">Tất cả điểm đến</option>${Object.entries(DEST).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('')}</select></label>
+      <label>Tháng khởi hành<select id="hs-m"><option value="">Bất kỳ</option><option value="2026-12">Tháng 12/2026</option><option value="2027-01">Tháng 1/2027</option></select></label>
+      <label>Thời gian<select id="hs-days"><option value="">Bất kỳ</option><option value="1">Trong ngày</option><option value="2-3">2–3 ngày</option><option value="4">Từ 4 ngày</option></select></label>
+      <button class="btn" type="submit">Tìm tour</button>
+    </form>
+  </div></section>
+
+  <section class="band"><div class="wrap"><div class="head"><h2>Điểm đến được đặt nhiều</h2><a href="#diem-den">Tất cả điểm đến ›</a></div>
+    <div class="dests">${Object.entries(DEST).map(([k, v], i) => `<a class="dest" href="#dd-${k}"><div class="bg">${scene(k, i % 2)}</div><span>${v.name}<small>${TOURS.filter((t) => t.d === k).length} tour · ${v.area}</small></span></a>`).join('')}</div>
+  </div></section>
+
+  <section class="band alt"><div class="wrap"><div class="head"><h2>Sắp khởi hành</h2><a href="#tour">Xem tất cả ${TOURS.length} tour ›</a></div>
+    <div class="cards">${TOURS.slice().sort((a, b) => pd(nextDep(a)[0]) - pd(nextDep(b)[0])).slice(0, 6).map(tourCard).join('')}</div>
+    ${SAMPLE}
+  </div></section>
+
+  <section class="band"><div class="wrap"><div class="head"><h2>Đặt tour thế nào</h2></div>
+    <ol class="steps" style="margin:0;padding:0">
+      <li><b>Gửi yêu cầu giữ chỗ</b><span class="muted">Chọn ngày, số khách, để lại số điện thoại. Không cần trả tiền trước.</span></li>
+      <li><b>Công ty gọi xác nhận</b><span class="muted">Trong 2 giờ làm việc, công ty lữ hành gọi để chốt chỗ và trả lời câu hỏi.</span></li>
+      <li><b>Chuyển khoản giữ chỗ</b><span class="muted">Nhận thông tin chuyển khoản sau khi xác nhận. Vé QR gửi qua tin nhắn trước ngày đi.</span></li>
+    </ol>
+  </div></section>
+
+  <section class="band"><div class="wrap explore"><div><h2 style="font-size:clamp(26px,3vw,34px)">Đi tới đâu, bản đồ mở tới đó</h2><p class="muted" style="max-width:36em">Check-in bằng GPS khi đến nơi để mở khoá từng địa điểm trên bản đồ Việt Nam. Tạo một nhân vật đi cùng bạn qua mọi chuyến đi.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#ban-do">Mở bản đồ khám phá</a><a class="btn ghost" href="#nhan-vat">${EX.char ? 'Sửa nhân vật' : 'Tạo nhân vật'}</a><a class="btn ghost" href="#xep-hang">Bảng xếp hạng</a></div></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px">${avatar(EX.char || CH_DEF, 150)}<span class="small muted">Đã mở <b class="num">${Object.keys(EX.open).length}/${PLACES.length}</b> địa điểm</span></div></div></section>
+
+  <section class="band alt"><div class="wrap"><div class="head"><h2>Cẩm nang du lịch</h2><a href="#cam-nang">Tất cả bài viết ›</a></div>
+    <div class="cards">${POSTS.slice(0, 3).map((p, i) => postCard(p, i)).join('')}</div>
+  </div></section>
+
+  <section class="band"><div class="wrap"><div class="head"><h2>Đơn vị lữ hành trên Unou</h2><a href="#doanh-nghiep">Xem tất cả ›</a></div>
+    <div class="cos">${Object.keys(CO).map(coCard).join('')}</div>
+  </div></section>`;
+}
+const postCard = (p, i) => `<a class="card" href="#bai-${p.id}"><div class="pic">${scene(p.d, (i + 1) % 3)}<span class="tag">${esc(p.cat)}</span></div><div class="body"><h3>${esc(p.t)}</h3><p class="muted small" style="margin:0">${esc(p.lead)}</p><div class="meta" style="margin-top:auto"><span>${p.date}</span><span>${p.min} phút đọc</span></div></div></a>`;
+const coCard = (k) => `<a class="co" href="#dn-${k}">${logo(k)}<b>${esc(CO[k].name)}</b><span class="small muted">${esc(CO[k].city)} · ${TOURS.filter((t) => t.co === k).length} tour</span>${okBadge}</a>`;
+
+function filtered() {
+  let r = TOURS.filter((t) => (!F.d || t.d === F.d)
+    && (!F.days || (F.days === '1' ? t.days === 1 : F.days === '2-3' ? t.days >= 2 && t.days <= 3 : t.days >= 4))
+    && (!F.price || (F.price === 'lo' ? t.price < 3000000 : F.price === 'mid' ? t.price >= 3000000 && t.price <= 4000000 : t.price > 4000000))
+    && (!F.month || t.dep.some((x) => x[0].startsWith(F.month) && x[1] > 0)));
+  if (F.sort === 'soon') r.sort((a, b) => pd(nextDep(a)[0]) - pd(nextDep(b)[0]));
+  if (F.sort === 'lo') r.sort((a, b) => a.price - b.price);
+  if (F.sort === 'hi') r.sort((a, b) => b.price - a.price);
+  return r;
+}
+const chips = (key, opts) => `<div class="chips">${opts.map(([v, l]) => `<button type="button" class="chip" data-f="${key}" data-v="${v}" aria-pressed="${F[key] === v}">${l}</button>`).join('')}</div>`;
+function list(destKey) {
+  if (destKey) F.d = destKey;
+  const r = filtered(), dd = F.d && DEST[F.d];
+  return `<div class="wrap" style="padding-top:28px;padding-bottom:64px">
+    ${dd ? `<section style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:center;margin-bottom:28px" class="ddh"><div><p class="crumb" style="padding:0"><a href="#diem-den">Điểm đến</a> › ${dd.area}</p><h1 style="font-size:40px;margin:6px 0 10px">Tour ${dd.name}</h1><p class="muted" style="margin:0">${esc(dd.intro)}</p></div><div style="aspect-ratio:16/8;border-radius:8px;overflow:hidden">${scene(F.d, 2)}</div></section><style>@media(max-width:760px){.ddh{grid-template-columns:1fr!important}}</style>`
+    : '<h1 style="font-size:40px;margin-bottom:20px">Tất cả tour</h1>'}
+    <div class="layout">
+      <aside class="filters" aria-label="Bộ lọc">
+        <label>Điểm đến<select data-fs="d"><option value="">Tất cả</option>${Object.entries(DEST).map(([k, v]) => `<option value="${k}" ${F.d === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select></label>
+        <div><b class="small">Thời gian</b>${chips('days', [['', 'Bất kỳ'], ['1', 'Trong ngày'], ['2-3', '2–3 ngày'], ['4', 'Từ 4 ngày']])}</div>
+        <div><b class="small">Giá mỗi người</b>${chips('price', [['', 'Bất kỳ'], ['lo', 'Dưới 3 triệu'], ['mid', '3–4 triệu'], ['hi', 'Trên 4 triệu']])}</div>
+        <div><b class="small">Tháng khởi hành</b>${chips('month', [['', 'Bất kỳ'], ['2026-12', '12/2026'], ['2027-01', '1/2027']])}</div>
+        <button type="button" class="btn ghost" data-act="clear">Xoá bộ lọc</button>
+      </aside>
+      <section aria-live="polite">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px"><b>${r.length} tour phù hợp</b>
+          <label style="flex-direction:row;align-items:center;gap:8px;font-weight:500">Sắp xếp<select data-fs="sort" style="width:auto"><option value="soon" ${F.sort === 'soon' ? 'selected' : ''}>Khởi hành sớm nhất</option><option value="lo" ${F.sort === 'lo' ? 'selected' : ''}>Giá thấp đến cao</option><option value="hi" ${F.sort === 'hi' ? 'selected' : ''}>Giá cao đến thấp</option></select></label></div>
+        ${r.length ? `<div style="display:flex;flex-direction:column;gap:14px">${r.map((t, i) => { const n = nextDep(t); return `<a class="row" href="#tour-${t.id}"><div class="pic">${scene(t.d, i % 3)}</div><div class="body"><span class="small muted">${DEST[t.d].name} · ${esc(t.type)}</span><h3>${esc(t.t)}</h3><div class="meta"><span>${dur(t)}</span><span>Từ ${esc(t.from)}</span><span>${esc(t.car)}</span></div><span style="display:flex;align-items:center;gap:8px;margin-top:auto">${logo(t.co, 26)}<span class="small">${esc(CO[t.co].name)}</span></span></div><div class="side"><span class="small">${n ? `Khởi hành ${dm(n[0])}<br>${seatTag(n[1])}` : 'Chưa có lịch'}</span><span><span class="small muted">từ</span><br><b class="num" style="font-size:22px">${vnd(t.price)}</b></span></div></a>`; }).join('')}</div>`
+        : `<div class="empty"><b style="font-size:18px">Chưa có tour khớp bộ lọc</b><p class="muted">Thử bỏ bớt điều kiện, hoặc để lại số điện thoại để công ty lữ hành tư vấn tour riêng.</p><button type="button" class="btn" data-act="clear">Xoá bộ lọc</button></div>`}
+        ${SAMPLE}
+      </section>
+    </div></div>`;
+}
+
+function detail(id) {
+  const t = TOURS.find((x) => x.id === id); if (!t) return notFound();
+  if (!SEL || SEL.id !== id) { const i = t.dep.findIndex((x) => x[1] > 0 && pd(x[0]) >= NOW); SEL = { id, dep: i, ad: 2, kid: 0 }; }
+  const dp = t.dep[SEL.dep], kidP = t.kid * dp[2] / t.price, total = SEL.ad * dp[2] + SEL.kid * kidP, seats = dp[1], over = SEL.ad + SEL.kid > seats;
+  return `<div class="wrap" style="padding-bottom:64px">
+    <p class="crumb"><a href="#tour">Tour</a> › <a href="#dd-${t.d}">${DEST[t.d].name}</a></p>
+    <h1 style="font-size:clamp(28px,3.6vw,40px);margin-top:8px">${esc(t.t)}</h1>
+    <p style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0">${logo(t.co, 30)}<a href="#dn-${t.co}" style="font-weight:600">${esc(CO[t.co].name)}</a>${okBadge}</p>
+    <div class="gal"><div>${scene(t.d, 0)}</div><div>${scene(t.d, 1)}</div><div>${scene(t.d, 2)}</div></div>
+    <div class="detail"><div>
+      <div class="facts"><div><span>Thời gian</span><b>${dur(t)}</b></div><div><span>Khởi hành từ</span><b>${esc(t.from)}</b></div><div><span>Phương tiện</span><b>${esc(t.car)}</b></div><div><span>Loại tour</span><b>${esc(t.type)}</b></div></div>
+      <section class="sec"><h2>Lịch trình</h2><ol class="route">${t.plan.map((d, i) => `<li><span class="dot">${i + 1}</span><div><b style="font-size:18px">Ngày ${i + 1}: ${esc(d[0])}</b><ul>${d[1].map(([h, s]) => `<li><span class="num muted">${h}</span><span>${esc(s)}</span></li>`).join('')}</ul></div></li>`).join('')}</ol></section>
+      <section class="sec"><h2>Lịch khởi hành</h2><div style="overflow-x:auto"><table><thead><tr><th>Ngày đi</th><th>Chỗ còn</th><th class="r">Giá người lớn</th><th class="r"></th></tr></thead><tbody>
+        ${t.dep.map((x, i) => `<tr><td class="num"><b>${dm(x[0])}</b>/${x[0].slice(0, 4)}</td><td>${seatTag(x[1])}</td><td class="r num">${vnd(x[2])}</td><td class="r">${x[1] ? `<button type="button" class="btn ${i === SEL.dep ? '' : 'ghost'}" style="padding:6px 14px;min-height:40px" data-act="pick" data-i="${i}" aria-pressed="${i === SEL.dep}">${i === SEL.dep ? 'Đang chọn' : 'Chọn'}</button>` : ''}</td></tr>`).join('')}
+      </tbody></table></div></section>
+      <section class="sec"><h2>Giá bao gồm</h2><div class="inc"><div><b>Bao gồm</b><ul>${t.inc.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div><div><b>Không bao gồm</b><ul>${t.exc.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div></div></section>
+      <section class="sec"><h2>Huỷ và đổi ngày</h2><p class="muted" style="margin:0">Huỷ trước 7 ngày: hoàn 100% tiền giữ chỗ. Từ 3 đến 7 ngày: hoàn 50%. Dưới 3 ngày: không hoàn. Đổi ngày miễn phí một lần nếu còn chỗ.</p></section>
+      ${SAMPLE}
+    </div>
+    <aside class="book" aria-label="Giữ chỗ"><div class="hd"><span class="small" style="opacity:.8">Giá người lớn</span><br><b class="num" style="font-size:26px">${vnd(dp[2])}</b></div><div class="bd">
+      <label>Ngày khởi hành<select data-act-change="dep">${t.dep.map((x, i) => `<option value="${i}" ${i === SEL.dep ? 'selected' : ''} ${x[1] ? '' : 'disabled'}>${dm(x[0])}/${x[0].slice(0, 4)} · ${x[1] ? 'còn ' + x[1] + ' chỗ' : 'hết chỗ'}</option>`).join('')}</select></label>
+      <div class="qty"><span><b>Người lớn</b><br><span class="small muted">Từ 12 tuổi</span></span><div><button type="button" data-q="ad" data-d="-1" aria-label="Bớt người lớn">−</button><output>${SEL.ad}</output><button type="button" data-q="ad" data-d="1" aria-label="Thêm người lớn">+</button></div></div>
+      <div class="qty"><span><b>Trẻ em</b><br><span class="small muted">5–11 tuổi · <span class="num">${vnd(Math.round(kidP))}</span></span></span><div><button type="button" data-q="kid" data-d="-1" aria-label="Bớt trẻ em">−</button><output>${SEL.kid}</output><button type="button" data-q="kid" data-d="1" aria-label="Thêm trẻ em">+</button></div></div>
+      ${over ? `<p class="err" role="alert" style="margin:0">Ngày này chỉ còn ${seats} chỗ. Giảm số khách hoặc chọn ngày khác.</p>` : ''}
+      <div class="total"><span>Tạm tính</span><b class="num">${vnd(Math.round(total))}</b></div>
+      <button type="button" class="btn" data-act="book" ${over ? 'disabled style="opacity:.5"' : ''}>Gửi yêu cầu giữ chỗ</button>
+      <p class="small muted" style="margin:0">Chưa phải trả tiền. ${esc(CO[t.co].name)} gọi xác nhận trong 2 giờ làm việc.</p>
+    </div></aside></div></div>`;
+}
+
+function booking() {
+  if (!SEL) return list();
+  if (USER()) { if (!FORM.name) FORM.name = USER().name; if (!FORM.phone && USER().phone) FORM.phone = USER().phone; if (!FORM.email && USER().email) FORM.email = USER().email; }
+  const t = TOURS.find((x) => x.id === SEL.id), dp = t.dep[SEL.dep], kidP = t.kid * dp[2] / t.price, total = SEL.ad * dp[2] + SEL.kid * kidP;
+  const e = (k) => ERR[k] ? `<span class="err" id="e-${k}">${ERR[k]}</span>` : '';
+  const a = (k) => ERR[k] ? `aria-invalid="true" aria-describedby="e-${k}"` : '';
+  return `<div class="wrap"><p class="crumb"><a href="#tour-${t.id}">‹ Quay lại tour</a></p><h1 style="font-size:36px;margin-top:8px">Gửi yêu cầu giữ chỗ</h1>
+  <form class="form" id="bookForm" novalidate><div style="display:flex;flex-direction:column;gap:16px">
+    <p class="muted" style="margin:0">Để lại thông tin liên hệ. ${esc(CO[t.co].name)} sẽ gọi để xác nhận chỗ và gửi thông tin chuyển khoản.</p>
+    <div class="grid2"><label>Họ và tên<input id="f-name" value="${esc(FORM.name)}" autocomplete="name" ${a('name')}>${e('name')}</label>
+    <label>Số điện thoại<input id="f-phone" type="tel" inputmode="tel" value="${esc(FORM.phone)}" autocomplete="tel" ${a('phone')}>${e('phone')}</label></div>
+    <label>Email <span class="muted" style="font-weight:400">(không bắt buộc, để nhận xác nhận)</span><input id="f-email" type="email" value="${esc(FORM.email)}" autocomplete="email" ${a('email')}>${e('email')}</label>
+    <label>Ghi chú cho công ty <span class="muted" style="font-weight:400">(không bắt buộc)</span><textarea id="f-note" rows="3" placeholder="Ví dụ: có người ăn chay, cần phòng tầng thấp">${esc(FORM.note)}</textarea></label>
+    <label class="chk"><input id="f-agree" type="checkbox" ${FORM.agree ? 'checked' : ''} ${a('agree')}><span>Tôi đồng ý để Unou chuyển thông tin này cho ${esc(CO[t.co].name)} và đã đọc chính sách huỷ của tour.</span></label>${e('agree')}
+    <button class="btn" type="submit" style="align-self:flex-start;padding:13px 28px">Gửi yêu cầu giữ chỗ</button>
+  </div>
+  <aside class="stub"><div class="pic">${scene(t.d, 1)}</div><div class="bd"><b>${esc(t.t)}</b><dl class="kv"><dt>Khởi hành</dt><dd class="num">${dm(dp[0])}/${dp[0].slice(0, 4)}</dd><dt>Người lớn</dt><dd class="num">${SEL.ad} × ${vnd(dp[2])}</dd>${SEL.kid ? `<dt>Trẻ em</dt><dd class="num">${SEL.kid} × ${vnd(Math.round(kidP))}</dd>` : ''}<dt>Đơn vị</dt><dd>${esc(CO[t.co].name)}</dd></dl><div class="total"><span>Tạm tính</span><b class="num">${vnd(Math.round(total))}</b></div></div></aside>
+  </form></div>`;
+}
+
+const STEPS = ['Đã gửi yêu cầu', 'Công ty đã xác nhận chỗ', 'Đã chuyển khoản giữ chỗ', 'Đã nhận vé QR'];
+function statusList(st) { return `<ol class="status">${STEPS.map((s, i) => `<li class="${i < st ? 'done' : i === st ? 'now' : ''}"><i></i><span>${i === st ? `<b>${s}</b>` : s}${i === st && st === 0 ? '<br><span class="small muted">Chờ công ty gọi trong 2 giờ làm việc</span>' : ''}${i === st && st === 2 ? '<br><span class="small muted">Vé QR gửi qua tin nhắn 2 ngày trước ngày đi</span>' : ''}</span></li>`).join('')}</ol>`; }
+function done() {
+  const b = LAST; if (!b) return list();
+  const t = TOURS.find((x) => x.id === b.tour), dp = t.dep[b.dep];
+  return `<div class="wrap"><section class="ticket" aria-live="polite"><div class="t1"><span style="opacity:.8">Đã gửi yêu cầu giữ chỗ. Mã đặt chỗ của bạn</span><span class="code num">${b.code}</span><span style="opacity:.85">${esc(t.t)} · ${dm(dp[0])}/${dp[0].slice(0, 4)} · ${b.ad} người lớn${b.kid ? `, ${b.kid} trẻ em` : ''}</span></div>
+    <div class="t2">${statusList(0)}<p style="margin:0">${esc(CO[t.co].name)} sẽ gọi số <b class="num">${esc(b.phone)}</b> để xác nhận. Nếu cần gấp, gọi <b class="num">${CO[t.co].hot}</b>.</p>
+    <p class="small muted" style="margin:0">Chỗ được giữ đến 24 giờ sau khi công ty xác nhận. Lưu mã đặt chỗ để tra cứu.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#tra-cuu" data-act="lookmine">Tra cứu đặt chỗ</a><a class="btn ghost" href="#tour">Xem tour khác</a></div></div></section></div>`;
+}
+
+function lookup() {
+  const r = LOOK.res, t = r && TOURS.find((x) => x.id === r.tour);
+  return `<div class="wrap" style="max-width:720px;padding-top:32px;padding-bottom:72px"><h1 style="font-size:36px">Tra cứu đặt chỗ</h1><p class="muted">Nhập mã đặt chỗ và số điện thoại đã dùng khi gửi yêu cầu.</p>
+  <form id="lookForm" class="grid2" style="grid-template-columns:1fr 1fr auto;align-items:end" novalidate><label>Mã đặt chỗ<input id="l-code" value="${esc(LOOK.code)}" placeholder="UNU-261205-0417"></label><label>Số điện thoại<input id="l-phone" type="tel" value="${esc(LOOK.phone)}" placeholder="0912345678"></label><button class="btn" type="submit">Tra cứu</button></form>
+  ${LOOK.err ? `<p class="err" role="alert">${LOOK.err}</p>` : ''}
+  <p class="small muted">Thử mã mẫu <b class="num">UNU-261205-0417</b> với số <b class="num">0912345678</b>.</p>
+  ${r ? `<section class="ticket" style="margin:24px 0 0;max-width:none"><div class="t1"><span class="code num" style="font-size:24px">${r.code}</span><span style="opacity:.85">${esc(t.t)} · ${dm(t.dep[r.dep][0])}/${t.dep[r.dep][0].slice(0, 4)} · ${r.ad} người lớn${r.kid ? `, ${r.kid} trẻ em` : ''}</span></div><div class="t2">${statusList(r.st)}
+    ${r.st === 1 ? `<div style="background:var(--amber-bg);border-radius:6px;padding:14px"><b>Chuyển khoản giữ chỗ</b><p class="small" style="margin:4px 0 0">Theo hướng dẫn công ty gửi qua tin nhắn, nội dung ghi mã <b class="num">${r.code}</b>.</p></div>` : ''}
+    <p class="small muted" style="margin:0">Cần đổi ngày hoặc huỷ? Gọi ${esc(CO[t.co].name)}: <b class="num">${CO[t.co].hot}</b></p></div></section>` : ''}
+  </div>`;
+}
+
+function dests() {
+  return `<div class="wrap" style="padding-top:28px;padding-bottom:64px"><h1 style="font-size:40px;margin-bottom:20px">Điểm đến</h1><div class="cards">${Object.entries(DEST).map(([k, v], i) => `<a class="card" href="#dd-${k}"><div class="pic">${scene(k, i % 3)}</div><div class="body"><h3>${v.name}</h3><span class="small muted">${v.area} · ${TOURS.filter((t) => t.d === k).length} tour</span><p class="small" style="margin:0">${esc(v.intro)}</p></div></a>`).join('')}</div></div>`;
+}
+let CAT = '';
+function guides() {
+  const cats = ['', ...new Set(POSTS.map((p) => p.cat))];
+  return `<div class="wrap" style="padding-top:28px;padding-bottom:64px"><h1 style="font-size:40px;margin-bottom:16px">Cẩm nang du lịch</h1><div class="pills">${cats.map((c) => `<button type="button" class="chip" data-cat="${c}" aria-pressed="${CAT === c}">${c || 'Tất cả'}</button>`).join('')}</div><div class="cards">${POSTS.filter((p) => !CAT || p.cat === CAT).map(postCard).join('')}</div>${SAMPLE}</div>`;
+}
+function post(id) {
+  const p = POSTS.find((x) => x.id === id); if (!p) return notFound();
+  const rel = TOURS.filter((t) => t.d === p.d);
+  return `<article class="wrap"><div class="art"><p class="crumb" style="padding:0"><a href="#cam-nang">Cẩm nang</a> › ${esc(p.cat)}</p><h1 style="font-size:clamp(30px,4vw,42px);margin-top:10px">${esc(p.t)}</h1><p class="muted small">${p.date} · ${p.min} phút đọc · ${DEST[p.d].name}</p>
+    <div class="pic">${scene(p.d, 2)}</div><p><b>${esc(p.lead)}</b></p>
+    <p>Phần thân bài do biên tập viên soạn trong CMS: đoạn văn, ảnh, bản đồ nhỏ và hộp mẹo. Mockup giữ chỗ cho bố cục: chữ 17px, dòng dưới 70 ký tự, ảnh rộng bằng cột.</p>
+    <p>Cuối mỗi bài là các tour đến đúng điểm này, để người đọc đặt ngay khi đang hứng thú.</p>
+    <h2 style="font-size:24px;margin:28px 0 14px">Tour ${DEST[p.d].name} đang mở</h2><div class="cards" style="grid-template-columns:1fr 1fr">${rel.map(tourCard).join('') || '<p class="muted">Chưa có tour nào cho điểm này.</p>'}</div></div></article>`;
+}
+function companies() {
+  return `<div class="wrap" style="padding-top:28px;padding-bottom:64px"><h1 style="font-size:40px;margin-bottom:8px">Đơn vị lữ hành</h1><p class="muted" style="margin:0 0 20px">Mọi đơn vị đã được Unou kiểm tra giấy phép kinh doanh lữ hành trước khi đăng tour.</p><div class="cos">${Object.keys(CO).map(coCard).join('')}</div>
+  <section style="margin-top:36px;padding:24px;border-radius:8px;background:var(--tint);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><div><b style="font-size:18px">Bạn là công ty lữ hành?</b><p class="muted" style="margin:4px 0 0">Đăng tour lên cổng này ngay từ tài khoản doanh nghiệp Unou.</p></div><a class="btn" href="#doanh-nghiep">Tìm hiểu</a></section>${SAMPLE}</div>`;
+}
+function company(k) {
+  const c = CO[k]; if (!c) return notFound();
+  return `<div class="wrap" style="padding-top:28px;padding-bottom:64px"><p class="crumb" style="padding:0"><a href="#doanh-nghiep">Đơn vị lữ hành</a></p>
+  <section style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:14px 0 24px">${logo(k, 72)}<div><h1 style="font-size:36px">${esc(c.name)}</h1><p style="margin:6px 0 0;display:flex;gap:6px 16px;flex-wrap:wrap" class="small"><span class="muted">${esc(c.city)} · hoạt động từ ${c.since}</span>${okBadge}<span>Hotline <b class="num">${c.hot}</b></span></p></div></section>
+  <p style="max-width:40em">${esc(c.about)}</p><h2 style="font-size:26px;margin:28px 0 16px">Tour của ${esc(c.name)}</h2><div class="cards">${TOURS.filter((t) => t.co === k).map(tourCard).join('')}</div></div>`;
+}
+const notFound = () => `<div class="wrap empty" style="margin:48px auto;max-width:640px"><b style="font-size:20px">Không tìm thấy trang này</b><p class="muted">Tour hoặc bài viết có thể đã được gỡ.</p><a class="btn" href="#tour">Xem tất cả tour</a></div>`;
+
+
+/* ---------- Bản đồ khám phá + nhân vật ---------- */
+const VN_PATH = 'M178.0 105.1L178.5 102.5L182.2 100.4L189.9 101.3L191.8 98.9L194.5 99.3L196.6 97.2L202.1 93.6L202.3 91.4L200.9 87.7L204.7 87.7L207.3 84.3L210.2 83.4L211.6 80.9L213.7 81.4L216.5 83.6L220.4 80.6L220.9 78.5L215.1 76.0L212.4 73.8L207.7 75.6L200.5 76.0L200.1 73.6L195.9 76.0L195.7 73.3L193.6 70.6L191.7 72.0L189.8 71.4L185.8 68.1L182.8 67.1L184.9 64.8L183.3 62.9L181.2 63.9L178.3 61.5L175.8 61.8L171.6 58.8L172.2 57.2L170.6 53.8L171.6 52.8L170.2 48.1L167.4 47.9L166.6 44.8L168.4 37.8L169.8 38.9L172.6 37.4L174.0 33.1L176.7 30.3L169.4 27.1L168.2 25.6L165.3 24.8L164.3 26.4L159.4 27.4L155.8 26.2L153.4 23.3L146.4 23.1L146.3 24.5L141.5 25.3L138.0 21.9L134.2 20.4L130.3 19.9L130.2 18.3L129.8 15.7L127.8 15.1L125.7 11.4L123.2 10.8L121.3 7.9L119.1 9.8L118.1 12.8L115.8 12.0L113.5 13.4L105.3 16.5L102.4 18.4L104.6 25.0L101.5 26.4L99.9 29.3L97.6 29.8L94.1 28.3L91.8 30.8L85.5 33.8L83.3 32.6L82.0 28.7L77.9 30.2L74.5 33.3L73.2 40.3L71.6 41.6L66.6 37.4L64.6 34.5L59.9 30.5L57.1 34.0L57.7 35.6L55.9 38.2L52.3 34.2L52.7 32.5L48.3 30.0L46.4 35.2L43.3 36.3L43.2 39.5L39.6 41.4L37.7 44.0L33.7 42.2L32.1 38.5L28.7 37.0L25.1 34.0L22.1 32.9L20.9 34.0L18.6 31.2L16.8 31.7L14.8 36.4L11.8 40.0L9.2 43.5L5.6 44.7L6.5 49.2L8.8 51.7L11.8 53.0L16.1 57.8L18.6 59.4L18.4 61.8L22.1 63.7L24.2 68.7L23.7 70.9L24.7 73.9L26.9 73.8L30.2 70.8L29.6 67.5L31.2 66.9L31.3 71.4L35.5 70.8L36.3 76.4L32.3 81.2L33.2 90.2L35.4 96.1L37.8 96.7L39.6 100.9L41.1 102.3L44.5 102.8L45.2 105.1L47.2 105.0L50.7 106.9L53.5 105.3L55.0 108.1L58.6 108.6L61.5 111.7L63.4 111.4L63.3 108.9L65.4 108.3L65.9 104.3L69.4 102.4L74.2 102.4L75.0 100.6L77.5 99.9L83.3 101.5L86.5 105.5L90.7 107.6L91.2 109.6L93.7 109.5L96.4 111.9L95.1 113.8L92.9 114.1L90.4 117.2L87.2 118.3L88.0 122.2L90.4 122.8L95.4 120.6L97.1 118.8L99.1 121.6L95.7 122.9L95.3 127.1L99.3 129.1L101.3 129.2L104.5 131.4L106.7 131.4L108.6 134.4L106.7 137.0L103.8 139.7L103.6 144.6L99.5 146.1L97.3 148.1L96.3 151.2L92.3 151.5L88.5 148.2L85.4 149.1L81.7 147.9L75.2 150.1L77.5 155.6L74.9 158.6L68.5 162.7L73.2 166.1L75.6 165.4L79.7 167.3L80.9 170.2L87.7 172.6L89.6 175.4L92.4 175.4L94.2 178.1L97.8 181.0L102.1 183.0L106.8 182.9L108.4 184.6L113.5 186.1L116.9 188.5L116.5 189.9L114.5 190.3L113.4 195.8L115.9 197.9L116.3 200.5L119.0 202.6L121.7 203.2L121.3 205.2L124.6 206.9L126.1 205.0L128.1 206.0L128.1 208.1L130.4 209.6L132.8 213.1L132.3 217.7L134.2 218.9L134.9 221.6L138.1 225.2L141.1 227.1L149.5 237.1L157.2 242.9L160.9 247.4L162.1 251.0L165.0 251.9L166.2 250.9L166.3 262.5L166.7 264.4L169.8 266.3L170.3 270.8L171.8 272.2L174.3 272.4L176.5 267.9L178.5 269.0L178.0 272.2L178.9 273.9L183.6 276.9L185.9 276.9L188.4 279.1L188.4 282.3L191.6 283.2L194.7 286.5L199.2 285.5L199.7 287.9L197.8 292.1L191.2 294.7L190.5 295.6L192.8 300.3L193.3 303.1L195.2 303.5L196.6 308.1L199.3 307.7L201.4 308.8L203.1 311.8L205.4 311.1L204.4 312.3L205.5 318.2L204.6 319.7L205.3 324.9L202.4 324.9L199.7 327.3L201.1 329.5L204.0 330.9L201.7 333.9L203.1 338.4L201.8 342.1L202.1 343.7L200.5 349.4L199.0 348.6L196.9 352.4L197.4 355.9L195.0 360.0L196.7 365.3L198.8 364.9L199.4 367.8L200.0 370.2L199.1 372.6L202.1 374.6L205.2 382.7L205.7 389.1L204.8 391.2L200.5 401.5L200.6 406.6L203.1 410.6L203.1 413.6L204.2 419.6L202.5 425.0L202.5 427.5L198.9 429.7L197.8 431.2L195.4 428.4L192.5 428.5L190.2 429.6L188.2 430.3L184.3 435.8L180.6 438.3L175.0 437.7L172.0 442.0L161.1 441.8L163.2 445.9L161.3 449.4L162.6 453.3L159.7 452.4L157.0 453.2L155.8 451.4L151.7 450.8L148.7 449.3L146.7 449.6L146.3 451.9L144.4 454.5L142.0 453.1L139.2 456.5L141.9 458.4L141.1 467.8L150.1 476.1L152.9 476.9L152.1 479.5L151.2 482.0L152.9 485.0L152.1 485.9L148.7 485.9L145.1 482.9L142.4 484.7L138.1 477.6L133.8 479.3L127.8 480.6L125.4 479.8L121.9 484.1L116.5 482.1L113.6 481.9L110.6 482.9L113.2 489.4L107.8 492.6L104.8 497.0L101.5 497.0L98.1 496.3L94.5 496.8L92.9 499.8L89.6 501.6L94.5 507.5L95.6 511.2L99.8 508.1L102.9 509.8L105.7 513.5L109.3 513.0L112.4 516.3L111.7 518.9L107.9 522.3L105.5 523.2L104.1 528.9L103.6 534.6L102.2 558.7L101.6 562.0L102.4 563.3L102.1 568.0L99.2 569.7L103.7 571.5L113.5 568.7L116.1 564.8L119.4 563.5L121.6 561.3L124.8 554.2L129.4 550.2L139.8 545.5L149.7 542.0L152.9 540.4L153.8 536.6L155.9 535.5L157.1 532.5L161.1 534.7L164.2 533.7L167.3 529.5L166.7 526.6L168.5 524.8L171.2 521.2L169.9 517.6L172.9 515.3L174.9 512.8L173.7 509.5L174.6 508.4L174.7 502.5L176.2 502.5L176.6 503.3L181.6 501.8L182.5 499.3L184.1 499.1L187.0 501.0L192.0 502.4L194.4 499.8L198.9 498.9L201.5 497.7L203.5 495.2L211.1 491.9L212.3 490.5L215.9 489.4L218.9 490.2L220.7 484.7L222.3 482.1L227.6 480.5L231.6 480.4L232.8 477.5L236.5 476.9L238.3 473.1L242.9 471.5L245.8 471.8L246.7 468.3L250.7 466.1L253.2 467.1L256.2 465.3L256.1 459.9L257.0 456.5L260.4 457.1L262.2 453.1L264.1 450.4L262.8 448.0L262.6 445.7L266.0 445.4L263.1 438.6L263.6 432.8L262.9 431.1L264.3 429.1L262.9 427.6L264.6 425.4L267.3 424.9L264.9 421.5L262.6 416.9L267.7 410.8L269.2 413.1L268.7 409.6L269.9 408.8L272.5 406.8L266.8 398.1L266.4 394.6L267.3 393.1L264.1 387.1L264.5 384.0L266.0 381.1L264.2 377.3L263.5 374.5L266.4 373.7L266.4 369.6L265.0 368.0L265.0 364.2L263.2 360.5L262.5 354.2L260.2 350.6L260.2 347.9L258.7 342.8L258.5 338.1L256.0 333.9L252.6 325.7L251.4 314.4L249.4 312.4L246.2 311.6L244.6 308.9L241.7 307.2L238.4 302.9L234.8 297.0L234.0 293.7L229.7 289.9L228.3 286.9L223.7 284.1L226.3 280.8L222.5 280.2L220.6 277.2L218.0 276.5L215.2 274.6L206.9 267.7L204.4 266.5L196.8 260.6L189.0 253.5L186.7 250.0L186.8 247.5L182.3 244.5L175.9 239.6L170.0 233.7L164.4 224.8L163.1 222.0L162.5 218.0L164.8 214.3L162.3 211.1L161.5 208.9L159.2 208.6L155.4 204.6L152.0 202.6L149.8 202.4L147.1 199.7L143.9 195.2L140.7 191.9L137.5 183.8L134.8 179.6L132.9 178.7L132.2 175.7L133.0 172.3L136.3 170.4L136.5 166.6L139.0 163.9L138.3 159.6L139.2 158.2L139.1 154.8L140.7 148.2L143.7 145.2L144.4 139.9L147.0 137.7L149.6 138.2L151.2 138.0L154.3 135.7L159.5 129.9L162.1 128.7L167.8 127.7L168.6 125.2L167.2 122.8L168.1 119.9L167.5 115.9L170.1 113.5L172.0 110.7L175.0 109.3L174.2 106.6L177.5 106.8L178.0 105.1ZM180.9 103.4L180.0 106.6L184.5 109.4L183.6 104.0L180.9 103.4ZM72.9 499.7L70.4 503.1L67.1 502.5L67.9 505.2L71.2 507.7L72.7 514.9L74.2 515.6L74.9 509.7L76.0 507.5L75.9 502.7L72.9 499.7Z';
+const PJ = (lo, la) => [(lo - 102) * 38 * Math.cos(16 * Math.PI / 180), (23.6 - la) * 38];
+const REG = { bac: 'Miền Bắc', trung: 'Miền Trung', nam: 'Miền Nam' };
+const PLACES = [
+  ['ho-guom', 'Hồ Gươm', 'Hà Nội', 'bac', 21.0288, 105.8525, 'hanoi'], ['ha-long', 'Vịnh Hạ Long', 'Quảng Ninh', 'bac', 20.9101, 107.1839, 'halong'],
+  ['sa-pa', 'Sa Pa', 'Lào Cai', 'bac', 22.3364, 103.8438, 'sapa'], ['dong-van', 'Cao nguyên đá Đồng Văn', 'Hà Giang cũ', 'bac', 23.2786, 105.3630, ''],
+  ['trang-an', 'Tràng An', 'Ninh Bình', 'bac', 20.2506, 105.9030, ''], ['moc-chau', 'Mộc Châu', 'Sơn La', 'bac', 20.8530, 104.6370, ''],
+  ['phong-nha', 'Phong Nha – Kẻ Bàng', 'Quảng Bình cũ', 'trung', 17.5906, 106.2830, ''], ['hue', 'Đại Nội Huế', 'Huế', 'trung', 16.4698, 107.5786, ''],
+  ['da-nang', 'Cầu Rồng', 'Đà Nẵng', 'trung', 16.0610, 108.2272, ''], ['hoi-an', 'Phố cổ Hội An', 'Hội An', 'trung', 15.8801, 108.3380, 'hoian'],
+  ['quy-nhon', 'Eo Gió', 'Quy Nhơn', 'trung', 13.8970, 109.2800, ''], ['nha-trang', 'Vịnh Nha Trang', 'Nha Trang', 'trung', 12.2388, 109.1967, ''],
+  ['da-lat', 'Hồ Xuân Hương', 'Đà Lạt', 'nam', 11.9404, 108.4583, 'dalat'], ['mui-ne', 'Đồi cát Mũi Né', 'Phan Thiết', 'nam', 10.9330, 108.2870, ''],
+  ['sai-gon', 'Nhà thờ Đức Bà', 'TP. Hồ Chí Minh', 'nam', 10.7798, 106.6990, ''], ['cai-rang', 'Chợ nổi Cái Răng', 'Cần Thơ', 'nam', 10.0050, 105.7480, ''],
+  ['phu-quoc', 'Bãi Sao', 'Phú Quốc', 'nam', 10.0570, 104.0360, 'phuquoc'], ['con-dao', 'Côn Đảo', 'Côn Đảo', 'nam', 8.6830, 106.6090, '']
+].map(([id, name, area, reg, lat, lon, dest]) => ({ id, name, area, reg, lat, lon, dest }));
+const RADIUS_KM = 5;
+const KEY = 'unou-explore-v1';
+let EX = { open: {}, char: null, last: '' };
+try { const raw = localStorage.getItem(KEY); if (raw) EX = Object.assign(EX, JSON.parse(raw)); } catch (e) { /* trình duyệt chặn bộ nhớ: vẫn chạy, chỉ không nhớ */ }
+const saveEX = () => { try { localStorage.setItem(KEY, JSON.stringify(EX)); } catch (e) { /* bỏ qua */ } };
+let MAP = { sel: '', msg: '', tone: '', busy: false, demo: false };
+const km = (a, b, c, d) => { const R = 6371, t = Math.PI / 180, x = Math.sin((c - a) * t / 2) ** 2 + Math.cos(a * t) * Math.cos(c * t) * Math.sin((d - b) * t / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
+const today = () => { const d = new Date(); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; };
+
+/* Nhân vật */
+const CH = {
+  skin: [['#F6D3B3', 'Sáng'], ['#E8B98F', 'Trung bình'], ['#C98E62', 'Ngăm'], ['#8D5A3B', 'Nâu']],
+  hair: [['short', 'Tóc ngắn'], ['long', 'Tóc dài'], ['bun', 'Búi tó'], ['curly', 'Xoăn']],
+  hairC: [['#1F1A17', 'Đen'], ['#5A3A24', 'Nâu'], ['#A8743F', 'Hạt dẻ'], ['#C9C2BA', 'Bạc']],
+  outfit: [['tee', 'Áo phông'], ['aodai', 'Áo dài'], ['jacket', 'Áo gió'], ['floral', 'Sơ mi hoa']],
+  outC: [['#12623F', 'Xanh lá'], ['#2F6FA8', 'Xanh biển'], ['#C0392B', 'Đỏ'], ['#E8B04B', 'Vàng'], ['#F2EEE6', 'Trắng']],
+  hat: [['none', 'Không đội'], ['nonla', 'Nón lá'], ['cap', 'Mũ lưỡi trai'], ['bucket', 'Mũ tai bèo']],
+  acc: [['none', 'Không'], ['bag', 'Ba lô'], ['camera', 'Máy ảnh']]
+};
+const CH_DEF = { name: '', skin: '#E8B98F', hair: 'short', hairC: '#1F1A17', outfit: 'tee', outC: '#12623F', hat: 'nonla', acc: 'bag' };
+let DRAFT = Object.assign({}, CH_DEF, EX.char || {});
+function avatar(c, size = 120, headOnly = false) {
+  const sk = c.skin, hc = c.hairC, oc = c.outC, dark = '#1D1D1B';
+  const hairBack = c.hair === 'long' ? `<ellipse cx="60" cy="54" rx="24" ry="30" fill="${hc}"/>` : '';
+  const hood = c.outfit === 'jacket' ? `<circle cx="60" cy="46" r="27" fill="${oc}" opacity=".85"/>` : '';
+  const bag = c.acc === 'bag' ? `<rect x="30" y="66" width="60" height="44" rx="10" fill="#6B4E2E"/>` : '';
+  let top = '';
+  if (c.hair === 'short' || c.hair === 'long') top = `<path d="M39 42 Q38 18 60 18 Q82 18 81 42 Q75 29 60 29 Q46 29 39 42Z" fill="${hc}"/>`;
+  if (c.hair === 'bun') top = `<circle cx="60" cy="15" r="8" fill="${hc}"/><path d="M39 42 Q38 18 60 18 Q82 18 81 42 Q75 30 60 30 Q46 30 39 42Z" fill="${hc}"/>`;
+  if (c.hair === 'curly') top = [[42, 32], [48, 24], [56, 20], [64, 20], [72, 24], [78, 32], [40, 40], [80, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="${hc}"/>`).join('');
+  let hat = '';
+  if (c.hat === 'nonla') hat = `<path d="M26 34 L60 4 L94 34Z" fill="#E6D3A0" stroke="#B89B5E"/><path d="M38 24 L82 24 M47 16 L73 16" stroke="#B89B5E"/>`;
+  if (c.hat === 'cap') hat = `<path d="M39 34 Q40 15 60 15 Q80 15 81 34Z" fill="${oc}"/><rect x="72" y="30" width="24" height="5" rx="2.5" fill="${oc}"/>`;
+  if (c.hat === 'bucket') hat = `<path d="M40 32 Q42 14 60 14 Q78 14 80 32Z" fill="#D9CDB4"/><ellipse cx="60" cy="33" rx="29" ry="5" fill="#C8BA9C"/>`;
+  const head = `${hood}${hairBack}<circle cx="38" cy="45" r="4" fill="${sk}"/><circle cx="82" cy="45" r="4" fill="${sk}"/><circle cx="60" cy="44" r="21" fill="${sk}"/>${top}<circle cx="52.5" cy="45" r="2.3" fill="${dark}"/><circle cx="67.5" cy="45" r="2.3" fill="${dark}"/><path d="M54 53 Q60 58 66 53" stroke="${dark}" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="48" cy="51" r="3" fill="#E58A7A" opacity=".35"/><circle cx="72" cy="51" r="3" fill="#E58A7A" opacity=".35"/>${hat}`;
+  if (headOnly) return `<svg viewBox="26 2 68 66" width="${size}" height="${size}" aria-hidden="true">${head}</svg>`;
+  let body = '';
+  const legs = c.outfit === 'aodai' ? '#E4DCCD' : '#2F3B45';
+  body += `<rect x="44" y="112" width="13" height="38" rx="5" fill="${legs}"/><rect x="63" y="112" width="13" height="38" rx="5" fill="${legs}"/><rect x="41" y="146" width="17" height="7" rx="3.5" fill="${dark}"/><rect x="62" y="146" width="17" height="7" rx="3.5" fill="${dark}"/>`;
+  body += `<path d="M34 72 L24 104 L31 106 L40 80Z" fill="${sk}"/><path d="M86 72 L96 104 L89 106 L80 80Z" fill="${sk}"/>`;
+  if (c.outfit === 'aodai') body += `<path d="M42 64 Q60 58 78 64 L86 138 H34Z" fill="${oc}"/><path d="M52 64 Q60 70 68 64" stroke="#fff" stroke-opacity=".5" fill="none"/><path d="M42 64 L32 84 L38 88 L44 76 M78 64 L88 84 L82 88 L76 76" fill="${oc}"/>`;
+  else body += `<path d="M40 64 Q60 57 80 64 L82 116 H38Z" fill="${oc}"/><path d="M40 64 L30 82 L37 86 L44 74Z M80 64 L90 82 L83 86 L76 74Z" fill="${oc}"/>`;
+  if (c.outfit === 'jacket') body += `<path d="M60 63 V116" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/><path d="M50 62 L60 72 L70 62" stroke="#fff" stroke-opacity=".5" fill="none"/>`;
+  if (c.outfit === 'floral') body += [[48, 76], [66, 74], [56, 90], [72, 96], [46, 104], [62, 108]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="#fff" opacity=".75"/><circle cx="${x}" cy="${y}" r="1.2" fill="#E8B04B"/>`).join('');
+  if (c.acc === 'bag') body += `<path d="M44 64 L46 112 M76 64 L74 112" stroke="#4E3820" stroke-width="4"/>`;
+  if (c.acc === 'camera') body += `<path d="M46 63 L56 88 M74 63 L64 88" stroke="${dark}" stroke-width="1.5"/><rect x="51" y="84" width="18" height="13" rx="2.5" fill="${dark}"/><circle cx="60" cy="90.5" r="4" fill="#5C6B73"/>`;
+  return `<svg viewBox="0 0 120 160" width="${size}" height="${size * 4 / 3}" role="img" aria-label="Nhân vật ${esc(c.name || 'của bạn')}">${bag}${body}${head}</svg>`;
+}
+const swatch = (key, opts, isColor) => `<div class="opts" role="radiogroup" aria-label="${key}">${opts.map(([v, l]) => `<button type="button" role="radio" aria-checked="${DRAFT[key] === v}" class="${isColor ? 'sw' : 'chip'}" data-ch="${key}" data-v="${v}" ${isColor ? `style="background:${v}" aria-label="${l}" title="${l}"` : ''}>${isColor ? '' : l}</button>`).join('')}</div>`;
+function charPage() {
+  return `<div class="wrap" style="padding-top:28px;padding-bottom:64px"><p class="crumb" style="padding:0"><a href="#ban-do">Bản đồ khám phá</a></p><h1 style="font-size:40px;margin:8px 0 6px">Tạo nhân vật của bạn</h1><p class="muted" style="margin:0 0 24px">Nhân vật đi cùng bạn trên bản đồ, đứng ở nơi bạn vừa check-in.</p>
+  <div class="chargrid"><div class="stage"><div id="chPrev">${avatar(DRAFT, 200)}</div><b style="font-size:20px">${esc(DRAFT.name || 'Chưa đặt tên')}</b></div>
+  <form id="charForm" style="display:flex;flex-direction:column;gap:18px" novalidate>
+    <label>Tên nhân vật<input id="ch-name" maxlength="20" value="${esc(DRAFT.name)}" placeholder="Ví dụ: Lữ khách Nam"></label>
+    <div><b class="small">Màu da</b>${swatch('skin', CH.skin, true)}</div>
+    <div><b class="small">Kiểu tóc</b>${swatch('hair', CH.hair)}</div>
+    <div><b class="small">Màu tóc</b>${swatch('hairC', CH.hairC, true)}</div>
+    <div><b class="small">Trang phục</b>${swatch('outfit', CH.outfit)}</div>
+    <div><b class="small">Màu áo</b>${swatch('outC', CH.outC, true)}</div>
+    <div><b class="small">Mũ, nón</b>${swatch('hat', CH.hat)}</div>
+    <div><b class="small">Mang theo</b>${swatch('acc', CH.acc)}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Lưu nhân vật</button><button class="btn ghost" type="button" data-act="chRandom">Ngẫu nhiên</button></div>
+  </form></div></div>`;
+}
+
+function mapSvg() {
+  const pins = PLACES.map((p) => { const [x, y] = PJ(p.lon, p.lat), on = !!EX.open[p.id], sel = MAP.sel === p.id;
+    return `<g class="pin ${on ? 'on' : ''} ${sel ? 'sel' : ''}" data-place="${p.id}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><title>${esc(p.name)}${on ? '' : ' (chưa mở khoá)'}</title>${on ? `<circle r="${sel ? 7 : 5.5}" fill="#12623F" stroke="#fff" stroke-width="2"/>` : `<circle r="${sel ? 8 : 6.5}" fill="#fff" stroke="${sel ? '#B7791F' : '#8C9C93'}" stroke-width="1.5"/><path d="M-2.6 -0.6 h5.2 v4 h-5.2z M-1.6 -0.6 v-1.6 a1.6 1.6 0 0 1 3.2 0 v1.6" fill="none" stroke="#5B6B62" stroke-width="1.1"/>`}${on || sel ? `<text x="9" y="4" class="pl">${esc(p.name)}</text>` : ''}</g>`; }).join('');
+  const holes = PLACES.filter((p) => EX.open[p.id]).map((p) => { const [x, y] = PJ(p.lon, p.lat); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="46" fill="url(#fade)"/>`; }).join('');
+  const last = EX.last && PLACES.find((p) => p.id === EX.last);
+  const meC = EX.char || CH_DEF;
+  const me = (() => {
+    if (last) { const [x, y] = PJ(last.lon, last.lat); return `<g class="me" transform="translate(${(x - 21).toFixed(1)} ${(y - 60).toFixed(1)})"><ellipse cx="21" cy="57" rx="13" ry="3.5" fill="#13241B" opacity=".2"/>${avatar(meC, 42)}</g>`; }
+    return `<g class="me" transform="translate(330 40)"><rect x="-8" y="-6" width="128" height="68" rx="8" fill="#fff" stroke="#C8D1CB"/>${avatar(meC, 34)}<text x="40" y="22" class="pl" style="stroke:none">${esc((EX.char && EX.char.name) || 'Nhân vật của bạn')}</text><text x="40" y="38" class="isl2">Chưa check-in</text><text x="40" y="51" class="isl2">nơi nào</text></g>`;
+  })();
+  const hs = PJ(112.0, 16.5), ts = PJ(113.6, 10.0);
+  const isl = (cx, cy, pts) => pts.map(([dx, dy]) => `<circle cx="${(cx + dx).toFixed(1)}" cy="${(cy + dy).toFixed(1)}" r="1.6" fill="#7FA88F"/>`).join('');
+  return `<svg viewBox="0 0 482 600" class="vnmap" role="img" aria-label="Bản đồ Việt Nam, ${Object.keys(EX.open).length} trên ${PLACES.length} địa điểm đã mở khoá">
+    <defs><radialGradient id="fade"><stop offset="0" stop-color="#000"/><stop offset=".65" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <mask id="fog"><rect width="482" height="600" fill="#fff"/>${holes}</mask>
+      <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#E4E9E6"/><path d="M0 0 V6" stroke="#D2DAD5" stroke-width="2"/></pattern></defs>
+    <rect width="482" height="600" fill="#EAF3F6"/>
+    <path d="${VN_PATH}" fill="#9CCBAE" stroke="#3E8A62" stroke-width=".8"/>
+    <g mask="url(#fog)"><path d="${VN_PATH}" fill="url(#hatch)"/></g>
+    <path d="${VN_PATH}" fill="none" stroke="#9DB0A5" stroke-width=".8"/>
+    ${isl(hs[0], hs[1], [[0, 0], [6, -3], [10, 4], [-5, 5], [3, 8]])}<text x="${(hs[0] - 30).toFixed(0)}" y="${(hs[1] + 22).toFixed(0)}" class="isl">QĐ. Hoàng Sa</text><text x="${(hs[0] - 30).toFixed(0)}" y="${(hs[1] + 34).toFixed(0)}" class="isl2">(Đà Nẵng)</text>
+    ${isl(ts[0], ts[1], [[0, 0], [-14, -18], [12, -12], [-20, 10], [18, 14], [-6, 26], [24, -26], [6, 34]])}<text x="${(ts[0] - 34).toFixed(0)}" y="${(ts[1] + 52).toFixed(0)}" class="isl">QĐ. Trường Sa</text><text x="${(ts[0] - 34).toFixed(0)}" y="${(ts[1] + 64).toFixed(0)}" class="isl2">(Khánh Hòa)</text>
+    <text x="300" y="260" class="sea">Biển Đông</text>
+    ${pins}${me}</svg>`;
+}
+function mapPage() {
+  const n = Object.keys(EX.open).length, sel = MAP.sel && PLACES.find((p) => p.id === MAP.sel);
+  const regs = Object.keys(REG).map((r) => { const ps = PLACES.filter((p) => p.reg === r), k = ps.filter((p) => EX.open[p.id]).length;
+    return `<details ${r === (sel ? sel.reg : 'bac') ? 'open' : ''}><summary><b>${REG[r]}</b><span class="small muted num">${k}/${ps.length}</span></summary><ul class="plist">${ps.map((p) => `<li><button type="button" data-place="${p.id}" aria-pressed="${MAP.sel === p.id}"><span class="dot ${EX.open[p.id] ? 'on' : ''}"></span><span>${esc(p.name)}<br><span class="small muted">${esc(p.area)}</span></span><span class="small ${EX.open[p.id] ? '' : 'muted'}">${EX.open[p.id] ? EX.open[p.id] : 'Chưa mở'}</span></button></li>`).join('')}</ul></details>`; }).join('');
+  return `<div class="wrap" style="padding-top:28px;padding-bottom:64px">
+  <div class="head" style="margin-bottom:18px"><div><h1 style="font-size:40px">Bản đồ khám phá Việt Nam</h1><p class="muted" style="margin:8px 0 0;max-width:40em">Đến tận nơi và check-in bằng GPS để mở khoá địa điểm. Phần bản đồ quanh đó hiện ra, nhân vật của bạn đứng ở nơi mới nhất.</p></div></div>
+  <div class="mapgrid"><div class="mapbox">${mapSvg()}<p class="small muted" style="margin:8px 0 0">Bản đồ giản lược để minh hoạ. Mở khoá trong bán kính ${RADIUS_KM} km quanh mỗi địa điểm.</p></div>
+  <aside style="display:flex;flex-direction:column;gap:16px">
+    <section class="panel"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Đã mở khoá</b><b class="num" style="font-size:22px">${n}<span class="muted" style="font-size:15px">/${PLACES.length}</span></b></div><div class="meter"><span style="width:${(n / PLACES.length) * 100}%"></span></div>
+      <div style="display:flex;gap:12px;align-items:center;margin-top:14px">${EX.char ? avatar(EX.char, 56, true) : '<span class="ph">?</span>'}<div style="flex:1"><b>${EX.char ? esc(EX.char.name || 'Nhân vật của bạn') : 'Chưa có nhân vật'}</b><br><a href="#nhan-vat" class="small">${EX.char ? 'Sửa nhân vật' : 'Tạo nhân vật'}</a></div></div>
+      <a href="#xep-hang" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)"><span>${(() => { const m = ranking('all').me; return m ? `Hạng của bạn: <b class="num">#${m.rank}</b>` : 'Chưa có hạng'; })()}</span><span class="small" style="color:var(--pri);font-weight:600">Bảng xếp hạng ›</span></a></section>
+    ${USER() ? '' : `<section class="panel" style="background:var(--tint);border-color:#CFE3D7"><b>Đăng nhập để giữ tiến trình</b><p class="small" style="margin:4px 0 10px">Chưa đăng nhập, các địa điểm đã mở chỉ lưu trên máy này và không lên bảng xếp hạng.</p><a class="btn" href="#dang-nhap" data-act="toLogin">Đăng nhập</a></section>`}
+    <section class="panel"><button type="button" class="btn" style="width:100%" data-act="gps" ${MAP.busy ? 'disabled' : ''}>${MAP.busy ? 'Đang lấy vị trí…' : 'Check-in bằng GPS'}</button>
+      ${MAP.msg ? `<p class="${MAP.tone === 'ok' ? 'okmsg' : MAP.tone === 'err' ? 'err' : 'small'}" role="status" style="margin:10px 0 0">${MAP.msg}</p>` : ''}
+      <details ${MAP.demo ? 'open' : ''} style="margin-top:12px"><summary class="small">Thử không cần GPS (chỉ trong mockup)</summary><div style="display:flex;gap:8px;margin-top:8px"><select id="demoPlace" aria-label="Chọn địa điểm mô phỏng">${PLACES.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select><button type="button" class="btn ghost" data-act="demoCheck" style="white-space:nowrap;flex:none">Mô phỏng</button></div></details></section>
+    ${sel ? `<section class="panel"><b style="font-size:18px">${esc(sel.name)}</b><p class="small muted" style="margin:2px 0 8px">${esc(sel.area)} · ${REG[sel.reg]}</p>${EX.open[sel.id] ? `<p class="okmsg" style="margin:0 0 8px">Đã mở khoá ngày ${EX.open[sel.id]}</p>` : '<p class="small" style="margin:0 0 8px">Chưa mở khoá. Đến nơi rồi bấm Check-in bằng GPS.</p>'}${sel.dest ? `<a class="btn ghost" href="#dd-${sel.dest}">Xem tour đến ${esc(DEST[sel.dest].name)}</a>` : `<a class="btn ghost" href="#tour">Tìm tour</a>`}</section>` : ''}
+    <section class="panel" style="padding:6px 16px">${regs}</section>
+    ${n ? '<button type="button" class="btn ghost small" data-act="resetMap" style="align-self:flex-start">Xoá tiến trình trên máy này</button>' : ''}
+  </aside></div></div>`;
+}
+function unlock(p, how) {
+  const fresh = !EX.open[p.id];
+  if (fresh) EX.open[p.id] = today();
+  EX.last = p.id; MAP.sel = p.id; saveEX();
+  MAP.tone = 'ok'; MAP.msg = fresh ? `Đã mở khoá ${esc(p.name)}${how}.` : `Bạn đã mở ${esc(p.name)} từ trước. Nhân vật đã chuyển tới đây.`;
+}
+function gpsCheck() {
+  if (!navigator.geolocation) { MAP.tone = 'err'; MAP.msg = 'Trình duyệt này không hỗ trợ định vị. Dùng mục thử bên dưới.'; MAP.demo = true; return render(); }
+  MAP.busy = true; MAP.msg = ''; render();
+  navigator.geolocation.getCurrentPosition((pos) => {
+    MAP.busy = false;
+    const { latitude: la, longitude: lo } = pos.coords;
+    const near = PLACES.map((p) => ({ p, d: km(la, lo, p.lat, p.lon) })).sort((a, b) => a.d - b.d)[0];
+    if (near.d <= RADIUS_KM) unlock(near.p, '');
+    else { MAP.tone = ''; MAP.sel = near.p.id; MAP.msg = `Bạn đang cách ${esc(near.p.name)} khoảng ${near.d < 100 ? near.d.toFixed(1) : Math.round(near.d)} km. Đến trong bán kính ${RADIUS_KM} km để mở khoá.`; }
+    render();
+  }, (e) => {
+    MAP.busy = false; MAP.tone = 'err'; MAP.demo = true;
+    MAP.msg = e.code === 1 ? 'Bạn chưa cho phép truy cập vị trí. Bật quyền vị trí cho trang trong cài đặt trình duyệt rồi thử lại.' : 'Không lấy được vị trí lúc này. Ra chỗ thoáng hoặc bật GPS rồi thử lại.';
+    render();
+  }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+}
+
+
+/* ---------- Bảng xếp hạng mở khoá (dữ liệu mẫu + bạn) ---------- */
+const PLAYERS = [
+  ['Minh Thư', 17, 9, 4, { skin: '#F6D3B3', hair: 'long', hairC: '#1F1A17', outfit: 'aodai', outC: '#F2EEE6', hat: 'nonla', acc: 'camera' }, '10/12/2026'],
+  ['Phượt thủ Tùng', 16, 11, 6, { skin: '#C98E62', hair: 'short', hairC: '#1F1A17', outfit: 'jacket', outC: '#2F6FA8', hat: 'cap', acc: 'bag' }, '12/12/2026'],
+  ['Hà Linh', 14, 6, 2, { skin: '#E8B98F', hair: 'bun', hairC: '#5A3A24', outfit: 'floral', outC: '#C0392B', hat: 'bucket', acc: 'camera' }, '08/12/2026'],
+  ['Bác Sáu Cần Thơ', 12, 3, 1, { skin: '#8D5A3B', hair: 'short', hairC: '#C9C2BA', outfit: 'tee', outC: '#12623F', hat: 'nonla', acc: 'none' }, '05/12/2026'],
+  ['Khánh Vy', 11, 7, 3, { skin: '#F6D3B3', hair: 'curly', hairC: '#A8743F', outfit: 'tee', outC: '#E8B04B', hat: 'none', acc: 'bag' }, '11/12/2026'],
+  ['Đức Anh', 9, 5, 5, { skin: '#E8B98F', hair: 'short', hairC: '#1F1A17', outfit: 'jacket', outC: '#12623F', hat: 'cap', acc: 'bag' }, '13/12/2026'],
+  ['Lan Phương', 8, 2, 0, { skin: '#C98E62', hair: 'long', hairC: '#1F1A17', outfit: 'aodai', outC: '#2F6FA8', hat: 'none', acc: 'none' }, '29/11/2026'],
+  ['Team Xanh Travel', 7, 4, 2, { skin: '#E8B98F', hair: 'bun', hairC: '#1F1A17', outfit: 'tee', outC: '#12623F', hat: 'bucket', acc: 'camera' }, '09/12/2026'],
+  ['Quang Huy', 6, 6, 3, { skin: '#F6D3B3', hair: 'curly', hairC: '#1F1A17', outfit: 'floral', outC: '#2F6FA8', hat: 'cap', acc: 'none' }, '12/12/2026'],
+  ['Mai Anh', 4, 1, 0, { skin: '#E8B98F', hair: 'long', hairC: '#5A3A24', outfit: 'tee', outC: '#C0392B', hat: 'nonla', acc: 'bag' }, '20/11/2026'],
+  ['Trọng Nghĩa', 3, 3, 1, { skin: '#8D5A3B', hair: 'short', hairC: '#1F1A17', outfit: 'jacket', outC: '#E8B04B', hat: 'none', acc: 'camera' }, '07/12/2026'],
+  ['Ngọc Hân', 2, 2, 2, { skin: '#F6D3B3', hair: 'bun', hairC: '#1F1A17', outfit: 'aodai', outC: '#C0392B', hat: 'none', acc: 'none' }, '13/12/2026']
+].map(([name, all, month, week, c, last], i) => ({ name, all, month, week, c: Object.assign({}, CH_DEF, c), last, regs: [['bac', 'nam'], ['bac', 'trung'], ['trung'], ['nam'], ['bac'], ['bac']][i] || [] }));
+let LB = { per: 'all' };
+const PER = { all: 'Mọi lúc', month: 'Tháng này', week: '7 ngày qua' };
+const parseVN = (t) => { const [d, m, y] = t.split('/').map(Number); return new Date(y, m - 1, d); };
+function myStats() {
+  const ds = Object.values(EX.open).map(parseVN), now = new Date(), wk = new Date(now); wk.setDate(now.getDate() - 7);
+  const regs = Object.keys(REG).filter((rg) => PLACES.filter((p) => p.reg === rg).every((p) => EX.open[p.id])).length;
+  return { name: (EX.char && EX.char.name) || (USER() && USER().name) || 'Bạn', you: true, all: ds.length, month: ds.filter((d) => d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()).length, week: ds.filter((d) => d >= wk).length, c: EX.char || CH_DEF, last: Object.values(EX.open).sort((a, b) => parseVN(b) - parseVN(a))[0] || '', regs, fullRegs: Object.keys(REG).filter((rg) => PLACES.filter((p) => p.reg === rg).every((p) => EX.open[p.id])) };
+}
+function ranking(per) {
+  const me = myStats();
+  const all = PLAYERS.concat(me.all && USER() ? [me] : []).slice().sort((a, b) => b[per] - a[per] || (a.you ? -1 : b.you ? 1 : 0));
+  let rank = 0, prev = null;
+  all.forEach((x, i) => { if (x[per] !== prev) { rank = i + 1; prev = x[per]; } x.rank = rank; });
+  return { list: all, me: all.find((x) => x.you) || null, meStats: me };
+}
+const badgesOf = (x) => x.you ? x.fullRegs.map((rg) => `<span class="bd">Trọn ${REG[rg]}</span>`).join('') : x.regs.map((rg) => `<span class="bd">Trọn ${REG[rg]}</span>`).join('');
+function rankPage() {
+  const { list, me } = ranking(LB.per), per = LB.per, top = list.slice(0, 10), out = me && me.rank > 10;
+  const row = (x) => `<tr class="${x.you ? 'you' : ''}"><td><span class="rk ${x.rank <= 3 ? 'g' + x.rank : ''}">${x.rank}</span></td><td><span class="who">${avatar(x.c, 40, true)}<span>${esc(x.name)}${x.you ? ' <span class="small muted">(bạn)</span>' : ''}</span></span></td><td class="hide-s"><span class="badges">${badgesOf(x) || '<span class="small muted">Chưa có</span>'}</span></td><td class="hide-s small muted num">${x.last}</td><td class="r"><b class="num" style="font-size:18px">${x[per]}</b>${per === 'all' ? `<span class="small muted">/${PLACES.length}</span>` : ''}</td></tr>`;
+  const pod = [list[1], list[0], list[2]].filter(Boolean);
+  return `<div class="wrap" style="padding-top:28px;padding-bottom:64px;max-width:960px">
+  <p class="crumb" style="padding:0"><a href="#ban-do">Bản đồ khám phá</a></p>
+  <div class="head" style="margin:8px 0 12px"><div><h1 style="font-size:40px">Bảng xếp hạng mở khoá</h1><p class="muted" style="margin:8px 0 0">Xếp theo số địa điểm đã check-in bằng GPS. Bằng điểm thì ai mở trước đứng trên.</p></div></div>
+  <div class="tabs" role="tablist" aria-label="Khoảng thời gian">${Object.entries(PER).map(([k, l]) => `<button type="button" role="tab" class="chip" aria-selected="${per === k}" aria-pressed="${per === k}" data-lb="${k}">${l}</button>`).join('')}</div>
+  <div class="podium">${pod.map((x) => `<div class="${x === list[0] ? 'p1' : ''}"><span class="rk ${'g' + x.rank}">${x.rank}</span>${avatar(x.c, x === list[0] ? 72 : 56, true)}<b>${esc(x.name)}</b><span class="small muted"><b class="num" style="color:var(--ink)">${x[per]}</b> địa điểm</span></div>`).join('')}</div>
+  <div style="overflow-x:auto"><table class="lb"><thead><tr><th style="width:56px">Hạng</th><th>Người chơi</th><th class="hide-s">Huy hiệu</th><th class="hide-s">Gần nhất</th><th class="r">Đã mở</th></tr></thead><tbody>${top.map(row).join('')}${out ? `<tr><td colspan="5" class="small muted" style="text-align:center">…</td></tr>${row(me)}` : ''}</tbody></table></div>
+  ${me ? '' : !USER() ? `<div class="panel" style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span>Đăng nhập để kết quả mở khoá của bạn được tính vào bảng xếp hạng.</span><a class="btn" href="#dang-nhap" data-act="toLogin">Đăng nhập</a></div>` : `<div class="panel" style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span>Bạn chưa có trong bảng. Mở khoá địa điểm đầu tiên để lên bảng xếp hạng.</span><a class="btn" href="#ban-do">Mở bản đồ</a></div>`}
+  <p class="note">Những người chơi khác trong bảng là dữ liệu mẫu cho mockup. Huy hiệu "Trọn miền" nhận khi mở hết địa điểm của miền đó.</p></div>`;
+}
+
+
+/* ---------- Đăng nhập: Google, Facebook, Zalo, số điện thoại (mô phỏng) ---------- */
+const SSO = {
+  google: { name: 'Google', demo: { name: 'Trần Minh Khoa', email: 'minhkhoa.tran@gmail.com', phone: '' } },
+  facebook: { name: 'Facebook', demo: { name: 'Khoa Trần', email: 'khoa.tran@facebook.local', phone: '' } },
+  zalo: { name: 'Zalo', demo: { name: 'Trần Minh Khoa', email: '', phone: '0912345678' } }
+};
+const ICO = {
+  google: '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.7-4-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>',
+  facebook: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><path fill="#1877F2" d="M13.4 21v-7h2.4l.4-2.8h-2.8V9.4c0-.8.2-1.4 1.4-1.4h1.5V5.5c-.3 0-1.1-.1-2.2-.1-2.2 0-3.6 1.3-3.6 3.8v2H8.1V14h2.4v7z"/></svg>',
+  zalo: '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#fff"/><text x="12" y="15.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0068FF" font-family="Arial,sans-serif">Zalo</text></svg>'
+};
+let AUTH = { step: 'pick', via: '', phone: '', otp: '', err: '', ret: 'trang-chu', prof: { name: '', phone: '' } };
+const USER = () => EX.user || null;
+function authPage() {
+  const a = AUTH;
+  if (USER()) return `<div class="auth"><b style="font-size:20px">Bạn đã đăng nhập</b><p class="muted" style="margin:0">Đang dùng tài khoản ${esc(USER().name)} qua ${esc(USER().via)}.</p><a class="btn" href="#${a.ret || 'trang-chu'}">Tiếp tục</a></div>`;
+  if (a.step === 'consent') { const v = SSO[a.via]; return `<div class="auth"><a href="#dang-nhap" data-act="authBack" class="small">‹ Chọn cách khác</a>
+    <div class="consent"><span style="display:flex;align-items:center;gap:10px">${ICO[a.via]}<b>Đăng nhập Unou bằng ${v.name}</b></span>
+    <span class="small">Unou sẽ nhận: tên${v.demo.email ? ', email' : ''}${v.demo.phone ? ', số điện thoại' : ''} và ảnh đại diện từ tài khoản ${v.name} của bạn.</span>
+    <span class="small muted">Trong ứng dụng thật, bước này là cửa sổ của ${v.name}. Mockup chỉ mô phỏng.</span></div>
+    <button type="button" class="btn" data-act="ssoOk">Mô phỏng: cho phép và tiếp tục</button></div>`; }
+  if (a.step === 'otp') return `<form class="auth" id="otpForm" novalidate><a href="#dang-nhap" data-act="authBack" class="small">‹ Đổi số điện thoại</a><b style="font-size:20px">Nhập mã xác thực</b><p class="muted" style="margin:0">Mã 6 số đã gửi qua SMS tới <b class="num">${esc(a.phone)}</b>.</p>
+    <label>Mã OTP<input id="a-otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" ${a.err ? 'aria-invalid="true" aria-describedby="a-err"' : ''}></label>${a.err ? `<span class="err" id="a-err">${a.err}</span>` : ''}
+    <button class="btn" type="submit">Xác nhận</button><span class="small muted">Mockup: mã đúng là 123456.</span></form>`;
+  if (a.step === 'profile') return `<form class="auth" id="profForm" novalidate><b style="font-size:20px">Hoàn tất tài khoản</b><p class="muted" style="margin:0">Thêm số điện thoại để công ty lữ hành gọi xác nhận khi bạn đặt tour. Có thể bỏ qua và thêm sau.</p>
+    <label>Tên hiển thị<input id="p-name" value="${esc(a.prof.name)}" autocomplete="name"></label>
+    <label>Số điện thoại <span class="muted" style="font-weight:400">(không bắt buộc)</span><input id="p-phone" type="tel" value="${esc(a.prof.phone)}" autocomplete="tel" ${a.err ? 'aria-invalid="true" aria-describedby="a-err"' : ''}></label>${a.err ? `<span class="err" id="a-err">${a.err}</span>` : ''}
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Xong</button><button class="btn ghost" type="button" data-act="profSkip">Bỏ qua</button></div></form>`;
+  return `<form class="auth" id="phoneForm" novalidate><b style="font-size:24px">Đăng nhập Unou</b><p class="muted" style="margin:0">Lưu tour đã đặt, giữ tiến trình bản đồ khám phá và lên bảng xếp hạng.</p>
+    <label>Số điện thoại<input id="a-phone" type="tel" inputmode="tel" value="${esc(a.phone)}" placeholder="0912 345 678" autocomplete="tel" ${a.err ? 'aria-invalid="true" aria-describedby="a-err"' : ''}></label>${a.err ? `<span class="err" id="a-err">${a.err}</span>` : ''}
+    <button class="btn" type="submit">Nhận mã qua SMS</button>
+    <span class="or">hoặc tiếp tục với</span>
+    <button type="button" class="sso" data-sso="google">${ICO.google}Tiếp tục với Google</button>
+    <button type="button" class="sso fb" data-sso="facebook">${ICO.facebook}Tiếp tục với Facebook</button>
+    <button type="button" class="sso zl" data-sso="zalo">${ICO.zalo}Tiếp tục với Zalo</button>
+    <p class="small muted" style="margin:0">Tiếp tục nghĩa là bạn đồng ý với <a href="#trang-chu">Điều khoản</a> và <a href="#trang-chu">Chính sách bảo mật</a> của Unou.</p>
+    <div class="bizcta"><span><b>Bạn là doanh nghiệp lữ hành hoặc sale bán tour?</b><br><span class="small muted">Đăng tour lên Unou, nhận yêu cầu giữ chỗ và quản lý đoàn khách.</span></span><a class="btn ghost" href="${ADMIN_SIGNUP_URL}" data-act="toAdmin">Đăng ký cho doanh nghiệp / sale</a></div></form>`;
+}
+/* Trang đăng ký doanh nghiệp nằm ở app admin. Điền đường dẫn thật khi có. */
+const ADMIN_SIGNUP_URL = '#';
+function signIn(u) {
+  EX.user = u; saveEX();
+  if (!EX.char) { EX.char = Object.assign({}, CH_DEF, { name: u.name }); DRAFT = Object.assign({}, EX.char); saveEX(); }
+  if (u.phone && !FORM.phone) FORM.phone = u.phone;
+  if (!FORM.name) FORM.name = u.name;
+  const ret = AUTH.ret || 'trang-chu'; AUTH = { step: 'pick', via: '', phone: '', otp: '', err: '', ret: 'trang-chu', prof: { name: '', phone: '' } };
+  MAP.tone = 'ok'; MAP.msg = `Xin chào ${esc(u.name)}. Tiến trình bản đồ đã gắn với tài khoản của bạn.`;
+  go(ret);
+}
+function acctBox() {
+  const u = USER();
+  if (!u) return `<a class="btn" href="#dang-nhap" data-act="toLogin">Đăng nhập</a>`;
+  return `<details class="acct"><summary aria-label="Tài khoản">${avatar(EX.char || CH_DEF, 34, true)}<span class="hide-s">${esc(u.name.length <= 12 ? u.name : u.name.split(' ').slice(-1)[0])}</span></summary><div class="menu">
+    <span style="padding:10px 12px"><b>${esc(u.name)}</b><br><span class="via">Đăng nhập qua ${esc(u.via)}${u.phone ? ' · ' + esc(u.phone) : ''}</span></span>
+    <a href="#cua-toi">Chuyến đi của tôi</a><a href="#ban-do">Bản đồ khám phá</a><a href="#nhan-vat">Nhân vật</a><a href="#xep-hang">Bảng xếp hạng</a>
+    <button type="button" data-act="logout" style="border-top:1px solid var(--line);border-radius:0 0 6px 6px">Đăng xuất</button></div></details>`;
+}
+function myTrips() {
+  const u = USER(); if (!u) { AUTH.ret = 'cua-toi'; return authPage(); }
+  const mine = BOOKINGS.filter((b) => u.phone && b.phone === u.phone);
+  return `<div class="wrap" style="padding-top:28px;padding-bottom:64px;max-width:860px"><h1 style="font-size:40px;margin-bottom:16px">Chuyến đi của tôi</h1>
+  ${!u.phone ? `<div class="panel">Thêm số điện thoại vào tài khoản để thấy các yêu cầu giữ chỗ bạn đã gửi. <a href="#dang-nhap" data-act="addPhone">Thêm số</a></div>`
+    : mine.length ? `<div style="display:flex;flex-direction:column;gap:12px">${mine.map((b) => { const t = TOURS.find((x) => x.id === b.tour), dp = t.dep[b.dep]; return `<div class="panel" style="display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:16px;align-items:center"><div style="height:80px;border-radius:6px;overflow:hidden">${scene(t.d, 1)}</div><div><b>${esc(t.t)}</b><br><span class="small muted num">${b.code} · ${dm(dp[0])}/${dp[0].slice(0, 4)} · ${b.ad} người lớn${b.kid ? ', ' + b.kid + ' trẻ em' : ''}</span><br><span class="small" style="color:var(--pri);font-weight:600">${STEPS[b.st]}</span></div><a class="btn ghost" href="#tra-cuu" data-code="${b.code}" data-phone="${b.phone}">Chi tiết</a></div>`; }).join('')}</div>`
+    : `<div class="empty"><b style="font-size:18px">Chưa có chuyến đi nào</b><p class="muted">Các yêu cầu giữ chỗ gửi bằng số ${esc(u.phone)} sẽ hiện ở đây.</p><a class="btn" href="#tour">Tìm tour</a></div>`}</div>`;
+}
+
+/* ---------- Điều hướng ---------- */
+function render(focus) {
+  const h = location.hash.slice(1) || 'trang-chu';
+  let html, nav = '';
+  if (h === 'trang-chu') html = home();
+  else if (h === 'tour') { html = list(); nav = 'tour'; }
+  else if (h.startsWith('tour-')) { html = detail(h.slice(5)); nav = 'tour'; }
+  else if (h.startsWith('dd-')) { html = list(h.slice(3)); nav = 'diem-den'; }
+  else if (h === 'diem-den') { html = dests(); nav = 'diem-den'; }
+  else if (h === 'cam-nang') { html = guides(); nav = 'cam-nang'; }
+  else if (h.startsWith('bai-')) { html = post(h.slice(4)); nav = 'cam-nang'; }
+  else if (h === 'doanh-nghiep') { html = companies(); nav = 'doanh-nghiep'; }
+  else if (h.startsWith('dn-')) { html = company(h.slice(3)); nav = 'doanh-nghiep'; }
+  else if (h === 'ban-do') { html = mapPage(); nav = 'ban-do'; }
+  else if (h === 'nhan-vat') { html = charPage(); nav = 'ban-do'; }
+  else if (h === 'xep-hang') { html = rankPage(); nav = 'ban-do'; }
+  else if (h === 'dang-nhap') html = authPage();
+  else if (h === 'cua-toi') html = myTrips();
+  else if (h === 'dat-cho') html = booking();
+  else if (h === 'da-gui') html = done();
+  else if (h === 'tra-cuu') html = lookup();
+  else html = notFound();
+  $('#app').innerHTML = html;
+  $('#acct').innerHTML = acctBox();
+  document.querySelectorAll('#nav a').forEach((a) => { if (a.getAttribute('href') === '#' + nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (focus) { const el = document.getElementById(focus); if (el) el.focus(); }
+}
+function go(h) { if (location.hash === '#' + h) render(); else location.hash = h; }
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+
+document.addEventListener('click', (ev) => {
+  const lb = ev.target.closest('[data-lb]'); if (lb) { LB.per = lb.dataset.lb; render(); const b = document.querySelector(`[data-lb="${LB.per}"]`); if (b) b.focus(); return; }
+  const f = ev.target.closest('[data-f]'); if (f) { F[f.dataset.f] = f.dataset.v; render(); return; }
+  const c = ev.target.closest('[data-cat]'); if (c) { CAT = c.dataset.cat; render(); return; }
+  const q = ev.target.closest('[data-q]');
+  if (q) { const k = q.dataset.q, v = SEL[k] + Number(q.dataset.d); SEL[k] = Math.max(k === 'ad' ? 1 : 0, Math.min(20, v)); render(); return; }
+  const pl = ev.target.closest('[data-place]'); if (pl) { MAP.sel = pl.dataset.place; render(); if (pl.tagName === 'BUTTON') { const b = document.querySelector(`.plist [data-place="${MAP.sel}"]`); if (b) b.focus(); } return; }
+  const ch = ev.target.closest('[data-ch]'); if (ch) { const ni = document.getElementById('ch-name'); if (ni) DRAFT.name = ni.value.trim(); DRAFT[ch.dataset.ch] = ch.dataset.v; render(); const b = document.querySelector(`[data-ch="${ch.dataset.ch}"][data-v="${ch.dataset.v}"]`); if (b) b.focus(); return; }
+  const so = ev.target.closest('[data-sso]'); if (so) { AUTH.via = so.dataset.sso; AUTH.step = 'consent'; AUTH.err = ''; render(); return; }
+  const dc = ev.target.closest('[data-code]'); if (dc) { LOOK = { code: dc.dataset.code, phone: dc.dataset.phone, res: BOOKINGS.find((b) => b.code === dc.dataset.code) || null, err: '' }; }
+  if (!ev.target.closest('.acct')) document.querySelectorAll('.acct[open]').forEach((d) => d.removeAttribute('open'));
+  const a = ev.target.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'toAdmin' && ADMIN_SIGNUP_URL === '#') { ev.preventDefault(); return; }
+  if (act === 'clear') { F = { d: '', days: '', price: '', month: '', sort: 'soon' }; if (location.hash.startsWith('#dd-')) go('tour'); else render(); }
+  if (act === 'pick') { SEL.dep = Number(a.dataset.i); render(); }
+  if (act === 'gps') gpsCheck();
+  if (act === 'toLogin') { const h = location.hash.slice(1); if (h && h !== 'dang-nhap') AUTH.ret = h; }
+  if (act === 'authBack') { ev.preventDefault(); AUTH.step = 'pick'; AUTH.err = ''; render(); }
+  if (act === 'ssoOk') { const d = SSO[AUTH.via].demo; if (!d.phone) { AUTH.step = 'profile'; AUTH.prof = { name: d.name, phone: '', email: d.email }; render(); } else signIn({ name: d.name, email: d.email, phone: d.phone, via: SSO[AUTH.via].name }); }
+  if (act === 'profSkip') { const d = SSO[AUTH.via].demo; signIn({ name: AUTH.prof.name || d.name, email: d.email, phone: '', via: SSO[AUTH.via].name }); }
+  if (act === 'addPhone') { ev.preventDefault(); const u = USER(); AUTH = Object.assign(AUTH, { step: 'profile', via: Object.keys(SSO).find((k) => SSO[k].name === u.via) || 'google', prof: { name: u.name, phone: '' }, ret: 'cua-toi' }); EX.user = null; saveEX(); go('dang-nhap'); }
+  if (act === 'logout') { EX.user = null; saveEX(); MAP.msg = ''; go('trang-chu'); }
+  if (act === 'demoCheck') { const p = PLACES.find((x) => x.id === $('#demoPlace').value); MAP.demo = true; unlock(p, ' (mô phỏng)'); render(); }
+  if (act === 'chRandom') { const ni = document.getElementById('ch-name'); const pick = (o) => o[Math.floor(Math.random() * o.length)][0]; DRAFT = { name: ni ? ni.value.trim() : DRAFT.name, skin: pick(CH.skin), hair: pick(CH.hair), hairC: pick(CH.hairC), outfit: pick(CH.outfit), outC: pick(CH.outC), hat: pick(CH.hat), acc: pick(CH.acc) }; render(); }
+  if (act === 'resetMap') { if (a.dataset.sure) { EX.open = {}; EX.last = ''; MAP = { sel: '', msg: 'Đã xoá tiến trình trên máy này.', tone: '', busy: false, demo: false }; saveEX(); render(); } else { a.dataset.sure = '1'; a.textContent = 'Bấm lần nữa để xoá hết'; } }
+  if (act === 'book') { ERR = {}; go('dat-cho'); window.scrollTo(0, 0); }
+  if (act === 'lookmine' && LAST) { LOOK = { code: LAST.code, phone: LAST.phone, res: LAST, err: '' }; }
+});
+document.addEventListener('change', (ev) => {
+  const s = ev.target.closest('[data-fs]'); if (s) { F[s.dataset.fs] = s.value; if (s.dataset.fs === 'd' && location.hash.startsWith('#dd-')) go(s.value ? 'dd-' + s.value : 'tour'); else render(); return; }
+  if (ev.target.matches('[data-act-change=dep]')) { SEL.dep = Number(ev.target.value); render(); }
+});
+document.addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  if (ev.target.id === 'homeSearch') { F = { d: $('#hs-d').value, month: $('#hs-m').value, days: $('#hs-days').value, price: '', sort: 'soon' }; go(F.d ? 'dd-' + F.d : 'tour'); }
+  if (ev.target.id === 'bookForm') {
+    FORM = { name: $('#f-name').value.trim(), phone: $('#f-phone').value.replace(/[\s.-]/g, ''), email: $('#f-email').value.trim(), note: $('#f-note').value, agree: $('#f-agree').checked };
+    ERR = {};
+    if (!FORM.name) ERR.name = 'Nhập họ và tên người đặt.';
+    if (!/^0\d{9}$/.test(FORM.phone)) ERR.phone = 'Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.';
+    if (FORM.email && !/^\S+@\S+\.\S+$/.test(FORM.email)) ERR.email = 'Email chưa đúng, ví dụ ten@gmail.com.';
+    if (!FORM.agree) ERR.agree = 'Cần đồng ý để công ty nhận được yêu cầu của bạn.';
+    if (Object.keys(ERR).length) { render('f-' + Object.keys(ERR)[0]); return; }
+    const code = 'UNU-261208-' + String(400 + BOOKINGS.length * 37).padStart(4, '0');
+    LAST = { code, phone: FORM.phone, tour: SEL.id, dep: SEL.dep, ad: SEL.ad, kid: SEL.kid, name: FORM.name, st: 0 };
+    BOOKINGS.push(LAST); FORM = { name: '', phone: '', email: '', note: '', agree: false };
+    go('da-gui'); window.scrollTo(0, 0);
+  }
+  if (ev.target.id === 'phoneForm') { const ph = $('#a-phone').value.replace(/[\s.-]/g, ''); AUTH.phone = ph; if (!/^0\d{9}$/.test(ph)) { AUTH.err = 'Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.'; render('a-phone'); return; } AUTH.err = ''; AUTH.step = 'otp'; AUTH.via = 'sms'; render('a-otp'); return; }
+  if (ev.target.id === 'otpForm') { if ($('#a-otp').value.trim() !== '123456') { AUTH.err = 'Mã chưa đúng. Kiểm tra lại tin nhắn hoặc gửi lại mã.'; render('a-otp'); return; } const known = BOOKINGS.find((b) => b.phone === AUTH.phone); signIn({ name: known ? known.name : 'Khách ' + AUTH.phone.slice(-4), email: '', phone: AUTH.phone, via: 'số điện thoại' }); return; }
+  if (ev.target.id === 'profForm') { const nm = $('#p-name').value.trim(), ph = $('#p-phone').value.replace(/[\s.-]/g, ''); AUTH.prof = { name: nm, phone: ph }; if (ph && !/^0\d{9}$/.test(ph)) { AUTH.err = 'Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.'; render('p-phone'); return; } const d = SSO[AUTH.via].demo; signIn({ name: nm || d.name, email: d.email, phone: ph, via: SSO[AUTH.via].name }); return; }
+  if (ev.target.id === 'charForm') { DRAFT.name = $('#ch-name').value.trim(); EX.char = Object.assign({}, DRAFT); saveEX(); MAP.tone = 'ok'; MAP.msg = `Đã lưu nhân vật ${esc(DRAFT.name || '')}.`; go('ban-do'); window.scrollTo(0, 0); return; }
+  if (ev.target.id === 'lookForm') {
+    LOOK.code = $('#l-code').value.trim().toUpperCase(); LOOK.phone = $('#l-phone').value.replace(/[\s.-]/g, '');
+    const r = BOOKINGS.find((b) => b.code === LOOK.code && b.phone === LOOK.phone);
+    LOOK.res = r || null; LOOK.err = r ? '' : (!LOOK.code || !LOOK.phone ? 'Nhập cả mã đặt chỗ và số điện thoại.' : 'Không tìm thấy đặt chỗ khớp mã và số điện thoại này. Kiểm tra lại tin nhắn xác nhận.');
+    render();
+  }
+});
+render();
+}
+</script>
+</body>
+</html>
