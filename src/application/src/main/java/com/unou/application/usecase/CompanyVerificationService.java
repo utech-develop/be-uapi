@@ -6,7 +6,9 @@ import com.unou.application.dto.command.CompanyVerificationDocumentCommand;
 import com.unou.application.exception.ApplicationException;
 import com.unou.application.port.in.CompanyVerificationUseCase;
 import com.unou.application.port.out.CompanyVerificationPort;
+import com.unou.domain.exception.DomainException;
 import java.util.List;
+import java.util.function.Supplier;
 
 public class CompanyVerificationService implements CompanyVerificationUseCase {
     private final CompanyVerificationPort verifications;
@@ -14,7 +16,7 @@ public class CompanyVerificationService implements CompanyVerificationUseCase {
 
     @Override public CompanyVerificationResult saveDraft(CompanyVerificationCommand command) {
         validate(command);
-        return verifications.saveDraft(command);
+        return translate(() -> verifications.saveDraft(command));
     }
 
     @Override public CompanyVerificationResult submit(CompanyVerificationCommand command, boolean confirmed, List<CompanyVerificationDocumentCommand> documents) {
@@ -23,15 +25,20 @@ public class CompanyVerificationService implements CompanyVerificationUseCase {
         if (!confirmed) throw new ApplicationException("Cần xác nhận thông tin là đúng.");
         if (documents == null || documents.stream().noneMatch(d -> "BUSINESS_REG".equals(d.kind())))
             throw new ApplicationException("Tải giấy chứng nhận đăng ký doanh nghiệp.");
-        return verifications.submit(command, documents);
+        return translate(() -> verifications.submit(command, documents));
     }
 
-    @Override public CompanyVerificationResult latest(long companyId) { return verifications.latest(companyId); }
+    @Override public CompanyVerificationResult latest(long companyId) { return translate(() -> verifications.latest(companyId)); }
     @Override public CompanyVerificationResult review(long companyId, boolean approved, String reason, long reviewerId) {
         if (!approved && (reason == null || reason.isBlank())) throw new ApplicationException("Cần lý do từ chối.");
-        return verifications.review(companyId, approved, reason, reviewerId);
+        return translate(() -> verifications.review(companyId, approved, reason, reviewerId));
     }
-    @Override public List<com.unou.application.dto.result.CompanyVerificationDocumentResult> documents(long companyId) { return verifications.documents(companyId); }
+    @Override public List<com.unou.application.dto.result.CompanyVerificationDocumentResult> documents(long companyId) { return translate(() -> verifications.documents(companyId)); }
+
+    private <T> T translate(Supplier<T> action) {
+        try { return action.get(); }
+        catch (DomainException ex) { throw new ApplicationException(ex.getMessage(), ex); }
+    }
 
     private void validate(CompanyVerificationCommand command) {
         if (command.currentStep() < 1 || command.currentStep() > 5) throw new ApplicationException("Bước xác minh phải từ 1 đến 5.");

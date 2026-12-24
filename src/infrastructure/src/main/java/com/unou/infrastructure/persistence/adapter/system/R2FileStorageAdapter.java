@@ -4,7 +4,6 @@ import com.unou.application.dto.result.StoredFileContent;
 import com.unou.application.dto.result.StoredFileResult;
 import com.unou.application.exception.ApplicationException;
 import com.unou.application.port.out.FileStoragePort;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -24,17 +23,31 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
 @Component
-@RequiredArgsConstructor
 public class R2FileStorageAdapter implements FileStoragePort {
     private static final DateTimeFormatter AMZ_DATE = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'").withZone(ZoneOffset.UTC);
     private static final DateTimeFormatter SHORT_DATE = DateTimeFormatter.ofPattern("yyyyMMdd").withZone(ZoneOffset.UTC);
     private final JdbcClient db;
-    private final HttpClient http = HttpClient.newHttpClient();
-    @Value("${storage.r2.endpoint}") private String endpoint;
-    @Value("${storage.r2.bucket}") private String bucket;
-    @Value("${storage.r2.region:auto}") private String region;
-    @Value("${storage.r2.access-key-id:}") private String accessKey;
-    @Value("${storage.r2.secret-access-key:}") private String secretKey;
+    private final HttpClient http;
+    private final String endpoint;
+    private final String bucket;
+    private final String region;
+    private final String accessKey;
+    private final String secretKey;
+
+    public R2FileStorageAdapter(JdbcClient db,
+            @Value("${storage.r2.endpoint}") String endpoint,
+            @Value("${storage.r2.bucket}") String bucket,
+            @Value("${storage.r2.region:auto}") String region,
+            @Value("${storage.r2.access-key-id:}") String accessKey,
+            @Value("${storage.r2.secret-access-key:}") String secretKey) {
+        this.db = db;
+        this.http = HttpClient.newHttpClient();
+        this.endpoint = endpoint;
+        this.bucket = bucket;
+        this.region = region;
+        this.accessKey = accessKey;
+        this.secretKey = secretKey;
+    }
 
     @Override @Transactional
     public StoredFileResult upload(Long companyId, String purpose, String fileName, String mimeType, byte[] content, Long actorUserId) {
