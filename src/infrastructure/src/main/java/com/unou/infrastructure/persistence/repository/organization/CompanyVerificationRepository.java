@@ -4,7 +4,7 @@ import com.unou.application.dto.command.CompanyVerificationCommand;
 import com.unou.application.dto.result.CompanyVerificationResult;
 import com.unou.application.dto.result.CompanyVerificationDocumentResult;
 import com.unou.application.dto.command.CompanyVerificationDocumentCommand;
-import com.unou.application.exception.ApplicationException;
+import com.unou.domain.exception.DomainException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -27,9 +27,9 @@ public class CompanyVerificationRepository {
         if (updated.isPresent()) return updated.get();
         if (db.sql("select id from org_company_verification where company_id=? and status='SUBMITTED'")
                 .param(c.companyId()).query(Long.class).optional().isPresent())
-            throw new ApplicationException("Hồ sơ đang chờ duyệt, chưa thể chỉnh sửa.");
+            throw new DomainException("Há»“ sÆ¡ Ä‘ang chá» duyá»‡t, chÆ°a thá»ƒ chá»‰nh sá»­a.");
         if (db.sql("select id from org_company where id=?").param(c.companyId()).query(Long.class).optional().isEmpty())
-            throw new ApplicationException("Không tìm thấy doanh nghiệp.");
+            throw new DomainException("KhÃ´ng tÃ¬m tháº¥y doanh nghiá»‡p.");
         return db.sql("""
                 insert into org_company_verification(company_id,round_no,status,current_step,snapshot)
                 values (:companyId,(select coalesce(max(round_no),0)+1 from org_company_verification where company_id=:companyId),'DRAFT',:step,cast(:snapshot as jsonb))
@@ -47,12 +47,12 @@ public class CompanyVerificationRepository {
                 returning id,company_id,round_no,status,current_step,snapshot::text as snapshot_json
                 """).param("snapshot", c.snapshotJson()).param("companyId", c.companyId())
                 .query(CompanyVerificationResult.class).optional()
-                .orElseThrow(() -> new ApplicationException("Không có hồ sơ nháp để gửi xác minh."));
+                .orElseThrow(() -> new DomainException("KhÃ´ng cÃ³ há»“ sÆ¡ nhÃ¡p Ä‘á»ƒ gá»­i xÃ¡c minh."));
         String companyType = db.sql("select coalesce(company_type,'') from org_company where id=?").param(c.companyId()).query(String.class).optional()
-                .orElseThrow(() -> new ApplicationException("Không tìm thấy doanh nghiệp."));
+                .orElseThrow(() -> new DomainException("KhÃ´ng tÃ¬m tháº¥y doanh nghiá»‡p."));
         if (companyType != null && companyType.startsWith("TRAVEL_")
                 && documents.stream().noneMatch(d -> "TRAVEL_LICENSE".equals(d.kind())))
-            throw new ApplicationException("Doanh nghiệp lữ hành cần giấy phép kinh doanh dịch vụ lữ hành.");
+            throw new DomainException("Doanh nghiá»‡p lá»¯ hÃ nh cáº§n giáº¥y phÃ©p kinh doanh dá»‹ch vá»¥ lá»¯ hÃ nh.");
         for (var document : documents) {
             int inserted = db.sql("""
                     insert into org_company_document(company_id,verification_id,file_id,kind,doc_no,status)
@@ -60,7 +60,7 @@ public class CompanyVerificationRepository {
                     where exists(select 1 from sys_file where id=:fileId and purpose='DOCUMENT' and (company_id is null or company_id=:companyId))
                     """).param("companyId", c.companyId()).param("verificationId", saved.id()).param("fileId", document.fileId())
                     .param("kind", document.kind()).param("docNo", document.docNo()).update();
-            if (inserted != 1) throw new ApplicationException("Tệp giấy tờ không tồn tại hoặc không đúng mục đích.");
+            if (inserted != 1) throw new DomainException("Tá»‡p giáº¥y tá» khÃ´ng tá»“n táº¡i hoáº·c khÃ´ng Ä‘Ãºng má»¥c Ä‘Ã­ch.");
         }
         db.sql("update org_company set verify_status='PENDING',verified_by=null,verified_at=null,updated_at=now() where id=?")
                 .param(c.companyId()).update();
@@ -72,7 +72,7 @@ public class CompanyVerificationRepository {
                 select id,company_id,round_no,status,current_step,snapshot::text as snapshot_json
                 from org_company_verification where company_id=? order by round_no desc limit 1
                 """).param(companyId).query(CompanyVerificationResult.class).optional()
-                .orElseThrow(() -> new ApplicationException("Chưa có hồ sơ xác minh doanh nghiệp."));
+                .orElseThrow(() -> new DomainException("ChÆ°a cÃ³ há»“ sÆ¡ xÃ¡c minh doanh nghiá»‡p."));
     }
 
     public List<CompanyVerificationDocumentResult> documents(long companyId) {
@@ -94,7 +94,7 @@ public class CompanyVerificationRepository {
                 returning id,company_id,round_no,status,current_step,snapshot::text as snapshot_json
                 """).param("status", status).param("reviewerId", reviewerId).param("reason", reason).param("companyId", companyId)
                 .query(CompanyVerificationResult.class).optional()
-                .orElseThrow(() -> new ApplicationException("Hồ sơ không chờ duyệt."));
+                .orElseThrow(() -> new DomainException("Há»“ sÆ¡ khÃ´ng chá» duyá»‡t."));
         db.sql("update org_company set verify_status=:status,verified_by=:reviewerId,verified_at=now(),updated_at=now() where id=:companyId")
                 .param("status", approved ? "VERIFIED" : "REJECTED").param("reviewerId", reviewerId).param("companyId", companyId).update();
         db.sql("update org_company_document set status=:docStatus,reviewed_by=:reviewerId,reviewed_at=now(),review_note=:reason where verification_id=:verificationId and status='PENDING'")
