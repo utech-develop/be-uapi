@@ -59,7 +59,7 @@ public class BusinessSignupPersistenceAdapter implements BusinessSignupPort {
     @Override @Transactional
     public long createPending(BusinessSignupCommand c, String phone, String otpHash, Instant now, Instant otpExpiresAt) {
         if (users.findByPhone(phone).isPresent()) throw new ApplicationException("Số này đã có tài khoản. Chọn Đăng nhập ở trên.");
-        if ("SALE".equalsIgnoreCase(c.accountType()) && c.inviteCode() != null && !c.inviteCode().isBlank())
+        if ("INDIVIDUAL".equalsIgnoreCase(c.accountType()) && c.inviteCode() != null && !c.inviteCode().isBlank())
             validateInvite(c.inviteCode().strip().toUpperCase(Locale.ROOT), now);
         var current = signups.findFirstByPhoneAndStatusOrderByCreatedAtDesc(phone, SignupStatus.PENDING);
         current.ifPresent(s -> { s.setStatus(SignupStatus.CANCELLED); signups.save(s); });

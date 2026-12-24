@@ -12,5 +12,5 @@ body:
       "phone": "string"
     }
 settings: {}
-examples: ./.resources/Send a SUPER_ADMIN, BUSINESS_OWNER, or SALE login OTP.resources/examples
+examples: ./.resources/Send a SUPER_ADMIN, BUSINESS_OWNER, or INDIVIDUAL login OTP.resources/examples
 order: 1000

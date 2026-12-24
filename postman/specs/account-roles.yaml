@@ -3,15 +3,15 @@ info:
   title: Unou account roles and authentication
   version: 1.0.0
   description: >-
-    System account types are SUPER_ADMIN, BUSINESS_OWNER, SALE, and CUSTOMER.
-    BUSINESS_OWNER and SALE use the admin portal; CUSTOMER uses the guest portal.
+    System account types are SUPER_ADMIN, BUSINESS_OWNER, INDIVIDUAL, and CUSTOMER.
+    BUSINESS_OWNER and INDIVIDUAL use the admin portal; CUSTOMER uses the guest portal.
 servers:
   - url: http://localhost:8080
 paths:
   /api/v1/signups:
     post:
-      operationId: createBusinessOwnerOrSaleSignup
-      summary: Start a BUSINESS_OWNER or SALE signup and send its registration OTP
+      operationId: createBusinessOwnerOrIndividualSignup
+      summary: Start a BUSINESS_OWNER or INDIVIDUAL signup and send its registration OTP
       requestBody:
         required: true
         content:
@@ -29,7 +29,7 @@ paths:
           $ref: '#/components/responses/Problem'
   /api/v1/signups/{signupId}/confirm:
     post:
-      operationId: confirmBusinessOwnerOrSaleSignup
+      operationId: confirmBusinessOwnerOrIndividualSignup
       summary: Confirm registration OTP and create the account
       parameters:
         - name: signupId
@@ -82,7 +82,7 @@ paths:
   /api/v1/auth/admin/otp:
     post:
       operationId: requestAdminPortalOtp
-      summary: Send a SUPER_ADMIN, BUSINESS_OWNER, or SALE login OTP
+      summary: Send a SUPER_ADMIN, BUSINESS_OWNER, or INDIVIDUAL login OTP
       requestBody:
         required: true
         content:
@@ -123,7 +123,7 @@ paths:
             schema: { $ref: '#/components/schemas/AdminOtpVerify' }
       responses:
         '200':
-          description: Authenticated SUPER_ADMIN, BUSINESS_OWNER, or SALE session
+          description: Authenticated SUPER_ADMIN, BUSINESS_OWNER, or INDIVIDUAL session
           content:
             application/json:
               schema: { $ref: '#/components/schemas/AuthResult' }
@@ -131,12 +131,12 @@ components:
   schemas:
     AccountType:
       type: string
-      enum: [SUPER_ADMIN, BUSINESS_OWNER, SALE, CUSTOMER]
+      enum: [SUPER_ADMIN, BUSINESS_OWNER, INDIVIDUAL, CUSTOMER]
     SignupRequest:
       type: object
       required: [accountType, fullName, phone, email, termsAccepted]
       properties:
-        accountType: { type: string, enum: [BUSINESS_OWNER, SALE] }
+        accountType: { type: string, enum: [BUSINESS_OWNER, INDIVIDUAL] }
         fullName: { type: string, maxLength: 120 }
         phone: { type: string, maxLength: 20 }
         email: { type: string, format: email, maxLength: 200 }

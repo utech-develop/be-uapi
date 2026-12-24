@@ -19,7 +19,7 @@ import jakarta.servlet.http.HttpServletRequest;
 public class AdminAuthController {
     private final AuthUseCase auth;
 
-    @Operation(summary = "Gửi OTP đăng nhập SUPER_ADMIN, BUSINESS_OWNER hoặc SALE")
+    @Operation(summary = "Gửi OTP đăng nhập SUPER_ADMIN, BUSINESS_OWNER hoặc INDIVIDUAL")
     @PostMapping("/otp")
     public com.unou.application.dto.result.OtpRequestResult requestOtp(@Valid @RequestBody AdminOtpRequest request, HttpServletRequest http) {
         return auth.requestAdminOtp(request.phone(), http.getRemoteAddr());

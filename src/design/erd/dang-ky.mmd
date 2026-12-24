@@ -20,7 +20,7 @@ erDiagram
 
   sys_signup:::new {
     bigint id PK
-    varchar account_type "BUSINESS | SALE"
+    varchar account_type "BUSINESS | INDIVIDUAL"
     varchar phone
     varchar full_name
     varchar email
@@ -46,7 +46,7 @@ erDiagram
     varchar phone UK
     varchar email UK
     varchar full_name
-    varchar account_type "+ SALE"
+    varchar account_type "+ INDIVIDUAL"
     timestamptz phone_verified_at
     timestamptz email_verified_at "mới"
     varchar status

@@ -146,6 +146,6 @@ public class AuthService implements AuthUseCase {
     }
 
     private boolean isAdminPortalAccount(String accountType) {
-        return "SUPER_ADMIN".equals(accountType) || "BUSINESS_OWNER".equals(accountType) || "SALE".equals(accountType);
+        return "SUPER_ADMIN".equals(accountType) || "BUSINESS_OWNER".equals(accountType) || "INDIVIDUAL".equals(accountType);
     }
 }
