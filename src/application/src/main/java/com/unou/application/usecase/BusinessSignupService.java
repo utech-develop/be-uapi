@@ -31,7 +31,7 @@ public class BusinessSignupService implements BusinessSignupUseCase {
         String phone = c.phone() == null ? "" : c.phone().replaceAll("[\\s().-]", "");
         String email = c.email() == null ? "" : c.email().strip().toLowerCase(Locale.ROOT);
         String type = c.accountType() == null ? "" : c.accountType().toUpperCase(Locale.ROOT);
-        if (!Set.of("BUSINESS_OWNER", "SALE").contains(type)) throw new ApplicationException("Loại tài khoản không hợp lệ.");
+        if (!Set.of("BUSINESS_OWNER", "INDIVIDUAL").contains(type)) throw new ApplicationException("Loại tài khoản không hợp lệ.");
         if (name.isBlank()) throw new ApplicationException("Nhập họ và tên.");
         if (!PHONE.matcher(phone).matches()) throw new ApplicationException("Số điện thoại chưa đúng, VD: 0912 345 678.");
         if (!email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) throw new ApplicationException("Email chưa đúng, VD: ten@congty.vn.");

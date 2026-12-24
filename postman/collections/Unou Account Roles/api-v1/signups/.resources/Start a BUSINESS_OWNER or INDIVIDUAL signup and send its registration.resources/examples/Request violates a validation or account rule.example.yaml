@@ -8,7 +8,7 @@ request:
     type: json
     content: |-
       {
-        "accountType": "SALE",
+        "accountType": "INDIVIDUAL",
         "fullName": "string",
         "phone": "string",
         "email": "YswyMB0U7l5sF0@KssTXKOkOWXktQxhqHQ.hgd",
