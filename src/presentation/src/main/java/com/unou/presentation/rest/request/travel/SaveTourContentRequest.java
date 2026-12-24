@@ -15,7 +15,7 @@ public record SaveTourContentRequest(@NotNull List<@Valid DestinationItem> desti
                                      @NotNull List<@Valid InclusionItem> inclusions,
                                      @NotNull Long actorUserId) {
     public record DestinationItem(@NotNull Long destinationId, boolean primary) {}
-    public record ImageItem(@NotBlank @Size(max = 500) String url, @Size(max = 250) String alt, short sortOrder) {}
+    public record ImageItem(@NotNull Long fileId, @Size(max = 250) String alt, short sortOrder) {}
     public record DayItem(@PositiveOrZero short dayNo, @NotBlank @Size(max = 200) String title,
                           @NotNull List<@Valid StopItem> stops) {}
     public record StopItem(LocalTime atTime, @NotBlank @Size(max = 250) String title, short sortOrder) {}

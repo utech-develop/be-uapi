@@ -1,6 +1,6 @@
 package com.unou.infrastructure.persistence.entity.travel.enums;
 
-/** Trạng thái tour; quản trị duyệt PENDING trước khi PUBLISHED. */
+/** Tráº¡ng thÃ¡i tour; quáº£n trá»‹ duyá»‡t PENDING trÆ°á»›c khi PUBLISHED. */
 public enum TourStatus {
-    DRAFT, PENDING, PUBLISHED, REJECTED, HIDDEN
+    DRAFT, PUBLISHED, HIDDEN
 }

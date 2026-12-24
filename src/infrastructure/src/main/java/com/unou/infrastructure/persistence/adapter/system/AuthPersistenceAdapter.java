@@ -7,6 +7,9 @@ import com.unou.infrastructure.persistence.repository.system.UserJpaRepository;
 import com.unou.infrastructure.persistence.repository.system.OtpJpaRepository;
 import com.unou.infrastructure.persistence.repository.system.UserIdentityJpaRepository;
 import com.unou.infrastructure.persistence.repository.system.SessionJpaRepository;
+import com.unou.infrastructure.persistence.repository.system.SystemRoleJpaRepository;
+import com.unou.infrastructure.persistence.repository.system.UserRoleJpaRepository;
+import com.unou.infrastructure.persistence.entity.system.UserRoleJpaEntity;
 import com.unou.infrastructure.persistence.entity.system.SessionJpaEntity;
 import com.unou.infrastructure.persistence.entity.system.enums.DevicePlatform;
 import com.unou.infrastructure.persistence.entity.system.OtpJpaEntity;
@@ -28,6 +31,8 @@ public class AuthPersistenceAdapter implements AuthPort {
     private final OtpJpaRepository otps;
     private final UserIdentityJpaRepository identities;
     private final SessionJpaRepository sessions;
+    private final SystemRoleJpaRepository roles;
+    private final UserRoleJpaRepository userRoles;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
     @Override public Optional<UserCredential> findByPhone(String phone) { return users.findByPhone(phone).map(this::credential); }
@@ -67,11 +72,12 @@ public class AuthPersistenceAdapter implements AuthPort {
     @Transactional
     public UserCredential createPhoneAccount(String phone, String fullName) {
         var user = new UserJpaEntity(); user.setPhone(phone); user.setFullName(fullName);
-        user.setAccountType(AccountType.PERSONAL); user.setPhoneVerifiedAt(Instant.now());
+        user.setAccountType(AccountType.CUSTOMER); user.setPhoneVerifiedAt(Instant.now());
         var saved = users.saveAndFlush(user);
         var identity = new UserIdentityJpaEntity(); identity.setUserId(saved.getId());
         identity.setProvider(IdentityProvider.PHONE); identity.setProviderUid(phone);
         identities.save(identity);
+        assignRole(saved.getId(), "CUSTOMER");
         return credential(saved);
     }
 
@@ -109,5 +115,9 @@ public class AuthPersistenceAdapter implements AuthPort {
     }
     private UserCredential credential(UserJpaEntity user) {
         return new UserCredential(user.getId(), user.getPhone(), user.getFullName(), user.getAccountType().name(), user.getPasswordHash(), user.getStatus().name());
+    }
+    private void assignRole(long userId, String code) {
+        var role = roles.findByCode(code).orElseThrow(() -> new IllegalStateException("Missing system role " + code));
+        var link = new UserRoleJpaEntity(); link.setUserId(userId); link.setRoleId(role.getId()); userRoles.save(link);
     }
 }

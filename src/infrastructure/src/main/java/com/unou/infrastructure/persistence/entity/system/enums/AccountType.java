@@ -1,6 +1,6 @@
 package com.unou.infrastructure.persistence.entity.system.enums;
 
-/** 3 loại tài khoản: quản trị hệ thống, doanh nghiệp, cá nhân. */
+/** Loại tài khoản hệ thống. */
 public enum AccountType {
-    ADMIN, BUSINESS, PERSONAL
+    SUPER_ADMIN, BUSINESS_OWNER, SALE, CUSTOMER
 }

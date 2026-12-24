@@ -1,4 +1,2 @@
-/**
- * Giá trị trạng thái/loại của bảng org_, lưu dạng chuỗi (khớp CHECK constraint trong migration).
- */
+/** Organization persistence enums. */
 package com.unou.infrastructure.persistence.entity.organization.enums;

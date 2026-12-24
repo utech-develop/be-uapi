@@ -43,8 +43,8 @@ public class UserJpaEntity extends AuditableJpaEntity {
     private String avatarUrl;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "account_type", nullable = false, length = 10)
-    private AccountType accountType = AccountType.PERSONAL;
+    @Column(name = "account_type", nullable = false, length = 20)
+    private AccountType accountType = AccountType.CUSTOMER;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 10)
@@ -55,6 +55,9 @@ public class UserJpaEntity extends AuditableJpaEntity {
 
     @Column(name = "phone_verified_at")
     private Instant phoneVerifiedAt;
+
+    @Column(name = "email_verified_at")
+    private Instant emailVerifiedAt;
 
     @Column(name = "merged_into_id")
     private Long mergedIntoId;

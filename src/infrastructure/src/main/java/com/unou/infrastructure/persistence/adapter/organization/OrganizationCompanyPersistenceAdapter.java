@@ -115,6 +115,6 @@ public class OrganizationCompanyPersistenceAdapter implements OrganizationCompan
 
     private Company profile(ProfileRow c) {
         return new Company(c.id(), c.slug(), c.name(), c.taxCode(), c.hotline(), c.email(),
-                c.address(), c.logoUrl(), c.description(), c.verificationStatus().name(), c.verifyNote());
+                c.address(), c.logoUrl(), c.description(), c.verificationStatus().name(), null);
     }
 }

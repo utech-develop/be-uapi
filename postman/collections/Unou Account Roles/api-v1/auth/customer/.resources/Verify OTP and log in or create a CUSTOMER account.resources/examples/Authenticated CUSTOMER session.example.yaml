@@ -1,0 +1,38 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/v1/auth/customer/verify"
+  method: POST
+  headers:
+    Accept: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "phone": "string",
+        "purpose": "REGISTER",
+        "code": "986711",
+        "platform": "WEB",
+        "fullName": "string",
+        "deviceName": "string"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "accessToken": "string",
+        "refreshToken": "string",
+        "tokenType": "Bearer",
+        "expiresIn": 6040,
+        "account": {
+          "id": 9587,
+          "phone": "string",
+          "fullName": "string",
+          "accountType": "SUPER_ADMIN"
+        }
+      }
+order: 1000

@@ -1,0 +1,213 @@
+openapi: 3.1.0
+info:
+  title: Unou account roles and authentication
+  version: 1.0.0
+  description: >-
+    System account types are SUPER_ADMIN, BUSINESS_OWNER, SALE, and CUSTOMER.
+    BUSINESS_OWNER and SALE use the admin portal; CUSTOMER uses the guest portal.
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/v1/signups:
+    post:
+      operationId: createBusinessOwnerOrSaleSignup
+      summary: Start a BUSINESS_OWNER or SALE signup and send its registration OTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupRequest'
+      responses:
+        '200':
+          description: Signup is pending OTP confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignupResult'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /api/v1/signups/{signupId}/confirm:
+    post:
+      operationId: confirmBusinessOwnerOrSaleSignup
+      summary: Confirm registration OTP and create the account
+      parameters:
+        - name: signupId
+          in: path
+          required: true
+          schema: { type: integer, format: int64, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, pattern: '^[0-9]{6}$' }
+      responses:
+        '200':
+          description: Account and optional company have been created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [userId, accountType]
+                properties:
+                  userId: { type: integer, format: int64 }
+                  companyId: { type: [integer, 'null'], format: int64 }
+                  accountType: { $ref: '#/components/schemas/AccountType' }
+        '422':
+          $ref: '#/components/responses/Problem'
+  /api/v1/auth/customer/otp:
+    post:
+      operationId: requestCustomerOtp
+      summary: Send a CUSTOMER login or registration OTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, purpose]
+              properties:
+                phone: { type: string }
+                purpose: { type: string, enum: [LOGIN, REGISTER] }
+      responses:
+        '200':
+          description: OTP request accepted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OtpResult' }
+  /api/v1/auth/admin/otp:
+    post:
+      operationId: requestAdminPortalOtp
+      summary: Send a SUPER_ADMIN, BUSINESS_OWNER, or SALE login OTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              properties: { phone: { type: string } }
+      responses:
+        '200':
+          description: OTP request accepted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OtpResult' }
+  /api/v1/auth/customer/verify:
+    post:
+      operationId: verifyCustomerOtp
+      summary: Verify OTP and log in or create a CUSTOMER account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CustomerOtpVerify' }
+      responses:
+        '200':
+          description: Authenticated CUSTOMER session
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResult' }
+  /api/v1/auth/admin/verify:
+    post:
+      operationId: verifyAdminPortalOtp
+      summary: Verify OTP and log in to the admin portal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminOtpVerify' }
+      responses:
+        '200':
+          description: Authenticated SUPER_ADMIN, BUSINESS_OWNER, or SALE session
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResult' }
+components:
+  schemas:
+    AccountType:
+      type: string
+      enum: [SUPER_ADMIN, BUSINESS_OWNER, SALE, CUSTOMER]
+    SignupRequest:
+      type: object
+      required: [accountType, fullName, phone, email, termsAccepted]
+      properties:
+        accountType: { type: string, enum: [BUSINESS_OWNER, SALE] }
+        fullName: { type: string, maxLength: 120 }
+        phone: { type: string, maxLength: 20 }
+        email: { type: string, format: email, maxLength: 200 }
+        companyName: { type: string, maxLength: 200 }
+        companyType: { type: string, enum: [TRAVEL_DOMESTIC, TRAVEL_INTL, AGENCY, EVENT, OTHER] }
+        inviteCode: { type: string, maxLength: 20 }
+        termsAccepted: { type: boolean }
+    SignupResult:
+      type: object
+      required: [signupId, otpExpiresInSeconds]
+      properties:
+        signupId: { type: integer, format: int64 }
+        otpExpiresInSeconds: { type: integer }
+        developmentCode: { type: [string, 'null'] }
+    OtpResult:
+      type: object
+      required: [expiresInSeconds]
+      properties:
+        expiresInSeconds: { type: integer }
+        developmentCode: { type: [string, 'null'] }
+    CustomerOtpVerify:
+      type: object
+      required: [phone, purpose, code, platform]
+      properties:
+        phone: { type: string }
+        purpose: { type: string, enum: [LOGIN, REGISTER] }
+        code: { type: string, pattern: '^[0-9]{6}$' }
+        fullName: { type: string, maxLength: 120 }
+        platform: { type: string, enum: [WEB, ANDROID, IOS] }
+        deviceName: { type: string, maxLength: 200 }
+    AdminOtpVerify:
+      type: object
+      required: [phone, code, platform]
+      properties:
+        phone: { type: string }
+        code: { type: string, pattern: '^[0-9]{6}$' }
+        platform: { type: string, enum: [WEB, ANDROID, IOS] }
+        deviceName: { type: string, maxLength: 200 }
+    AuthResult:
+      type: object
+      required: [accessToken, refreshToken, tokenType, expiresIn, account]
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        tokenType: { type: string, example: Bearer }
+        expiresIn: { type: integer }
+        account:
+          type: object
+          required: [id, phone, fullName, accountType]
+          properties:
+            id: { type: integer, format: int64 }
+            phone: { type: string }
+            fullName: { type: string }
+            accountType: { $ref: '#/components/schemas/AccountType' }
+    Problem:
+      type: object
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              message: { type: string }
+  responses:
+    Problem:
+      description: Request violates a validation or account rule
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }

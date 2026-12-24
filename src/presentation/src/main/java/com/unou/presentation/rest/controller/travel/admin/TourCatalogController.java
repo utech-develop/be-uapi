@@ -46,7 +46,7 @@ public class TourCatalogController {
     private final SaveTourContentUseCase saveTourContent;
     private final GetTourDetailUseCase getTourDetail;
 
-    @Operation(summary = "Tìm và lọc tour")
+    @Operation(summary = "TÃ¬m vÃ  lá»c tour")
     @GetMapping
     public PageResult<TourSummaryResponse> search(@RequestParam(required = false) String keyword,
             @RequestParam(required = false) Long destinationId, @RequestParam(required = false) Long categoryId,
@@ -64,7 +64,7 @@ public class TourCatalogController {
                 t.priceFrom(), t.nextDeparture(), t.categoryName(), t.companyId(), t.status());
     }
 
-    @Operation(summary = "Xem chi tiết tour")
+    @Operation(summary = "Xem chi tiáº¿t tour")
     @GetMapping("/{slug}")
     public TourDetailResponse detail(@PathVariable String slug) {
         var detail = getTourDetail.execute(slug);
@@ -77,54 +77,58 @@ public class TourCatalogController {
                 detail.departures().stream().map(d -> new TourDetailResponse.Departure(d.id(), d.date(), d.adultPrice(), d.childPrice(), d.capacity(), d.seatsHeld(), d.status())).toList());
     }
 
-    @Operation(summary = "Tạo tour nháp")
+    @Operation(summary = "Táº¡o tour nhÃ¡p")
     @PostMapping("/companies/{companyId}")
     public ResponseEntity<TourSummaryResponse> create(@PathVariable Long companyId, @Valid @RequestBody SaveTourRequest r) {
         var tour = manageTours.save(new SaveTourCommand(null, companyId, r.categoryId(), r.slug(), r.title(), r.durationDays(),
-                r.durationNights(), r.departFrom(), r.transport(), r.cancelPolicy(), r.description(), r.actorUserId()));
+                r.durationNights(), r.departFrom(), r.transport(), r.cancelPolicy(), r.description(), r.actorUserId(), r.code(), r.summary(), r.meetingPoint(), r.saleMode(), r.privateMinPax(), r.privateRefPrice()));
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(tour));
     }
 
-    @Operation(summary = "Cập nhật tour nháp")
+    @Operation(summary = "Cáº­p nháº­t tour nhÃ¡p")
     @PutMapping("/{tourId}/companies/{companyId}")
     public TourSummaryResponse update(@PathVariable Long tourId, @PathVariable Long companyId, @Valid @RequestBody SaveTourRequest r) {
         return toResponse(manageTours.save(new SaveTourCommand(tourId, companyId, r.categoryId(), r.slug(), r.title(), r.durationDays(),
-                r.durationNights(), r.departFrom(), r.transport(), r.cancelPolicy(), r.description(), r.actorUserId())));
+                r.durationNights(), r.departFrom(), r.transport(), r.cancelPolicy(), r.description(), r.actorUserId(), r.code(), r.summary(), r.meetingPoint(), r.saleMode(), r.privateMinPax(), r.privateRefPrice())));
     }
 
-    @Operation(summary = "Gửi tour duyệt")
-    @PostMapping("/{tourId}/submit")
+    @Operation(summary = "Gá»­i tour duyá»‡t")
+    @PostMapping("/{tourId}/publish")
     public TourSummaryResponse submit(@PathVariable Long tourId, @RequestParam Long actorUserId) {
-        return toResponse(manageTours.submit(tourId, actorUserId));
+        return toResponse(manageTours.publish(tourId, actorUserId));
     }
 
-    @Operation(summary = "Duyệt hoặc từ chối tour")
-    @PostMapping("/admin/{tourId}/review")
-    public TourSummaryResponse review(@PathVariable Long tourId, @Valid @RequestBody ReviewTourRequest r) {
-        return toResponse(manageTours.review(new ReviewTourCommand(tourId, r.reviewerId(), r.approved(), r.reviewNote())));
+    @PostMapping("/{tourId}/hide")
+    public TourSummaryResponse hide(@PathVariable Long tourId, @RequestParam Long actorUserId) {
+        return toResponse(manageTours.hide(tourId, actorUserId));
     }
 
-    @Operation(summary = "Xem lịch khởi hành")
+    @PostMapping("/{tourId}/show")
+    public TourSummaryResponse show(@PathVariable Long tourId, @RequestParam Long actorUserId) {
+        return toResponse(manageTours.show(tourId, actorUserId));
+    }
+
+    @Operation(summary = "Xem lá»‹ch khá»Ÿi hÃ nh")
     @GetMapping("/{tourId}/departures")
     public java.util.List<TourDepartureResponse> departures(@PathVariable Long tourId) {
         return manageTours.listDepartures(tourId).stream().map(this::toDepartureResponse).toList();
     }
 
-    @Operation(summary = "Thêm lịch khởi hành")
+    @Operation(summary = "ThÃªm lá»‹ch khá»Ÿi hÃ nh")
     @PostMapping("/{tourId}/departures")
     public TourDepartureResponse createDeparture(@PathVariable Long tourId, @Valid @RequestBody SaveDepartureRequest r) {
         return toDepartureResponse(manageTours.saveDeparture(new SaveDepartureCommand(null, tourId, r.departDate(), r.adultPrice(),
                 r.childPrice(), r.capacity(), r.description(), r.actorUserId())));
     }
 
-    @Operation(summary = "Cập nhật lịch khởi hành")
+    @Operation(summary = "Cáº­p nháº­t lá»‹ch khá»Ÿi hÃ nh")
     @PutMapping("/{tourId}/departures/{departureId}")
     public TourDepartureResponse updateDeparture(@PathVariable Long tourId, @PathVariable Long departureId, @Valid @RequestBody SaveDepartureRequest r) {
         return toDepartureResponse(manageTours.saveDeparture(new SaveDepartureCommand(departureId, tourId, r.departDate(), r.adultPrice(),
                 r.childPrice(), r.capacity(), r.description(), r.actorUserId())));
     }
 
-    @Operation(summary = "Đổi trạng thái khởi hành")
+    @Operation(summary = "Äá»•i tráº¡ng thÃ¡i khá»Ÿi hÃ nh")
     @PatchMapping("/{tourId}/departures/{departureId}/status")
     public TourDepartureResponse changeDepartureStatus(@PathVariable Long tourId, @PathVariable Long departureId,
             @Valid @RequestBody ChangeDepartureStatusRequest r) {
@@ -135,11 +139,11 @@ public class TourCatalogController {
         return new TourDepartureResponse(d.id(), d.tourId(), d.departDate(), d.adultPrice(), d.childPrice(), d.capacity(), d.seatsHeld(), d.status());
     }
 
-    @Operation(summary = "Cập nhật nội dung tour")
+    @Operation(summary = "Cáº­p nháº­t ná»™i dung tour")
     @PutMapping("/{tourId}/content")
     public ResponseEntity<Void> saveContent(@PathVariable Long tourId, @Valid @RequestBody SaveTourContentRequest r) {
         var destinations = r.destinations().stream().map(d -> new SaveTourContentCommand.DestinationItem(d.destinationId(), d.primary())).toList();
-        var images = r.images().stream().map(i -> new SaveTourContentCommand.ImageItem(i.url(), i.alt(), i.sortOrder())).toList();
+        var images = r.images().stream().map(i -> new SaveTourContentCommand.ImageItem(i.fileId(), i.alt(), i.sortOrder())).toList();
         var days = r.days().stream().map(d -> new SaveTourContentCommand.DayItem(d.dayNo(), d.title(), d.stops().stream()
                 .map(s -> new SaveTourContentCommand.StopItem(s.atTime(), s.title(), s.sortOrder())).toList())).toList();
         var inclusions = r.inclusions().stream().map(i -> new SaveTourContentCommand.InclusionItem(i.kind().toUpperCase(), i.content(), i.sortOrder())).toList();

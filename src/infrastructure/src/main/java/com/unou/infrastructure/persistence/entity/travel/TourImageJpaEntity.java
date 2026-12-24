@@ -23,6 +23,9 @@ public class TourImageJpaEntity extends AuditableJpaEntity {
     @Column(name = "url", nullable = false, length = 500)
     private String url;
 
+    @Column(name = "file_id")
+    private Long fileId;
+
     @Column(name = "alt", length = 250)
     private String alt;
 

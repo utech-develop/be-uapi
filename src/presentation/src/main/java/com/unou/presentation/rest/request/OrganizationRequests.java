@@ -28,7 +28,7 @@ public final class OrganizationRequests {
     }
 
     public record DocumentFormRequest(
-            @NotBlank @Pattern(regexp="BUSINESS_REG|TRAVEL_LICENSE|OWNER_ID|OTHER") String kind,
+            @NotBlank @Pattern(regexp="BUSINESS_REG|TRAVEL_LICENSE|REP_ID|OTHER") String kind,
             @NotBlank @Size(max=500) @HttpsUrl String fileUrl,
             @Future LocalDate expiryDate,
             @JsonDeserialize(using = StrictJson.LongValue.class)

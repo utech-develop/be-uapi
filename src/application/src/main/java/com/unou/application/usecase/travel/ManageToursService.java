@@ -1,6 +1,5 @@
 package com.unou.application.usecase.travel;
 
-import com.unou.application.dto.command.ReviewTourCommand;
 import com.unou.application.dto.command.SaveDepartureCommand;
 import com.unou.application.dto.command.SaveTourCommand;
 import com.unou.application.dto.command.ChangeDepartureStatusCommand;
@@ -18,16 +17,15 @@ import java.util.List;
 public class ManageToursService implements ManageToursUseCase {
     private final TourManagementPort tours;
     @Override public TourSummaryResult save(SaveTourCommand c) {
-        if (c.companyId() == null || c.actorUserId() == null || blank(c.slug()) || blank(c.title()) || blank(c.departFrom()) || c.durationDays() < 1 || c.durationNights() < 0)
-            throw new ApplicationException("Tour company, owner, slug, title, departure city and valid duration are required");
+        if (c.companyId() == null || c.actorUserId() == null || c.categoryId() == null || blank(c.slug()) || blank(c.title())
+                || c.title().trim().length() < 10 || c.title().trim().length() > 120 || blank(c.departFrom())
+                || blank(c.cancelPolicy()) || c.durationDays() < 1 || c.durationDays() > 30 || c.durationNights() < 0 || c.durationNights() > c.durationDays())
+            throw new ApplicationException("Thiếu thông tin bắt buộc của tour hoặc giá trị không hợp lệ.");
         return TravelResultMapper.toResult(tours.save(c));
     }
-    @Override public TourSummaryResult submit(Long id, Long actor) { return TravelResultMapper.toResult(tours.submit(id, actor)); }
-    @Override public TourSummaryResult review(ReviewTourCommand c) {
-        if (!c.approved() && blank(c.reviewNote())) throw new ApplicationException("A rejection reason is required");
-        if (c.reviewerId() == null) throw new ApplicationException("Reviewer is required");
-        return TravelResultMapper.toResult(tours.review(c));
-    }
+    @Override public TourSummaryResult publish(Long id, Long actor) { return TravelResultMapper.toResult(tours.publish(id, actor)); }
+    @Override public TourSummaryResult hide(Long id, Long actor) { return TravelResultMapper.toResult(tours.hide(id, actor)); }
+    @Override public TourSummaryResult show(Long id, Long actor) { return TravelResultMapper.toResult(tours.show(id, actor)); }
     @Override public TourDepartureResult saveDeparture(SaveDepartureCommand c) {
         if (c.departDate() == null || c.adultPrice() < 0 || (c.childPrice() != null && c.childPrice() < 0) || c.capacity() < 1)
             throw new ApplicationException("Invalid departure date, price or capacity");

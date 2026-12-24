@@ -1,0 +1,24 @@
+$kind: http-request
+name: Start a BUSINESS_OWNER or SALE signup and send its registration OTP
+description: ""
+url: "{{baseUrl}}/api/v1/signups"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "accountType": "SALE",
+      "fullName": "string",
+      "phone": "string",
+      "email": "YswyMB0U7l5sF0@KssTXKOkOWXktQxhqHQ.hgd",
+      "termsAccepted": false,
+      "companyName": "string",
+      "companyType": "AGENCY",
+      "inviteCode": "string"
+    }
+settings: {}
+examples: ./.resources/Start a BUSINESS_OWNER or SALE signup and send its registration.resources/examples
+order: 1000

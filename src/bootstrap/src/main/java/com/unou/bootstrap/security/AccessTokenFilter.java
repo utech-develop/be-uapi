@@ -24,6 +24,9 @@ public class AccessTokenFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
         return "OPTIONS".equals(request.getMethod()) || path.equals("/api/v1/auth/customer/otp")
+                || ("GET".equals(request.getMethod()) && path.matches("/api/v1/companies/[0-9]+/tour-images/[0-9]+"))
+                || ("POST".equals(request.getMethod()) && path.matches("/api/v1/tours/[0-9]+/quote-requests"))
+                || path.startsWith("/api/v1/signups")
                 || path.equals("/api/v1/auth/customer/verify") || path.equals("/api/v1/auth/admin/otp")
                 || path.equals("/api/v1/auth/admin/verify") || path.equals("/api/v1/auth/admin/session/refresh")
                 || path.equals("/api/v1/auth/admin/session/logout")
@@ -44,10 +47,12 @@ public class AccessTokenFilter extends OncePerRequestFilter {
             var identity = tokens.identity(authorization.substring(7));
             var user = auth.findById(identity.userId()).orElseThrow(() -> new IllegalArgumentException("Unknown user"));
             if (!"ACTIVE".equals(user.status()) || !identity.accountType().equals(user.accountType())) throw new IllegalArgumentException("Inactive or changed account");
-            boolean adminRoute = request.getRequestURI().startsWith("/api/v1/auth/admin/")
-                    || request.getRequestURI().startsWith("/api/v1/system/admin/");
+            boolean adminRoute = request.getRequestURI().startsWith("/api/v1/auth/admin/");
+            boolean systemAdminRoute = request.getRequestURI().startsWith("/api/v1/system/admin/");
             boolean customerRoute = request.getRequestURI().startsWith("/api/v1/auth/customer/");
-            if ((adminRoute && !"ADMIN".equals(user.accountType())) || (customerRoute && "ADMIN".equals(user.accountType()))) {
+            if ((adminRoute && !isAdminPortalAccount(user.accountType()))
+                    || (systemAdminRoute && !"SUPER_ADMIN".equals(user.accountType()))
+                    || (customerRoute && !"CUSTOMER".equals(user.accountType()))) {
                 response.sendError(HttpServletResponse.SC_FORBIDDEN, "This account type cannot access this authentication route");
                 return;
             }
@@ -56,5 +61,9 @@ public class AccessTokenFilter extends OncePerRequestFilter {
         } catch (IllegalArgumentException ex) {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Access token is invalid or expired");
         }
+    }
+
+    private boolean isAdminPortalAccount(String accountType) {
+        return "SUPER_ADMIN".equals(accountType) || "BUSINESS_OWNER".equals(accountType) || "SALE".equals(accountType);
     }
 }

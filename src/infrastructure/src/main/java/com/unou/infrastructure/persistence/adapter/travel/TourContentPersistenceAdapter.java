@@ -11,6 +11,7 @@ import com.unou.infrastructure.persistence.repository.travel.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import java.util.ArrayList;
 
 @Component
@@ -23,12 +24,18 @@ public class TourContentPersistenceAdapter implements TourContentPort {
     private final TourDayJpaRepository days;
     private final TourStopJpaRepository stops;
     private final TourInclusionJpaRepository inclusions;
+    private final JdbcClient db;
 
     @Override @Transactional
     public void save(SaveTourContentCommand c) {
         TourJpaEntity tour = tours.findById(c.tourId()).orElseThrow(() -> new ResourceNotFoundException("Tour not found"));
-        if (tour.getStatus() != TourStatus.DRAFT && tour.getStatus() != TourStatus.REJECTED)
-            throw new ApplicationException("Only draft or rejected tours can be edited");
+        if (tour.getStatus() == TourStatus.HIDDEN)
+            throw new ApplicationException("Hidden tour must be shown before editing");
+        if (c.destinations().isEmpty()) throw new ApplicationException("Tour requires at least one destination");
+        if (c.images().size() < 3) throw new ApplicationException("Tour requires at least three images");
+        if (c.days().size() != tour.getDurationDays() || c.days().stream().anyMatch(d -> d.title() == null || d.title().isBlank() || d.stops().isEmpty()))
+            throw new ApplicationException("Each itinerary day needs a title and at least one stop");
+        if (c.inclusions().stream().noneMatch(i -> "INCLUDED".equals(i.kind()))) throw new ApplicationException("Tour requires at least one included service");
         for (TourDayJpaEntity day : days.findByTour_Id(tour.getId())) stops.deleteAll(stops.findByTourDay_Id(day.getId()));
         days.deleteAll(days.findByTour_Id(tour.getId()));
         destinations.deleteAll(destinations.findByTour_Id(tour.getId()));
@@ -43,7 +50,11 @@ public class TourContentPersistenceAdapter implements TourContentPort {
         }
         destinations.saveAll(destinationRows);
         var imageRows = c.images().stream().map(item -> {
-            TourImageJpaEntity row = new TourImageJpaEntity(); row.setTour(tour); row.setUrl(item.url()); row.setAlt(item.alt());
+            if (item.fileId() == null || db.sql("select id from sys_file where id=:fileId and company_id=:companyId and purpose='TOUR_IMAGE'")
+                    .param("fileId", item.fileId()).param("companyId", tour.getCompanyId()).query(Long.class).optional().isEmpty())
+                throw new ApplicationException("Tour image file does not belong to this company");
+            TourImageJpaEntity row = new TourImageJpaEntity(); row.setTour(tour); row.setFileId(item.fileId());
+            row.setUrl("/api/v1/companies/" + tour.getCompanyId() + "/tour-images/" + item.fileId()); row.setAlt(item.alt());
             row.setSortOrder(item.sortOrder()); row.setCreatedBy(c.actorUserId()); row.setUpdatedBy(c.actorUserId()); return row;
         }).toList();
         images.saveAll(imageRows);

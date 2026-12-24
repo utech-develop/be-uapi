@@ -1,0 +1,21 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/api/v1/signups/:signupId/confirm"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+pathVariables:
+  - key: signupId
+    value: "7639"
+    disabled: false
+    description: "(Required) "
+body:
+  type: json
+  content: |-
+    {
+      "code": "120991"
+    }
+settings: {}
+examples: ./.resources/Confirm registration OTP and create the account.resources/examples
+order: 2000

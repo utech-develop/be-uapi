@@ -17,7 +17,7 @@ public class CompanyProfileRepository {
         return db.sql("""
                 update org_company set slug=:slug,name=trim(:name),tax_code=:taxCode,hotline=:hotline,email=:email,
                     address=:address,logo_url=:logoUrl,description=:description,updated_by=:actorUserId,updated_at=now(),
-                    verify_status='UNVERIFIED',verified_at=null,verified_by=null,verify_note=null
+                    verify_status='UNVERIFIED',verified_at=null,verified_by=null
                 where id=:id returning id
                 """)
                 .param("slug", form.slug())
@@ -33,16 +33,16 @@ public class CompanyProfileRepository {
 
     public int markPending(long companyId) {
         return db.sql("""
-                update org_company set verify_status='PENDING',verified_at=null,verified_by=null,verify_note=null
+                update org_company set verify_status='PENDING',verified_at=null,verified_by=null
                 where id=? and status='ACTIVE'
                 """).param(companyId).update();
     }
 
     public int reviewCompany(long companyId, Decision form, String status) {
         return db.sql("""
-                update org_company set verify_status=?,verified_by=?,verified_at=now(),verify_note=?,updated_at=now()
+                update org_company set verify_status=?,verified_by=?,verified_at=now(),updated_at=now()
                 where id=? and verify_status='PENDING' and status='ACTIVE'
-                """).params(status, form.actorUserId(), form.note(), companyId).update();
+                """).params(status, form.actorUserId(), companyId).update();
     }
 
     public Optional<Long> lockActiveCompany(long companyId) {

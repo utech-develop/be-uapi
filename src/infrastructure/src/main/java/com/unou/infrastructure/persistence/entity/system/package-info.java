@@ -1,4 +1,2 @@
-/**
- * JPA entities nhóm 4 Hệ thống (bảng tiền tố {@code sys_}).
- */
+/** JPA entities and enums for system persistence. */
 package com.unou.infrastructure.persistence.entity.system;

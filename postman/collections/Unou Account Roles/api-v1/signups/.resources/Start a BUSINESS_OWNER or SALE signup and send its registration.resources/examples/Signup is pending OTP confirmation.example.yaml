@@ -1,0 +1,33 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/v1/signups"
+  method: POST
+  headers:
+    Accept: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "accountType": "SALE",
+        "fullName": "string",
+        "phone": "string",
+        "email": "YswyMB0U7l5sF0@KssTXKOkOWXktQxhqHQ.hgd",
+        "termsAccepted": false,
+        "companyName": "string",
+        "companyType": "AGENCY",
+        "inviteCode": "string"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "signupId": 1586,
+        "otpExpiresInSeconds": 4945,
+        "developmentCode": "string"
+      }
+order: 1000

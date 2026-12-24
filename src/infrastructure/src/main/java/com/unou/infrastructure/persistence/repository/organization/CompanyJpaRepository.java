@@ -12,8 +12,7 @@ public interface CompanyJpaRepository extends JpaRepository<CompanyJpaEntity, Lo
     Optional<CompanyJpaEntity> findBySlugAndStatusAndVerificationStatus(String slug, CompanyStatus status, VerificationStatus verificationStatus);
 
     record ProfileRow(Long id, String slug, String name, String taxCode, String hotline, String email,
-                      String address, String logoUrl, String description, VerificationStatus verificationStatus,
-                      String verifyNote) {}
+                      String address, String logoUrl, String description, VerificationStatus verificationStatus) {}
 
     Optional<ProfileRow> findProfileById(long id);
 

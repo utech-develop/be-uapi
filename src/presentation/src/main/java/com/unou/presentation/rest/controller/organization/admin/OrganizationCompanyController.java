@@ -4,6 +4,7 @@ import com.unou.presentation.rest.request.OrganizationRequests.*;
 import com.unou.application.dto.result.OrganizationResults.*;
 import java.util.List;
 import com.unou.application.port.in.OrganizationCompanyUseCase;
+import com.unou.application.port.in.CompanyVerificationUseCase;
 import lombok.RequiredArgsConstructor;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -15,6 +16,7 @@ import io.swagger.v3.oas.annotations.Operation;
 @RequestMapping("/api/v1/companies")
 public class OrganizationCompanyController {
     private final OrganizationCompanyUseCase service;
+    private final CompanyVerificationUseCase verifications;
 
     @Operation(summary = "Xem hồ sơ doanh nghiệp")
     @GetMapping("/{companyId}")
@@ -62,6 +64,14 @@ public class OrganizationCompanyController {
             @PathVariable @Positive long companyId,
             @Valid @RequestBody DecisionRequest form) {
         return service.verify(companyId, form.command());
+    }
+
+    @Operation(summary = "Duyệt hoặc từ chối lần xác minh doanh nghiệp")
+    @PatchMapping("/{companyId}/verification/review")
+    public com.unou.application.dto.result.CompanyVerificationResult reviewVerification(
+            @PathVariable @Positive long companyId,
+            @Valid @RequestBody DecisionRequest form) {
+        return verifications.review(companyId, form.approved(), form.note(), form.actorUserId());
     }
 
     @Operation(summary = "Cập nhật cài đặt doanh nghiệp")
