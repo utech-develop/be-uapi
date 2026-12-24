@@ -1,0 +1,42 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/v1/signups/:signupId/confirm"
+  method: POST
+  headers:
+    Accept: application/problem+json
+  pathVariables:
+    - key: signupId
+      value: "7639"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: json
+    content: |-
+      {
+        "code": "120991"
+      }
+response:
+  statusCode: 422
+  statusText: Unprocessable Entity (WebDAV) (RFC 4918)
+  headers:
+    Content-Type: application/problem+json
+  body:
+    type: json
+    content: |-
+      {
+        "type": "http://kcjmWexaQaRftzMNtEfNkMm.qdbH1C0sqUQGqjum0u2v26Y+qv2WE",
+        "title": "string",
+        "status": 1796,
+        "detail": "string",
+        "errors": [
+          {
+            "field": "string",
+            "message": "string"
+          },
+          {
+            "field": "string",
+            "message": "string"
+          }
+        ]
+      }
+order: 2000

@@ -1,2 +1,2 @@
-/** Spring Data repositories for travel persistence. */
+/** Persistence repositories for travel management. */
 package com.unou.infrastructure.persistence.repository.travel;

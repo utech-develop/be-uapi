@@ -1,6 +1,5 @@
 package com.unou.application.port.in;
 
-import com.unou.application.dto.command.ReviewTourCommand;
 import com.unou.application.dto.command.SaveDepartureCommand;
 import com.unou.application.dto.command.SaveTourCommand;
 import com.unou.application.dto.command.ChangeDepartureStatusCommand;
@@ -10,8 +9,9 @@ import java.util.List;
 
 public interface ManageToursUseCase {
     TourSummaryResult save(SaveTourCommand command);
-    TourSummaryResult submit(Long tourId, Long actorUserId);
-    TourSummaryResult review(ReviewTourCommand command);
+    TourSummaryResult publish(Long tourId, Long actorUserId);
+    TourSummaryResult hide(Long tourId, Long actorUserId);
+    TourSummaryResult show(Long tourId, Long actorUserId);
     TourDepartureResult saveDeparture(SaveDepartureCommand command);
     TourDepartureResult changeDepartureStatus(ChangeDepartureStatusCommand command);
     List<TourDepartureResult> listDepartures(Long tourId);

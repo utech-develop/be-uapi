@@ -1,0 +1,4 @@
+$kind: collection
+description: System account types are SUPER_ADMIN, BUSINESS_OWNER, SALE, and CUSTOMER. BUSINESS_OWNER and SALE use the admin portal; CUSTOMER uses the guest portal.
+variables:
+  baseUrl: http://localhost:8080

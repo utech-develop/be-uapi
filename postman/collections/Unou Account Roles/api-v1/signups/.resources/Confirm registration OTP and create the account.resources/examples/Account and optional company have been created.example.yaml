@@ -1,0 +1,31 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/v1/signups/:signupId/confirm"
+  method: POST
+  headers:
+    Accept: application/json
+  pathVariables:
+    - key: signupId
+      value: "7639"
+      disabled: false
+      description: "(Required) "
+  body:
+    type: json
+    content: |-
+      {
+        "code": "120991"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "userId": 5586,
+        "accountType": "CUSTOMER",
+        "companyId": 9540
+      }
+order: 1000

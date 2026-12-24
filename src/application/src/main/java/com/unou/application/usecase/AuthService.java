@@ -42,7 +42,7 @@ public class AuthService implements AuthUseCase {
         var existing = auth.findByPhone(normalized);
         if (purpose == AuthOtpPurpose.REGISTER && existing.isPresent()) throw new AccountAlreadyExistsException();
         if (purpose == AuthOtpPurpose.LOGIN && existing.isEmpty()) return new OtpRequestResult(300, null);
-        if (existing.isPresent() && "ADMIN".equals(existing.get().accountType())) throw new InvalidCredentialsException();
+        if (existing.isPresent() && !"CUSTOMER".equals(existing.get().accountType())) throw new InvalidCredentialsException();
         return issueOtp(normalized, purpose.name(), ip);
     }
 
@@ -58,7 +58,7 @@ public class AuthService implements AuthUseCase {
         if (purpose == AuthOtpPurpose.REGISTER) {
             if (account != null) throw new AccountAlreadyExistsException();
             account = auth.createPhoneAccount(normalized, fullName.strip());
-        } else if (account == null || "ADMIN".equals(account.accountType()) || !"ACTIVE".equals(account.status())) {
+        } else if (account == null || !"CUSTOMER".equals(account.accountType()) || !"ACTIVE".equals(account.status())) {
             throw new InvalidCredentialsException();
         }
         auth.recordLogin(account.id());
@@ -69,7 +69,7 @@ public class AuthService implements AuthUseCase {
     public OtpRequestResult requestAdminOtp(String phone, String ip) {
         String normalized = normalizePhone(phone);
         var account = auth.findByPhone(normalized).orElseThrow(InvalidCredentialsException::new);
-        if (!"ADMIN".equals(account.accountType())) throw new InvalidCredentialsException();
+        if (!isAdminPortalAccount(account.accountType())) throw new InvalidCredentialsException();
         return issueOtp(normalized, "LOGIN", ip);
     }
 
@@ -78,7 +78,7 @@ public class AuthService implements AuthUseCase {
         String normalized = normalizePhone(phone);
         var challenge = validOtp(normalized, "LOGIN", code);
         var account = auth.findByPhone(normalized).orElseThrow(InvalidCredentialsException::new);
-        if (!"ADMIN".equals(account.accountType()) || !"ACTIVE".equals(account.status())) throw new InvalidCredentialsException();
+        if (!isAdminPortalAccount(account.accountType()) || !"ACTIVE".equals(account.status())) throw new InvalidCredentialsException();
         auth.consumeOtp(challenge.id());
         auth.recordLogin(account.id());
         return session(account.publicAccount(), platform, deviceName, ip, userAgent);
@@ -113,8 +113,8 @@ public class AuthService implements AuthUseCase {
     public AuthResult refresh(String refreshToken, String expectedAccountType) {
         var session = auth.activeSession(hashToken(refreshToken), Instant.now()).orElseThrow(InvalidCredentialsException::new);
         var user = auth.findById(session.userId()).orElseThrow(InvalidCredentialsException::new);
-        boolean wrongAccountType = "CUSTOMER".equals(expectedAccountType)
-                ? "ADMIN".equals(user.accountType()) : !expectedAccountType.equals(user.accountType());
+        boolean wrongAccountType = "ADMIN_PORTAL".equals(expectedAccountType)
+                ? !isAdminPortalAccount(user.accountType()) : !expectedAccountType.equals(user.accountType());
         if (!"ACTIVE".equals(user.status()) || !session.accountType().equals(user.accountType()) || wrongAccountType)
             throw new InvalidCredentialsException();
         String replacement = tokens.newRefreshToken();
@@ -126,8 +126,8 @@ public class AuthService implements AuthUseCase {
     @Override
     public void logout(String refreshToken, String expectedAccountType) {
         auth.activeSession(hashToken(refreshToken), Instant.now())
-                .filter(session -> "CUSTOMER".equals(expectedAccountType)
-                        ? !"ADMIN".equals(session.accountType()) : expectedAccountType.equals(session.accountType()))
+                .filter(session -> "ADMIN_PORTAL".equals(expectedAccountType)
+                        ? isAdminPortalAccount(session.accountType()) : expectedAccountType.equals(session.accountType()))
                 .ifPresent(session -> auth.revokeSession(session.id()));
     }
 
@@ -143,5 +143,9 @@ public class AuthService implements AuthUseCase {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));
         } catch (java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
+    }
+
+    private boolean isAdminPortalAccount(String accountType) {
+        return "SUPER_ADMIN".equals(accountType) || "BUSINESS_OWNER".equals(accountType) || "SALE".equals(accountType);
     }
 }

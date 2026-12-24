@@ -1,6 +1,5 @@
 package com.unou.infrastructure.persistence.adapter.travel;
 
-import com.unou.application.dto.command.ReviewTourCommand;
 import com.unou.application.dto.command.SaveDepartureCommand;
 import com.unou.application.dto.command.SaveTourCommand;
 import com.unou.application.dto.command.ChangeDepartureStatusCommand;
@@ -49,12 +48,17 @@ public class TourManagementPersistenceAdapter implements TourManagementPort {
         } else {
             entity = tours.findById(c.id()).orElseThrow(() -> new ResourceNotFoundException("Tour not found"));
             if (!entity.getCompanyId().equals(c.companyId())) throw new ResourceNotFoundException("Tour not found");
-            if (entity.getStatus() != TourStatus.DRAFT && entity.getStatus() != TourStatus.REJECTED)
-                throw new ApplicationException("Only draft or rejected tours can be edited");
-            entity.setStatus(TourStatus.DRAFT);
+            if (entity.getStatus() == TourStatus.HIDDEN) throw new ApplicationException("Hidden tour must be shown before editing");
         }
         entity.setCategory(c.categoryId() == null ? null : categories.findById(c.categoryId()).orElseThrow(() -> new ResourceNotFoundException("Tour category not found")));
         entity.setSlug(c.slug().trim().toLowerCase()); entity.setTitle(c.title().trim());
+        String saleMode = c.saleMode() == null ? "JOIN" : c.saleMode().trim().toUpperCase();
+        if (!java.util.Set.of("JOIN", "PRIVATE", "BOTH").contains(saleMode)) throw new ApplicationException("Invalid tour sale mode");
+        if (!saleMode.equals("JOIN") && (c.privateMinPax() == null || c.privateMinPax() < 2 || c.privateMinPax() > 500))
+            throw new ApplicationException("Private tour requires a minimum group size between 2 and 500");
+        entity.setCode(c.code()); entity.setSummary(c.summary()); entity.setMeetingPoint(c.meetingPoint());
+        entity.setSaleMode(saleMode); entity.setPrivateMinPax(saleMode.equals("JOIN") ? null : c.privateMinPax());
+        entity.setPrivateRefPrice(c.privateRefPrice());
         entity.setDurationDays(c.durationDays()); entity.setDurationNights(c.durationNights()); entity.setDepartFrom(c.departFrom().trim());
         entity.setTransport(c.transport()); entity.setCancelPolicy(c.cancelPolicy()); entity.setDescription(c.description());
         entity.setUpdatedBy(c.actorUserId());
@@ -62,30 +66,39 @@ public class TourManagementPersistenceAdapter implements TourManagementPort {
     }
 
     @Override @Transactional
-    public TourSummary submit(Long tourId, Long actorUserId) {
+    public TourSummary publish(Long tourId, Long actorUserId) {
         TourJpaEntity t = tours.findById(tourId).orElseThrow(() -> new ResourceNotFoundException("Tour not found"));
-        if (t.getStatus() != TourStatus.DRAFT && t.getStatus() != TourStatus.REJECTED) throw new ApplicationException("Only draft or rejected tours can be submitted");
+        if (t.getStatus() != TourStatus.DRAFT) throw new ApplicationException("Only draft tours can be published");
         CompanyJpaEntity company = companies.findById(t.getCompanyId()).orElseThrow(() -> new ResourceNotFoundException("Company not found"));
         if (company.getStatus() != CompanyStatus.ACTIVE || company.getVerificationStatus() != VerificationStatus.VERIFIED)
             throw new ApplicationException("Only verified and active companies can publish tours");
-        t.setStatus(TourStatus.PENDING); t.setUpdatedBy(actorUserId);
+        t.setStatus(TourStatus.PUBLISHED); t.setPublishedAt(Instant.now()); t.setUpdatedBy(actorUserId);
         return toSummary(tours.save(t));
     }
 
     @Override @Transactional
-    public TourSummary review(ReviewTourCommand c) {
-        TourJpaEntity t = tours.findById(c.tourId()).orElseThrow(() -> new ResourceNotFoundException("Tour not found"));
-        if (t.getStatus() != TourStatus.PENDING) throw new ApplicationException("Only pending tours can be reviewed");
-        t.setStatus(c.approved() ? TourStatus.PUBLISHED : TourStatus.REJECTED); t.setReviewedBy(c.reviewerId());
-        t.setReviewedAt(Instant.now()); t.setReviewNote(c.approved() ? null : c.reviewNote());
-        t.setPublishedAt(c.approved() ? Instant.now() : null); t.setUpdatedBy(c.reviewerId());
+    public TourSummary hide(Long tourId, Long actorUserId) {
+        TourJpaEntity t = tours.findById(tourId).orElseThrow(() -> new ResourceNotFoundException("Tour not found"));
+        if (t.getStatus() != TourStatus.PUBLISHED) throw new ApplicationException("Only published tours can be hidden");
+        t.setStatus(TourStatus.HIDDEN); t.setHiddenAt(Instant.now()); t.setUpdatedBy(actorUserId);
+        return toSummary(tours.save(t));
+    }
+
+    @Override @Transactional
+    public TourSummary show(Long tourId, Long actorUserId) {
+        TourJpaEntity t = tours.findById(tourId).orElseThrow(() -> new ResourceNotFoundException("Tour not found"));
+        if (t.getStatus() != TourStatus.HIDDEN) throw new ApplicationException("Only hidden tours can be shown");
+        CompanyJpaEntity company = companies.findById(t.getCompanyId()).orElseThrow(() -> new ResourceNotFoundException("Company not found"));
+        if (company.getStatus() != CompanyStatus.ACTIVE || company.getVerificationStatus() != VerificationStatus.VERIFIED)
+            throw new ApplicationException("Only verified and active companies can publish tours");
+        t.setStatus(TourStatus.PUBLISHED); t.setHiddenAt(null); t.setUpdatedBy(actorUserId);
         return toSummary(tours.save(t));
     }
 
     @Override @Transactional
     public TourDepartureResult saveDeparture(SaveDepartureCommand c) {
         TourJpaEntity tour = tours.findById(c.tourId()).orElseThrow(() -> new ResourceNotFoundException("Tour not found"));
-        if (tour.getStatus() == TourStatus.PUBLISHED) throw new ApplicationException("Published tour departures cannot be changed through this endpoint");
+        if (tour.getSaleMode().equals("PRIVATE")) throw new ApplicationException("Private tours do not have departures");
         TourDepartureJpaEntity d;
         if (c.id() == null) { d = new TourDepartureJpaEntity(); d.setTour(tour); d.setCreatedBy(c.actorUserId()); d.setStatus(DepartureStatus.OPEN); }
         else {
@@ -93,6 +106,7 @@ public class TourManagementPersistenceAdapter implements TourManagementPort {
             if (!d.getTour().getId().equals(c.tourId())) throw new ResourceNotFoundException("Departure not found");
             if (d.getSeatsHeld() > c.capacity()) throw new ApplicationException("Capacity cannot be lower than seats already held");
         }
+        if (tour.getSaleMode().equals("PRIVATE")) throw new ApplicationException("Private tours do not have departures");
         if (!c.departDate().isAfter(LocalDate.now())) throw new ApplicationException("Departure date must be in the future");
         d.setDepartDate(c.departDate()); d.setAdultPrice(c.adultPrice()); d.setChildPrice(c.childPrice());
         d.setCapacity(c.capacity()); d.setDescription(c.description()); d.setUpdatedBy(c.actorUserId());

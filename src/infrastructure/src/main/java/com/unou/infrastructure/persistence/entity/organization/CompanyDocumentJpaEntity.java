@@ -39,8 +39,11 @@ public class CompanyDocumentJpaEntity extends AuditableJpaEntity {
     @Column(name = "expiry_date")
     private LocalDate expiryDate;
 
-    @Column(name = "file_url", nullable = false, length = 500)
+    @Column(name = "file_url", length = 500)
     private String fileUrl;
+
+    @Column(name = "verification_id") private Long verificationId;
+    @Column(name = "file_id") private Long fileId;
 
     @Column(name = "file_name", length = 250)
     private String fileName;

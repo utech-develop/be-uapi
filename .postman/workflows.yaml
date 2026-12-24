@@ -1,0 +1,4 @@
+workflows:
+  syncSpecToCollection:
+    - spec: ../postman/specs/account-roles.yaml
+      collection: ../postman/collections/Unou Account Roles

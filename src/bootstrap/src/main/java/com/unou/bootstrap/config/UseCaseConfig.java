@@ -1,6 +1,22 @@
 package com.unou.bootstrap.config;
 
 import com.unou.application.port.in.GetDestinationBySlugUseCase;
+import com.unou.application.port.in.BusinessSignupUseCase;
+import com.unou.application.port.in.CompanyVerificationUseCase;
+import com.unou.application.port.in.QuoteManagementUseCase;
+import com.unou.application.port.out.QuoteManagementPort;
+import com.unou.application.usecase.travel.QuoteManagementService;
+import com.unou.application.port.in.CompanyDocumentFileUseCase;
+import com.unou.application.port.out.FileStoragePort;
+import com.unou.application.usecase.CompanyDocumentFileService;
+import com.unou.application.port.in.TourImageFileUseCase;
+import com.unou.application.usecase.TourImageFileService;
+import com.unou.application.port.out.CompanyVerificationPort;
+import com.unou.application.usecase.CompanyVerificationService;
+import com.unou.application.port.out.BusinessSignupPort;
+import com.unou.application.port.out.AuthPort;
+import com.unou.application.port.out.OtpDeliveryPort;
+import com.unou.application.usecase.BusinessSignupService;
 import com.unou.application.port.in.ListDestinationsUseCase;
 import com.unou.application.port.out.TravelCatalogPort;
 import com.unou.application.usecase.travel.GetDestinationBySlugService;
@@ -67,6 +83,13 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class UseCaseConfig {
 
+    @Bean public BusinessSignupUseCase businessSignupUseCase(BusinessSignupPort signups, AuthPort auth, OtpDeliveryPort delivery) {
+        return new BusinessSignupService(signups, auth, delivery);
+    }
+    @Bean public CompanyVerificationUseCase companyVerificationUseCase(CompanyVerificationPort verifications) {
+        return new CompanyVerificationService(verifications);
+    }
+
     @Bean public ListDestinationsUseCase listDestinationsUseCase(TravelCatalogPort catalog) {
         return new ListDestinationsService(catalog);
     }
@@ -84,6 +107,9 @@ public class UseCaseConfig {
     @Bean public MarkAttendanceUseCase markAttendanceUseCase(AttendancePort attendance) { return new MarkAttendanceService(attendance); }
     @Bean public CreateEventUseCase createEventUseCase(EventRepositoryPort events) { return new CreateEventService(events); }
     @Bean public ManageToursUseCase manageToursUseCase(TourManagementPort tours) { return new ManageToursService(tours); }
+    @Bean public QuoteManagementUseCase quoteManagementUseCase(QuoteManagementPort quotes) { return new QuoteManagementService(quotes); }
+    @Bean public CompanyDocumentFileUseCase companyDocumentFileUseCase(FileStoragePort files) { return new CompanyDocumentFileService(files); }
+    @Bean public TourImageFileUseCase tourImageFileUseCase(FileStoragePort files) { return new TourImageFileService(files); }
     @Bean public EventOperationsUseCase eventOperationsUseCase(EventOperationsPort events) { return new EventOperationsService(events); }
     @Bean public ManageEventTasksUseCase manageEventTasksUseCase(EventTaskPort tasks) { return new ManageEventTasksService(tasks); }
     @Bean public SaveTourContentUseCase saveTourContentUseCase(TourContentPort content) { return new SaveTourContentService(content); }

@@ -1,0 +1,21 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/api/v1/auth/customer/verify"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "phone": "string",
+      "purpose": "REGISTER",
+      "code": "986711",
+      "platform": "WEB",
+      "fullName": "string",
+      "deviceName": "string"
+    }
+settings: {}
+examples: ./.resources/Verify OTP and log in or create a CUSTOMER account.resources/examples
+order: 2000

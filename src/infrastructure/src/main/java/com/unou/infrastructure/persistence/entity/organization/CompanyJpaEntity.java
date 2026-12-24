@@ -2,6 +2,7 @@ package com.unou.infrastructure.persistence.entity.organization;
 
 import com.unou.infrastructure.persistence.entity.AuditableJpaEntity;
 import com.unou.infrastructure.persistence.entity.organization.enums.CompanyStatus;
+import com.unou.infrastructure.persistence.entity.organization.enums.CompanyType;
 import com.unou.infrastructure.persistence.entity.organization.enums.TravelLicenseType;
 import com.unou.infrastructure.persistence.entity.organization.enums.VerificationStatus;
 import jakarta.persistence.*;
@@ -90,9 +91,23 @@ public class CompanyJpaEntity extends AuditableJpaEntity {
     @Column(name = "verified_at")
     private Instant verifiedAt;
 
-    /** Lý do từ chối. */
-    @Column(name = "verify_note", length = 500)
-    private String verifyNote;
+    @Enumerated(EnumType.STRING) @Column(name = "company_type", length = 16) private CompanyType companyType;
+    @Column(name = "short_name", length = 60) private String shortName;
+    @Column(name = "founded_year") private Short foundedYear;
+    @Column(name = "staff_size", length = 8) private String staffSize;
+    @Column(name = "address_line", length = 200) private String addressLine;
+    @Column(name = "ward_id") private Long wardId;
+    @Column(name = "province_id") private Long provinceId;
+    @Column(name = "rep_name", length = 120) private String repName;
+    @Column(name = "rep_phone", length = 20) private String repPhone;
+    @Column(name = "fanpage_url", length = 300) private String fanpageUrl;
+    @Column(name = "zalo_oa", length = 120) private String zaloOa;
+    @Column(name = "working_hours", length = 120) private String workingHours;
+    @Column(name = "invoice_name", length = 250) private String invoiceName;
+    @Column(name = "invoice_tax_code", length = 20) private String invoiceTaxCode;
+    @Column(name = "invoice_address", length = 300) private String invoiceAddress;
+    @Column(name = "invoice_email", length = 200) private String invoiceEmail;
+    @Column(name = "trial_started_at") private Instant trialStartedAt;
 
     /** Cache: số SMS còn, tính từ org_sms_ledger. */
     @Column(name = "sms_balance", nullable = false)
