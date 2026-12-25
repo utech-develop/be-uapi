@@ -62,7 +62,9 @@ public class BusinessSignupPersistenceAdapter implements BusinessSignupPort {
         if ("INDIVIDUAL".equalsIgnoreCase(c.accountType()) && c.inviteCode() != null && !c.inviteCode().isBlank())
             validateInvite(c.inviteCode().strip().toUpperCase(Locale.ROOT), now);
         var current = signups.findFirstByPhoneAndStatusOrderByCreatedAtDesc(phone, SignupStatus.PENDING);
-        current.ifPresent(s -> { s.setStatus(SignupStatus.CANCELLED); signups.save(s); });
+        // saveAndFlush: Hibernate chạy INSERT trước UPDATE khi flush, nếu chỉ save() thì đơn mới
+        // đụng unique index uq_sys_signup_pending_phone trong lúc đơn cũ vẫn là PENDING.
+        current.ifPresent(s -> { s.setStatus(SignupStatus.CANCELLED); signups.saveAndFlush(s); });
         var otp = new OtpJpaEntity(); otp.setPhone(phone); otp.setPurpose(OtpPurpose.REGISTER);
         otp.setCodeHash(otpHash); otp.setExpiresAt(otpExpiresAt); otp.setMaxAttempts((short) 5);
         var savedOtp = otps.save(otp);

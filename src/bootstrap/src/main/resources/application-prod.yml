@@ -1,4 +1,7 @@
 spring:
+  data:
+    redis:
+      url: ${REDIS_URL}           # rediss://default:<token>@<host>.upstash.io:6379
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
