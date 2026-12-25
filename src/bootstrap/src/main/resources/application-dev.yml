@@ -1,4 +1,7 @@
 spring:
+  data:
+    redis:
+      url: ${REDIS_URL:rediss://default:gQAAAAAAApPZAAIgcDI5ZGVkNTc5ZjIwNGI0ODNlOWQ1N2ZiODkwMDM2Nzg2ZQ@certain-boxer-168921.upstash.io:6379}
   datasource:
     url: jdbc:postgresql://ep-round-flower-bis73eez-pooler.c-5.ap-southeast-1.aws.neon.tech:5432/UTech-Develop?sslmode=require
     username: utech_app

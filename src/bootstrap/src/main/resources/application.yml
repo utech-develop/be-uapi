@@ -7,6 +7,12 @@ spring:
     import: optional:file:.env[.properties]
   application:
     name: unou-backend
+  data:
+    redis:
+      timeout: 3s
+      connect-timeout: 5s
+      repositories:
+        enabled: false            # chỉ dùng RedisTemplate; repository do JPA quản lý
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
   jpa:
