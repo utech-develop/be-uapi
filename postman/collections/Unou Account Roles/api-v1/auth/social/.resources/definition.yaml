@@ -1,0 +1,6 @@
+$kind: collection
+description: >-
+  Đăng nhập và liên kết Google/Facebook. Các request ở đây chỉ kiểm tra những ca không cần token thật
+  (token sai, thiếu dữ liệu, thiếu bearer). Chạy app với GOOGLE_CLIENT_IDS khác rỗng để token sai trả 401
+  thay vì 422 "Chưa cấu hình đăng nhập Google".
+order: 3000

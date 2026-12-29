@@ -15,7 +15,7 @@ import com.unou.application.port.out.CompanyVerificationPort;
 import com.unou.application.usecase.CompanyVerificationService;
 import com.unou.application.port.out.BusinessSignupPort;
 import com.unou.application.port.out.AuthPort;
-import com.unou.application.port.out.OtpDeliveryPort;
+import com.unou.application.usecase.OtpDispatcher;
 import com.unou.application.usecase.BusinessSignupService;
 import com.unou.application.port.in.ListDestinationsUseCase;
 import com.unou.application.port.out.TravelCatalogPort;
@@ -83,8 +83,8 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class UseCaseConfig {
 
-    @Bean public BusinessSignupUseCase businessSignupUseCase(BusinessSignupPort signups, AuthPort auth, OtpDeliveryPort delivery) {
-        return new BusinessSignupService(signups, auth, delivery);
+    @Bean public BusinessSignupUseCase businessSignupUseCase(BusinessSignupPort signups, AuthPort auth, OtpDispatcher otp) {
+        return new BusinessSignupService(signups, auth, otp);
     }
     @Bean public CompanyVerificationUseCase companyVerificationUseCase(CompanyVerificationPort verifications) {
         return new CompanyVerificationService(verifications);

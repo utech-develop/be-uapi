@@ -1,0 +1,13 @@
+$kind: http-request
+description: Xem, liên kết, huỷ liên kết cần access token.
+url: "{{baseUrl}}/api/v1/auth/customer/identities"
+method: GET
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("status is 401", () => pm.response.to.have.status(401));
+order: 5000

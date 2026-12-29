@@ -1,0 +1,30 @@
+$kind: http-request
+description: Token không phải JWT hợp lệ của Google phải bị từ chối với 401 và ProblemDetail.
+url: "{{baseUrl}}/api/v1/auth/customer/social"
+method: POST
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "provider": "GOOGLE",
+      "token": "not-a-google-id-token",
+      "platform": "WEB",
+      "deviceName": "Postman"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("status is 401", () => pm.response.to.have.status(401));
+      pm.test("body is a ProblemDetail about Google", () => {
+        const body = pm.response.json();
+        pm.expect(body.status).to.eql(401);
+        pm.expect(body.title).to.eql("Social authentication failed");
+        pm.expect(body.detail).to.include("Google");
+      });
+order: 1000

@@ -5,6 +5,8 @@ import com.unou.application.exception.InvalidCredentialsException;
 import com.unou.application.exception.AccountAlreadyExistsException;
 import com.unou.application.exception.ResourceNotFoundException;
 import com.unou.application.exception.ScheduleConflictException;
+import com.unou.application.exception.SocialAuthenticationException;
+import com.unou.application.exception.SocialIdentityConflictException;
 import jakarta.validation.ConstraintViolationException;
 import java.time.Instant;
 import java.util.List;
@@ -34,6 +36,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(InvalidCredentialsException.class)
     public ProblemDetail handleInvalidCredentials(InvalidCredentialsException ex) {
         return problem(HttpStatus.UNAUTHORIZED, "Authentication failed", ex.getMessage());
+    }
+
+    @ExceptionHandler(SocialAuthenticationException.class)
+    public ProblemDetail handleSocialAuthentication(SocialAuthenticationException ex) {
+        return problem(HttpStatus.UNAUTHORIZED, "Social authentication failed", ex.getMessage());
+    }
+
+    @ExceptionHandler(SocialIdentityConflictException.class)
+    public ProblemDetail handleSocialIdentityConflict(SocialIdentityConflictException ex) {
+        return problem(HttpStatus.CONFLICT, "Social identity conflict", ex.getMessage());
     }
 
     @ExceptionHandler(AccountAlreadyExistsException.class)

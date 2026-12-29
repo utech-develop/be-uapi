@@ -1,0 +1,22 @@
+$kind: http-request
+description: Thiếu token trả lỗi validate 400.
+url: "{{baseUrl}}/api/v1/auth/customer/social"
+method: POST
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "provider": "FACEBOOK",
+      "token": "",
+      "platform": "ANDROID"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("status is 400", () => pm.response.to.have.status(400));
+      pm.test("validation problem", () => pm.expect(pm.response.json().title).to.eql("Validation failed"));
+order: 4000

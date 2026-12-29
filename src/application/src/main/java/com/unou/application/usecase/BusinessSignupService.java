@@ -6,8 +6,12 @@ import com.unou.application.exception.ApplicationException;
 import com.unou.application.port.in.BusinessSignupUseCase;
 import com.unou.application.port.out.AuthPort;
 import com.unou.application.port.out.BusinessSignupPort;
-import com.unou.application.port.out.OtpDeliveryPort;
-import java.security.SecureRandom;
+import com.unou.application.dto.command.EmailTemplateCode;
+import com.unou.application.dto.command.OtpChannel;
+import com.unou.application.dto.command.OtpFlow;
+import com.unou.application.dto.command.OtpTarget;
+import java.util.List;
+import java.util.Map;
 import java.time.Instant;
 import java.time.Duration;
 import java.util.Locale;
@@ -19,11 +23,10 @@ public class BusinessSignupService implements BusinessSignupUseCase {
     private static final Set<String> COMPANY_TYPES = Set.of("TRAVEL_DOMESTIC", "TRAVEL_INTL", "AGENCY", "EVENT", "OTHER");
     private final BusinessSignupPort signups;
     private final AuthPort auth;
-    private final OtpDeliveryPort delivery;
-    private final SecureRandom random = new SecureRandom();
+    private final OtpDispatcher otp;
 
-    public BusinessSignupService(BusinessSignupPort signups, AuthPort auth, OtpDeliveryPort delivery) {
-        this.signups = signups; this.auth = auth; this.delivery = delivery;
+    public BusinessSignupService(BusinessSignupPort signups, AuthPort auth, OtpDispatcher otp) {
+        this.signups = signups; this.auth = auth; this.otp = otp;
     }
 
     @Override public SignupResult register(BusinessSignupCommand c) {
@@ -38,13 +41,20 @@ public class BusinessSignupService implements BusinessSignupUseCase {
         if ("BUSINESS_OWNER".equals(type) && (c.companyName() == null || c.companyName().isBlank())) throw new ApplicationException("Nhập tên doanh nghiệp.");
         if ("BUSINESS_OWNER".equals(type) && !COMPANY_TYPES.contains(c.companyType())) throw new ApplicationException("Chọn loại hình doanh nghiệp.");
         if (!c.termsAccepted()) throw new ApplicationException("Bạn cần đồng ý với điều khoản sử dụng.");
-        if (auth.countOtpRequests(phone, c.ip(), Instant.now().minus(Duration.ofMinutes(10))) >= 5)
+        List<OtpChannel> channels = otp.channels(OtpFlow.BUSINESS_SIGNUP);
+        if (channels.isEmpty()) throw new ApplicationException("Chưa cấu hình kênh gửi mã xác thực đăng ký");
+        if (auth.countOtpRequests(OtpTarget.phone(phone), c.ip(), Instant.now().minus(Duration.ofMinutes(10))) >= 5)
             throw new ApplicationException("Đã vượt quá số lần yêu cầu mã xác thực, vui lòng thử lại sau");
-        String code = "%06d".formatted(random.nextInt(1_000_000));
+        String code = otp.newCode();
         Instant now = Instant.now();
-        String exposed = delivery.send(phone, code);
-        long id = signups.createPending(c, phone, auth.hashPassword(code), now, now.plusSeconds(300));
-        return new SignupResult(id, 300, exposed);
+        long id = signups.createPending(c, phone, auth.hashPassword(code), now, now.plusSeconds(otp.ttlSeconds()));
+        String exposed = null;
+        for (OtpChannel channel : channels) {
+            var target = channel == OtpChannel.EMAIL ? OtpTarget.email(email) : OtpTarget.phone(phone);
+            String dev = otp.send(target, code, EmailTemplateCode.OTP_BUSINESS_SIGNUP, Map.of("fullName", name));
+            if (dev != null) exposed = dev;
+        }
+        return new SignupResult(id, (int) otp.ttlSeconds(), channels, exposed);
     }
 
     @Override public com.unou.application.dto.result.SignupCompletionResult confirm(long signupId, String code) {

@@ -75,6 +75,16 @@ Khi được yêu cầu làm API cho một màn hoặc một tính năng:
 4. API: tiền tố `/api/v1`, danh từ số nhiều, tài nguyên của doanh nghiệp nằm dưới `/api/v1/companies/{companyId}/…`, thao tác đổi trạng thái là `POST …/{id}/<động từ>` (VD `/tours/{id}/publish`). Trường JSON `camelCase`. Lỗi validate trả `ProblemDetail` kèm danh sách trường lỗi, câu báo lỗi lấy đúng chữ trong mockup.
 5. Chỗ mockup và ERD chưa rõ hoặc mâu thuẫn: hỏi lại, đừng tự đoán.
 
+## Gửi email và OTP
+
+- **Email**: use case gọi `EmailUseCase` (port.in), không gọi SMTP trực tiếp. Email nào cũng lưu vào `sys_notification` (channel `EMAIL`), lỗi thì tự thử lại (`email.dispatch.*`).
+  - `queueTemplate(...)`: xếp hàng, bộ quét gửi sau vài giây. Dùng cho thông báo không gấp (booking, nhắc lịch…).
+  - `sendTemplateNow(...)`: gửi ngay trong request. Dùng cho OTP hoặc email người dùng đang chờ.
+  - `queue` / `sendNow`: nội dung tự soạn. Ưu tiên dùng mẫu.
+- **Mẫu email** nằm ở `sys_notification_template` (code + channel `EMAIL`), biến viết `{{ten}}` và được escape HTML khi chèn vào body. Thêm mẫu mới: thêm hằng vào `application/.../dto/command/EmailTemplateCode`, seed bằng migration mới, ghi rõ biến trong javadoc. Thiếu biến thì báo lỗi, email không được gửi.
+- **OTP**: dùng `OtpDispatcher` (sinh mã, kiểm tra kênh được bật, gửi SMS hoặc email). Luồng OTP mới: thêm hằng vào `OtpFlow` (khóa `auth.otp.channels.<khóa>`), thêm dòng cấu hình vào `application.yml`, mẫu email riêng nếu cần. Nơi nhận dùng `OtpTarget.of(phone, email)`; lưu mã qua `AuthPort.createOtp(target, …)`.
+- Cấu hình SMTP xem `../DEPLOYMENT.md`. Profile dev không có SMTP chỉ ghi log và trả `developmentCode`.
+
 ## Cấu hình
 
 - `application.yml`: cấu hình chung. `application-dev.yml`: local (giá trị mặc định qua `${VAR:default}`). `application-prod.yml`: chỉ đọc biến môi trường, không hard-code secret.

@@ -1,0 +1,28 @@
+$kind: http-request
+description: Cổng admin chỉ nhận identity đã liên kết; token sai trả 401.
+url: "{{baseUrl}}/api/v1/auth/admin/social"
+method: POST
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "provider": "GOOGLE",
+      "token": "not-a-google-id-token",
+      "platform": "WEB"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("status is 401", () => pm.response.to.have.status(401));
+      pm.test("no session is issued", () => {
+        const body = pm.response.json();
+        pm.expect(body).to.not.have.property("accessToken");
+        pm.expect(body.status).to.eql(401);
+      });
+order: 2000

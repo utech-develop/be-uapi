@@ -10,7 +10,9 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class OrganizationUseCaseConfig {
-    @Bean AuthUseCase authUseCase(AuthPort port, AccessTokenPort tokens, OtpDeliveryPort otpDelivery) { return new AuthService(port, tokens, otpDelivery); }
+    @Bean AuthUseCase authUseCase(AuthPort port, AccessTokenPort tokens, OtpDispatcher otp, SocialTokenVerifierPort socialTokens) {
+        return new AuthService(port, tokens, otp, socialTokens);
+    }
     @Bean SystemAdminUseCase systemAdminUseCase(SystemAdminPort port) { return new SystemAdminService(port); }
 
     @Bean

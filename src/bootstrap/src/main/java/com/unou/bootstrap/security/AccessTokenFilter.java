@@ -29,9 +29,13 @@ public class AccessTokenFilter extends OncePerRequestFilter {
                 || path.startsWith("/api/v1/signups")
                 || path.equals("/api/v1/auth/customer/verify") || path.equals("/api/v1/auth/admin/otp")
                 || path.equals("/api/v1/auth/admin/verify") || path.equals("/api/v1/auth/admin/session/refresh")
+                || ("POST".equals(request.getMethod())
+                    && (path.equals("/api/v1/auth/customer/social") || path.equals("/api/v1/auth/admin/social")))
                 || path.equals("/api/v1/auth/admin/session/logout")
                 || path.equals("/api/v1/auth/customer/session/refresh")
                 || path.equals("/api/v1/auth/customer/session/logout")
+                // SignalR: trình duyệt không gắn được header khi mở WebSocket; hub tự xác thực (header hoặc ?access_token=)
+                || path.startsWith("/hubs/")
                 || path.startsWith("/swagger-ui") || path.startsWith("/v3/api-docs") || path.startsWith("/actuator");
     }
 
