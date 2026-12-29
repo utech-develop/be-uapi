@@ -9,4 +9,6 @@ public final class SystemResults {
     public record Setting(long id, String key, String value, String settingGroup, boolean isPublic) {}
     public record Notification(long id, String channel, String category, String title, String body,
                                String linkUrl, Instant createdAt, Instant readAt) {}
+    /** Số thông báo trong app chưa đọc; cũng là payload của sự kiện SignalR {@code UnreadCountChanged}. */
+    public record UnreadCount(long unread) {}
 }

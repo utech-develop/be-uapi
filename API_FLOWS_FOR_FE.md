@@ -155,7 +155,7 @@ Gửi lại báo giá tạo version mới. Nếu không thành, gửi `status=LO
 
 `accountType`: `BUSINESS_OWNER` hoặc `INDIVIDUAL`. Chủ doanh nghiệp cần `companyName`, `companyType`; giá trị loại hình: `TRAVEL_DOMESTIC`, `TRAVEL_INTL`, `AGENCY`, `EVENT`, `OTHER`. INDIVIDUAL gửi `inviteCode` nếu được mời bởi doanh nghiệp.
 
-Response: `{ "signupId": 123, "otpExpiresInSeconds": 300, "developmentCode": "123456" }`. `developmentCode` chỉ dùng ở dev khi bật cấu hình expose OTP.
+Response: `{ "signupId": 123, "otpExpiresInSeconds": 300, "otpChannels": ["EMAIL"], "developmentCode": "123456" }`. `otpChannels` cho biết mã đã gửi tới đâu (`SMS` = số điện thoại, `EMAIL` = email trong form; do cấu hình server quyết định) để FE hiện câu "Mã đã gửi tới email …". `developmentCode` chỉ dùng ở dev khi bật cấu hình expose OTP.
 
 2. `POST /api/v1/signups/{signupId}/confirm`:
 
@@ -165,31 +165,76 @@ Response: `{ "signupId": 123, "otpExpiresInSeconds": 300, "developmentCode": "12
 
 Response: `{ "userId": 45, "companyId": 12, "accountType": "BUSINESS_OWNER" }`; `companyId` có thể null với INDIVIDUAL.
 
-3. Đăng nhập cổng admin: `POST /api/v1/auth/admin/otp` body `{ "phone": "0912345678" }`, tiếp theo `POST /api/v1/auth/admin/verify`:
+3. Đăng nhập cổng admin: `POST /api/v1/auth/admin/otp` body `{ "phone": "0912345678" }` (nhận SMS) **hoặc** `{ "email": "an@congty.vn" }` (nhận email), tiếp theo `POST /api/v1/auth/admin/verify` với đúng phone/email đã dùng:
 
 ```json
 { "phone": "0912345678", "code": "123456", "platform": "WEB", "deviceName": "Chrome desktop" }
+{ "email": "an@congty.vn", "code": "123456", "platform": "WEB", "deviceName": "Chrome desktop" }
 ```
+
+Response xin mã: `{ "expiresInSeconds": 300, "channel": "EMAIL", "developmentCode": null }`.
 
 `platform`: `WEB`, `ANDROID`, `IOS`. Response auth:
 
 ```json
 {
   "accessToken": "…", "refreshToken": "…", "tokenType": "Bearer", "expiresIn": 900,
-  "account": { "id": 45, "phone": "0912345678", "fullName": "Nguyễn Minh An", "accountType": "BUSINESS_OWNER" }
+  "account": { "id": 45, "phone": "0912345678", "email": "an@congty.vn", "fullName": "Nguyễn Minh An", "accountType": "BUSINESS_OWNER" }
 }
 ```
 
+**OTP qua SMS hoặc email** (áp dụng cho cổng admin và CUSTOMER):
+
+- Gửi **đúng một** trong `phone` hoặc `email`. Gửi cả hai hoặc không gửi trả 422 `"Nhập số điện thoại hoặc email"`; email sai định dạng trả 400.
+- Kênh nào được bật do server cấu hình. Kênh đang tắt trả 422 `"Chưa hỗ trợ nhận mã xác thực qua email"` (hoặc `"... qua số điện thoại"`).
+- Response có `channel` (`SMS` | `EMAIL`) để FE hiện đúng câu thông báo. `account.email` có thể null; `account.phone` null với tài khoản tạo bằng email.
+
 ### CUSTOMER
 
-1. `POST /api/v1/auth/customer/otp`: `{ "phone": "0987654321", "purpose": "REGISTER" }`. `purpose`: `REGISTER` hoặc `LOGIN`.
+1. `POST /api/v1/auth/customer/otp`: `{ "phone": "0987654321", "purpose": "REGISTER" }` hoặc `{ "email": "mai@example.com", "purpose": "REGISTER" }`. `purpose`: `REGISTER` hoặc `LOGIN`. Đăng ký bằng email tạo tài khoản CUSTOMER không có số điện thoại.
 2. `POST /api/v1/auth/customer/verify`:
 
 ```json
 { "phone": "0987654321", "purpose": "REGISTER", "code": "123456", "fullName": "Trần Mai", "platform": "WEB", "deviceName": "Chrome desktop" }
 ```
 
-Khi `purpose=REGISTER`, gửi `fullName`. Response dùng cùng cấu trúc AuthResult ở trên.
+Khi `purpose=REGISTER`, gửi `fullName`. Xác minh bằng email thì thay `phone` bằng `email`. Response dùng cùng cấu trúc AuthResult ở trên.
+
+### Đăng nhập Google / Facebook
+
+FE/app tự lấy token bằng SDK của nhà cung cấp rồi gửi lên backend. Backend xác minh token và trả AuthResult như đăng nhập OTP.
+
+| Provider | Token gửi lên | SDK |
+|---|---|---|
+| `GOOGLE` | **ID token** (JWT, `credential` của Google Identity Services / `idToken` của Google Sign-In) | Web: Google Identity Services. Android/iOS: Google Sign-In |
+| `FACEBOOK` | **User access token** | Facebook Login SDK, xin quyền `public_profile`, `email` |
+
+Body chung:
+
+```json
+{ "provider": "GOOGLE", "token": "eyJhbGciOiJSUzI1NiIs…", "platform": "WEB", "deviceName": "Chrome desktop" }
+```
+
+- `POST /api/v1/auth/customer/social`: đăng nhập khách. Chưa có tài khoản thì tự tạo `CUSTOMER` (tài khoản mới có thể chưa có số điện thoại: `account.phone` = `null`).
+- `POST /api/v1/auth/admin/social`: đăng nhập cổng admin. **Chỉ dùng được sau khi đã liên kết** Google/Facebook với tài khoản quản trị (xem dưới); không tự tạo tài khoản.
+
+Lỗi FE cần xử lý (đều là ProblemDetail, hiển thị `detail`):
+
+| HTTP | Khi nào |
+|---|---|
+| `401` | Token sai/hết hạn; tài khoản chưa liên kết (cổng admin); dùng tài khoản admin để vào cổng khách hoặc ngược lại; tài khoản bị khoá |
+| `409` | Email của Google/Facebook đã thuộc một tài khoản khác. Hướng người dùng đăng nhập bằng số điện thoại rồi liên kết trong cài đặt |
+| `422` | Facebook không trả email nên không tạo được tài khoản; hoặc server chưa cấu hình provider |
+
+Backend **không tự gộp** tài khoản theo email: email trong hệ thống chưa được xác minh, gộp tự động sẽ cho phép chiếm tài khoản.
+
+### Liên kết Google / Facebook (màn cài đặt tài khoản)
+
+Cần Bearer. Thay `{portal}` bằng `customer` hoặc `admin` theo cổng đang đăng nhập.
+
+- `GET /api/v1/auth/{portal}/identities`: danh sách đã liên kết `[{ "provider": "GOOGLE", "email": "…", "displayName": "…", "linkedAt": "…", "lastUsedAt": "…" }]`.
+- `POST /api/v1/auth/{portal}/identities` body `{ "provider": "GOOGLE", "token": "…" }`: liên kết, trả danh sách mới. `409` nếu tài khoản Google đó đã gắn với user khác, hoặc user đã liên kết một tài khoản Google khác.
+- `DELETE /api/v1/auth/{portal}/identities/GOOGLE`: huỷ liên kết, trả `204`. `422` nếu đó là cách đăng nhập duy nhất (tài khoản không có số điện thoại).
 
 ### Phiên đăng nhập
 
@@ -349,7 +394,53 @@ Tour phải PUBLISHED, mode PRIVATE/BOTH, tổng khách đạt `privateMinPax`. 
 
 Luồng: `NEW → QUOTED → ACCEPTED → DEPOSITED → DONE`; `LOST` là nhánh đóng. Tạo đoàn chỉ chạy từ DEPOSITED và cần quotation được khách đồng ý.
 
-## 5. Những điểm FE cần biết
+## 5. Thông báo realtime (SignalR)
+
+Thông báo trong app (chuông) lưu ở `sys_notification` (channel `APP`). Backend đẩy realtime qua SignalR hub `/hubs/notifications`. Dùng thư viện `@microsoft/signalr` như khi backend là ASP.NET Core.
+
+| Việc | API |
+|---|---|
+| Danh sách (mới nhất trước) | `GET /api/v1/system/notifications?page=0&size=20` |
+| Số chưa đọc | `GET /api/v1/system/notifications/unread-count` → `{ "unread": 3 }` |
+| Đánh dấu 1 cái đã đọc | `PATCH /api/v1/system/notifications/{id}/read` → `true/false` |
+| Đánh dấu tất cả đã đọc | `POST /api/v1/system/notifications/read-all` → `{ "updated": 3 }` |
+| SUPER_ADMIN gửi thông báo | `POST /api/v1/system/admin/notifications` `{ userId, category, title?, body, linkUrl?, refType?, refId?, companyId? }` → 201 |
+
+`category`: `BOOKING`, `EVENT`, `REMINDER`, `HR`, `BILLING`, `SYSTEM`.
+
+Sự kiện server gửi tới client:
+
+| Tên | Tham số |
+|---|---|
+| `ReceiveNotification` | object giống một phần tử của danh sách: `{ id, channel, category, title, body, linkUrl, createdAt, readAt }` |
+| `UnreadCountChanged` | `{ unread }`. Gửi khi có thông báo mới và khi đánh dấu đã đọc, kể cả từ tab hoặc thiết bị khác |
+
+```ts
+import { HubConnectionBuilder, HttpTransportType, LogLevel } from "@microsoft/signalr";
+
+const connection = new HubConnectionBuilder()
+  .withUrl(`${API_BASE}/hubs/notifications`, {
+    accessTokenFactory: () => getAccessToken(),   // luôn trả token còn hạn (đã refresh)
+    transport: HttpTransportType.WebSockets,      // server chỉ hỗ trợ WebSockets
+  })
+  .withAutomaticReconnect()
+  .configureLogging(LogLevel.Warning)
+  .build();
+
+connection.on("ReceiveNotification", (n) => prependToBell(n));
+connection.on("UnreadCountChanged", ({ unread }) => setBadge(unread));
+connection.onreconnected(() => refetchNotificationsAndCount()); // tin lúc mất kết nối không được gửi lại
+
+await connection.start();
+await refetchNotificationsAndCount();
+```
+
+Lưu ý:
+- Hub không có phương thức gọi từ client. `connection.invoke(...)` sẽ báo lỗi; đọc và đánh dấu đã đọc dùng REST.
+- Token chỉ được kiểm tra lúc kết nối. Khi logout hoặc đổi tài khoản, gọi `connection.stop()`.
+- Không nhận long polling hay Server-Sent Events. Nếu dùng `skipNegotiation: true` thì phải chỉ định `transport: WebSockets`.
+
+## 6. Những điểm FE cần biết
 
 - Detail tour hiện chưa trả `summary`, `meetingPoint`, `saleMode`, `privateMinPax`, `privateRefPrice`, dù API save đã nhận/lưu các trường này.
 - Quote request public hiện không gắn với userId đăng nhập.

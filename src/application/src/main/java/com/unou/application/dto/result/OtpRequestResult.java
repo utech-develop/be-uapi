@@ -1,3 +1,5 @@
 package com.unou.application.dto.result;
 
-public record OtpRequestResult(long expiresInSeconds, String developmentCode) {}
+import com.unou.application.dto.command.OtpChannel;
+
+public record OtpRequestResult(long expiresInSeconds, OtpChannel channel, String developmentCode) {}

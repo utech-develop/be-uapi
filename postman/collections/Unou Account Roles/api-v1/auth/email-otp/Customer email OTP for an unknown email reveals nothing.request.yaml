@@ -1,0 +1,22 @@
+$kind: http-request
+description: Đăng nhập bằng email chưa có tài khoản vẫn trả 200 (không lộ email có tồn tại hay không) và không gửi mã.
+url: "{{baseUrl}}/api/v1/auth/customer/otp"
+method: POST
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "khong-ton-tai-{{$timestamp}}@example.com",
+      "purpose": "LOGIN"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("status is 200", () => pm.response.to.have.status(200));
+      pm.test("channel is EMAIL", () => pm.expect(pm.response.json().channel).to.eql("EMAIL"));
+      pm.test("no code exposed", () => pm.expect(pm.response.json().developmentCode).to.be.null);
+order: 1000

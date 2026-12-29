@@ -63,15 +63,19 @@ paths:
     post:
       operationId: requestCustomerOtp
       summary: Send a CUSTOMER login or registration OTP
+      description: >-
+        Send exactly one of phone (code by SMS) or email (code by email). Which of the two are accepted
+        is set by server configuration (auth.otp.channels.customer); a channel that is turned off is rejected with 422.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [phone, purpose]
+              required: [purpose]
               properties:
-                phone: { type: string }
+                phone: { type: string, maxLength: 20 }
+                email: { type: string, format: email, maxLength: 200 }
                 purpose: { type: string, enum: [LOGIN, REGISTER] }
       responses:
         '200':
@@ -79,24 +83,40 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/OtpResult' }
+        '400':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
   /api/v1/auth/admin/otp:
     post:
       operationId: requestAdminPortalOtp
       summary: Send a SUPER_ADMIN, BUSINESS_OWNER, or INDIVIDUAL login OTP
+      description: >-
+        Send exactly one of phone (code by SMS) or email (code by email). Accepted channels are set by
+        server configuration (auth.otp.channels.admin); a channel that is turned off is rejected with 422.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [phone]
-              properties: { phone: { type: string } }
+              properties:
+                phone: { type: string, maxLength: 20 }
+                email: { type: string, format: email, maxLength: 200 }
       responses:
         '200':
           description: OTP request accepted
           content:
             application/json:
               schema: { $ref: '#/components/schemas/OtpResult' }
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
   /api/v1/auth/customer/verify:
     post:
       operationId: verifyCustomerOtp
@@ -127,8 +147,202 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/AuthResult' }
+  /api/v1/auth/customer/social:
+    post:
+      operationId: loginCustomerWithSocial
+      summary: Log in or create a CUSTOMER account with Google or Facebook
+      description: >-
+        Verifies a Google ID token or a Facebook user access token. A linked identity logs in;
+        an unknown identity creates a CUSTOMER account. An identity whose email already belongs to
+        another account is rejected with 409: log in with phone OTP and link it instead.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SocialLogin' }
+      responses:
+        '200':
+          description: Authenticated CUSTOMER session
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResult' }
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /api/v1/auth/admin/social:
+    post:
+      operationId: loginAdminPortalWithSocial
+      summary: Log in to the admin portal with a linked Google or Facebook identity
+      description: >-
+        Only an identity already linked to a SUPER_ADMIN, BUSINESS_OWNER, or INDIVIDUAL account can log in.
+        No account is created here.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SocialLogin' }
+      responses:
+        '200':
+          description: Authenticated SUPER_ADMIN, BUSINESS_OWNER, or INDIVIDUAL session
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResult' }
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /api/v1/auth/customer/identities:
+    get:
+      operationId: listCustomerIdentities
+      summary: List social identities linked to the signed-in CUSTOMER
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Linked identities
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LinkedIdentityList' }
+        '401':
+          description: Missing or invalid access token
+    post:
+      operationId: linkCustomerIdentity
+      summary: Link a Google or Facebook identity to the signed-in CUSTOMER
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SocialLink' }
+      responses:
+        '200':
+          description: Linked identities after the change
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LinkedIdentityList' }
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /api/v1/auth/customer/identities/{provider}:
+    delete:
+      operationId: unlinkCustomerIdentity
+      summary: Unlink a social identity from the signed-in CUSTOMER
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/SocialProviderPath'
+      responses:
+        '204':
+          description: Identity unlinked
+        '401':
+          description: Missing or invalid access token
+        '422':
+          $ref: '#/components/responses/Problem'
+  /api/v1/auth/admin/identities:
+    get:
+      operationId: listAdminIdentities
+      summary: List social identities linked to the signed-in admin portal account
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Linked identities
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LinkedIdentityList' }
+        '401':
+          description: Missing or invalid access token
+    post:
+      operationId: linkAdminIdentity
+      summary: Link a Google or Facebook identity to the signed-in admin portal account
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SocialLink' }
+      responses:
+        '200':
+          description: Linked identities after the change
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LinkedIdentityList' }
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /api/v1/auth/admin/identities/{provider}:
+    delete:
+      operationId: unlinkAdminIdentity
+      summary: Unlink a social identity from the signed-in admin portal account
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/SocialProviderPath'
+      responses:
+        '204':
+          description: Identity unlinked
+        '401':
+          description: Missing or invalid access token
+        '422':
+          $ref: '#/components/responses/Problem'
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    SocialProviderPath:
+      name: provider
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/SocialProvider' }
   schemas:
+    SocialProvider:
+      type: string
+      enum: [GOOGLE, FACEBOOK]
+    SocialLogin:
+      type: object
+      required: [provider, token, platform]
+      properties:
+        provider: { $ref: '#/components/schemas/SocialProvider' }
+        token:
+          type: string
+          maxLength: 4096
+          description: Google ID token (JWT) or Facebook user access token
+        platform: { type: string, enum: [WEB, ANDROID, IOS] }
+        deviceName: { type: string, maxLength: 200 }
+    SocialLink:
+      type: object
+      required: [provider, token]
+      properties:
+        provider: { $ref: '#/components/schemas/SocialProvider' }
+        token: { type: string, maxLength: 4096 }
+    LinkedIdentity:
+      type: object
+      required: [provider, linkedAt]
+      properties:
+        provider: { $ref: '#/components/schemas/SocialProvider' }
+        email: { type: [string, 'null'] }
+        displayName: { type: [string, 'null'] }
+        linkedAt: { type: string, format: date-time }
+        lastUsedAt: { type: [string, 'null'], format: date-time }
+    LinkedIdentityList:
+      type: array
+      items: { $ref: '#/components/schemas/LinkedIdentity' }
     AccountType:
       type: string
       enum: [SUPER_ADMIN, BUSINESS_OWNER, INDIVIDUAL, CUSTOMER]
@@ -144,24 +358,34 @@ components:
         companyType: { type: string, enum: [TRAVEL_DOMESTIC, TRAVEL_INTL, AGENCY, EVENT, OTHER] }
         inviteCode: { type: string, maxLength: 20 }
         termsAccepted: { type: boolean }
+    OtpChannel:
+      type: string
+      enum: [SMS, EMAIL]
     SignupResult:
       type: object
-      required: [signupId, otpExpiresInSeconds]
+      required: [signupId, otpExpiresInSeconds, otpChannels]
       properties:
         signupId: { type: integer, format: int64 }
         otpExpiresInSeconds: { type: integer }
+        otpChannels:
+          type: array
+          description: Where the registration code was sent (server configuration auth.otp.channels.business-signup)
+          items: { $ref: '#/components/schemas/OtpChannel' }
         developmentCode: { type: [string, 'null'] }
     OtpResult:
       type: object
-      required: [expiresInSeconds]
+      required: [expiresInSeconds, channel]
       properties:
         expiresInSeconds: { type: integer }
+        channel: { $ref: '#/components/schemas/OtpChannel' }
         developmentCode: { type: [string, 'null'] }
     CustomerOtpVerify:
       type: object
-      required: [phone, purpose, code, platform]
+      required: [purpose, code, platform]
+      description: Send the same phone or email that requested the code.
       properties:
-        phone: { type: string }
+        phone: { type: string, maxLength: 20 }
+        email: { type: string, format: email, maxLength: 200 }
         purpose: { type: string, enum: [LOGIN, REGISTER] }
         code: { type: string, pattern: '^[0-9]{6}$' }
         fullName: { type: string, maxLength: 120 }
@@ -169,9 +393,11 @@ components:
         deviceName: { type: string, maxLength: 200 }
     AdminOtpVerify:
       type: object
-      required: [phone, code, platform]
+      required: [code, platform]
+      description: Send the same phone or email that requested the code.
       properties:
-        phone: { type: string }
+        phone: { type: string, maxLength: 20 }
+        email: { type: string, format: email, maxLength: 200 }
         code: { type: string, pattern: '^[0-9]{6}$' }
         platform: { type: string, enum: [WEB, ANDROID, IOS] }
         deviceName: { type: string, maxLength: 200 }
@@ -188,7 +414,11 @@ components:
           required: [id, phone, fullName, accountType]
           properties:
             id: { type: integer, format: int64 }
-            phone: { type: string }
+            phone:
+              type: [string, 'null']
+              description: Null for accounts created with email OTP, Google, or Facebook that have not added a phone number
+            email: { type: [string, 'null'] }
+
             fullName: { type: string }
             accountType: { $ref: '#/components/schemas/AccountType' }
     Problem:

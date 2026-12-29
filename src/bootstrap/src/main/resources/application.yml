@@ -31,9 +31,49 @@ spring:
       enabled: true
   lifecycle:
     timeout-per-shutdown-phase: 20s
+  # SMTP: đặt biến môi trường SPRING_MAIL_HOST, SPRING_MAIL_PORT (mặc định 25; thường dùng 587),
+  # SPRING_MAIL_USERNAME, SPRING_MAIL_PASSWORD. Không khai báo host ở đây: thiếu host thì
+  # Spring Boot không tạo JavaMailSender, profile dev chỉ ghi log còn môi trường khác báo lỗi và thử lại.
+  mail:
+    default-encoding: UTF-8
+    properties:
+      "[mail.smtp.auth]": ${MAIL_SMTP_AUTH:true}
+      "[mail.smtp.starttls.enable]": ${MAIL_SMTP_STARTTLS:true}
+      "[mail.smtp.connectiontimeout]": 10000
+      "[mail.smtp.timeout]": 10000
+      "[mail.smtp.writetimeout]": 10000
+
+email:
+  from: ${EMAIL_FROM:}                 # địa chỉ gửi; trống thì dùng spring.mail.username
+  from-name: ${EMAIL_FROM_NAME:Unou}
+  reply-to: ${EMAIL_REPLY_TO:}
+  dispatch:
+    enabled: ${EMAIL_DISPATCH_ENABLED:true}   # bộ quét hàng đợi sys_notification (channel = EMAIL)
+    initial-delay-ms: 30000
+    fixed-delay-ms: ${EMAIL_DISPATCH_FIXED_DELAY_MS:15000}
+    batch-size: 50
+    max-attempts: 5                    # quá số lần này thì đánh dấu FAILED
+    retry-delay-seconds: 60            # chờ = retry-delay × số lần đã thử
+    stuck-timeout-minutes: 10
 
 auth:
   jwt-secret: ${AUTH_JWT_SECRET:unou-development-only-secret-change-before-use-2026}
+  otp:
+    ttl-seconds: ${AUTH_OTP_TTL_SECONDS:300}
+    # Kênh nhận OTP của từng luồng: SMS, EMAIL hoặc SMS,EMAIL.
+    # customer/admin: kênh người dùng được phép nhập (phone -> SMS, email -> EMAIL).
+    # business-signup: nơi gửi mã (form đã có cả SĐT và email; bật cả hai thì gửi cả hai).
+    channels:
+      customer: ${AUTH_OTP_CHANNELS_CUSTOMER:SMS,EMAIL}
+      admin: ${AUTH_OTP_CHANNELS_ADMIN:SMS,EMAIL}
+      business-signup: ${AUTH_OTP_CHANNELS_BUSINESS_SIGNUP:EMAIL}
+  # Đăng nhập mạng xã hội. Để trống thì API tương ứng trả 422 "Chưa cấu hình đăng nhập ...".
+  google:
+    client-ids: ${GOOGLE_CLIENT_IDS:}          # OAuth client ID web, android, ios; cách nhau bằng dấu phẩy
+  facebook:
+    app-id: ${FACEBOOK_APP_ID:}
+    app-secret: ${FACEBOOK_APP_SECRET:}
+    graph-version: ${FACEBOOK_GRAPH_VERSION:v23.0}
 
 server:
   port: ${SERVER_PORT:8080}
@@ -66,3 +106,12 @@ management:
 logging:
   pattern:
     level: "%5p [requestId:%X{requestId:-}]"
+
+# Thông báo realtime: SignalR hub tự cài ở /hubs/notifications (client dùng @microsoft/signalr, transport WebSockets)
+realtime:
+  signalr:
+    backplane: ${SIGNALR_BACKPLANE:local}          # local (1 instance) | redis (nhiều instance, dùng spring.data.redis)
+    redis-channel: unou:signalr:notifications
+    allowed-origin-patterns: ${SIGNALR_ALLOWED_ORIGINS:*}   # cách nhau bằng dấu phẩy; thu hẹp trước khi lên production
+    keep-alive-interval-ms: 15000                  # server gửi Ping; client mặc định chờ 30s (serverTimeout)
+    client-timeout: 30s                            # đóng kết nối không nhận được tin nào trong khoảng này

@@ -1,0 +1,21 @@
+$kind: http-request
+description: provider chỉ nhận GOOGLE hoặc FACEBOOK.
+url: "{{baseUrl}}/api/v1/auth/customer/social"
+method: POST
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "provider": "TWITTER",
+      "token": "anything",
+      "platform": "WEB"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("status is 400", () => pm.response.to.have.status(400));
+order: 3000
