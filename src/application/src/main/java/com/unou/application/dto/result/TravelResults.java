@@ -13,6 +13,8 @@ public final class TravelResults {
                                 String contactName, String contactPhone, String contactEmail, short adults, short children,
                                 long adultPrice, long childPrice, long totalAmount, String status,
                                 Instant holdExpiresAt, Instant createdAt, Instant confirmedAt, Instant paidAt) {}
+    public record CompanyBookingResult(BookingResult booking, LocalDate departDate, String tourTitle, String tourCode,
+                                      String tourSlug, String note, String cancelReason, Instant ticketedAt, String eventCode) {}
     public record AttendanceResult(Long id, Long eventId, Long stopId, Long participantId, String participantName,
                                    String phone, String status, String method, Instant checkedAt, Long checkedBy) {}
     public record EventResult(Long id, Long companyId, Long ownerUserId, String code, String name, String kind,

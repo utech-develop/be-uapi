@@ -15,6 +15,9 @@ import java.util.Set;
 public class SearchToursService implements SearchToursUseCase {
     private static final Set<String> SORTS = Set.of("priceFrom", "nextDeparture", "durationDays", "title");
     private final TourCatalogPort catalog;
+    @Override public java.util.List<com.unou.application.dto.result.CompanyTourResult> forCompany(Long companyId) {
+        return catalog.findByCompanyId(companyId);
+    }
     @Override public PageResult<TourSummaryResult> execute(TourSearchQuery q) {
         if (q.page() < 0 || q.size() < 1 || q.size() > 100) throw new ApplicationException("Invalid page or size");
         if (q.month() != null && (q.month() < 1 || q.month() > 12)) throw new ApplicationException("Month must be between 1 and 12");

@@ -173,7 +173,7 @@ class OtpEmailTest {
 
     private static final class User {
         long id; String phone; String email; String accountType; boolean emailVerified;
-        AuthPort.UserCredential credential() { return new AuthPort.UserCredential(id, phone, email, "Name", accountType, null, "ACTIVE"); }
+        AuthPort.UserCredential credential() { return new AuthPort.UserCredential(id, phone, email, "Name", accountType, null, null, "ACTIVE"); }
     }
 
     private record Otp(long id, OtpTarget target, String purpose, String code, Instant expiresAt) {}

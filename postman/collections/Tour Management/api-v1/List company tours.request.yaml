@@ -1,0 +1,19 @@
+$kind: http-request
+description: Company-owned tours in every status.
+url: "{{baseUrl}}/api/v1/tours/companies/:companyId"
+method: GET
+pathVariables:
+  - key: companyId
+    value: "1"
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("returns company tours", () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json()).to.be.an("array");
+      });
+order: 8000

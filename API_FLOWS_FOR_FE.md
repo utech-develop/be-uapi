@@ -238,7 +238,7 @@ Cần Bearer. Thay `{portal}` bằng `customer` hoặc `admin` theo cổng đang
 
 ### Phiên đăng nhập
 
-- `GET /api/v1/auth/admin/me` hoặc `/api/v1/auth/customer/me` (Bearer).
+- `GET /api/v1/auth/admin/me` hoặc `/api/v1/auth/customer/me` (Bearer). T?i kho?n doanh nghi?p tr? companyId trong account ?? FE m? ??ng khu v?c c?ng ty.
 - `POST /api/v1/auth/admin/session/refresh` hoặc `/customer/session/refresh`: body `{ "refreshToken": "…" }`, trả AuthResult mới.
 - `POST /api/v1/auth/admin/session/logout` hoặc `/customer/session/logout`: cùng body, trả `204`.
 

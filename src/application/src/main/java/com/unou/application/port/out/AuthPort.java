@@ -46,7 +46,7 @@ public interface AuthPort {
 
     record OtpChallenge(long id, String codeHash, short attempts, short maxAttempts, Instant expiresAt) {}
     record SessionCredential(long id, long userId, String accountType) {}
-    record UserCredential(long id, String phone, String email, String fullName, String accountType, String passwordHash, String status) {
-        public Account publicAccount() { return new Account(id, phone, email, fullName, accountType); }
+    record UserCredential(long id, String phone, String email, String fullName, String accountType, Long companyId, String passwordHash, String status) {
+        public Account publicAccount() { return new Account(id, phone, email, fullName, accountType, companyId); }
     }
 }

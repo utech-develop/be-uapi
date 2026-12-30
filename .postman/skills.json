@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "origin": "remote",
   "source": "https://raw.githubusercontent.com/postmanlabs/postman-plugin/main/",
-  "fetchedAt": "2026-12-25T03:42:13.845Z",
-  "etag": "W/\"3e9d36c85772e71015b25f16cb8c0a408f74f130c5a0f55275377a90f95774fc\"",
+  "fetchedAt": "2026-12-29T17:17:13.561Z",
+  "etag": "W/\"d394bfe6e67c65a14ae5484ae0662f375d75fcac965de89d9fa3d8e28711082c\"",
   "skills": {
     "api-engineer": {
       "files": {
@@ -80,8 +80,8 @@
     "api-testing": {
       "files": {
         "SKILL.md": {
-          "source": "2920fdd8e667c9db3bdc8e751a61d36b2a2f9a4f9a667816eaf927bae3d61139",
-          "written": "2920fdd8e667c9db3bdc8e751a61d36b2a2f9a4f9a667816eaf927bae3d61139"
+          "source": "05274da930d1bf79010050251fb008b484ea8d25356e05313c1daa1b373d0076",
+          "written": "05274da930d1bf79010050251fb008b484ea8d25356e05313c1daa1b373d0076"
         }
       }
     },
@@ -316,8 +316,8 @@
     "workspaces": {
       "files": {
         "SKILL.md": {
-          "source": "c27f99b97132e6f1228f0cc1b48a72f43b556a78242d2bc890a03e23f34dbc52",
-          "written": "c27f99b97132e6f1228f0cc1b48a72f43b556a78242d2bc890a03e23f34dbc52"
+          "source": "6fb272b573d10ee589396d299dc11e3c89147e0b3d9b30460ad7f5608da96260",
+          "written": "6fb272b573d10ee589396d299dc11e3c89147e0b3d9b30460ad7f5608da96260"
         }
       }
     }

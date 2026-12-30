@@ -9,4 +9,5 @@ public interface EventJpaRepository extends JpaRepository<EventJpaEntity, Long> 
     List<EventJpaEntity> findByOwnerUserIdOrderByStartAtAsc(Long ownerUserId);
     List<EventJpaEntity> findByCompanyIdOrderByStartAtAsc(Long companyId);
     Optional<EventJpaEntity> findByCode(String code);
+    Optional<EventJpaEntity> findByDeparture_Id(Long departureId);
 }

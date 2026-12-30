@@ -1,0 +1,28 @@
+$kind: http-request
+description: Marks a paid booking ticketed and returns its event code.
+url: "{{baseUrl}}/api/v1/bookings/:code/ticket?phone=0900000000"
+method: POST
+pathVariables:
+  - key: code
+    value: UNU-000000-XXXXXXXX
+queryParams:
+  - key: phone
+    value: "0900000000"
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    { "actorUserId": 1 }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("returns a ticketed booking", () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json().status).to.eql("TICKETED");
+      });
+order: 8400

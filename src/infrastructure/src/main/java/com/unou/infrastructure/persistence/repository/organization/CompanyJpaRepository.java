@@ -11,6 +11,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface CompanyJpaRepository extends JpaRepository<CompanyJpaEntity, Long> {
     Optional<CompanyJpaEntity> findBySlugAndStatusAndVerificationStatus(String slug, CompanyStatus status, VerificationStatus verificationStatus);
 
+    Optional<CompanyJpaEntity> findFirstByOwnerUserIdOrderByIdAsc(Long ownerUserId);
+
     record ProfileRow(Long id, String slug, String name, String taxCode, String hotline, String email,
                       String address, String logoUrl, String description, VerificationStatus verificationStatus) {}
 

@@ -1,0 +1,19 @@
+$kind: http-request
+description: Booking records with tour, departure and event details.
+url: "{{baseUrl}}/api/v1/bookings/companies/:companyId"
+method: GET
+pathVariables:
+  - key: companyId
+    value: "1"
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("returns company bookings", () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json()).to.be.an("array");
+      });
+order: 8300

@@ -163,7 +163,7 @@ class SocialAuthTest {
 
     private static final class FakeUser {
         long id; String phone; String email; String accountType; String status = "ACTIVE"; boolean emailVerified;
-        AuthPort.UserCredential credential() { return new AuthPort.UserCredential(id, phone, email, "Name", accountType, null, status); }
+        AuthPort.UserCredential credential() { return new AuthPort.UserCredential(id, phone, email, "Name", accountType, null, null, status); }
     }
 
     private record FakeIdentity(long userId, SocialProfile profile, Instant linkedAt) {}
