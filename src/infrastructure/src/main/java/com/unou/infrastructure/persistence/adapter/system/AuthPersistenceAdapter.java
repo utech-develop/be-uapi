@@ -7,6 +7,7 @@ import com.unou.application.port.out.SocialTokenVerifierPort.SocialProfile;
 import java.util.Arrays;
 import java.util.List;
 import com.unou.infrastructure.persistence.entity.system.UserJpaEntity;
+import com.unou.infrastructure.persistence.repository.organization.CompanyJpaRepository;
 import com.unou.infrastructure.persistence.entity.system.enums.AccountType;
 import com.unou.infrastructure.persistence.repository.system.UserJpaRepository;
 import com.unou.infrastructure.persistence.repository.system.OtpJpaRepository;
@@ -36,6 +37,7 @@ import java.time.Instant;
 @RequiredArgsConstructor
 public class AuthPersistenceAdapter implements AuthPort {
     private final UserJpaRepository users;
+    private final CompanyJpaRepository companies;
     private final OtpJpaRepository otps;
     private final UserIdentityJpaRepository identities;
     private final SessionJpaRepository sessions;
@@ -225,7 +227,10 @@ public class AuthPersistenceAdapter implements AuthPort {
         catch (java.net.UnknownHostException e) { return null; }
     }
     private UserCredential credential(UserJpaEntity user) {
-        return new UserCredential(user.getId(), user.getPhone(), user.getEmail(), user.getFullName(), user.getAccountType().name(), user.getPasswordHash(), user.getStatus().name());
+        Long companyId = user.getAccountType() == AccountType.BUSINESS_OWNER
+                ? companies.findFirstByOwnerUserIdOrderByIdAsc(user.getId()).map(company -> company.getId()).orElse(null)
+                : null;
+        return new UserCredential(user.getId(), user.getPhone(), user.getEmail(), user.getFullName(), user.getAccountType().name(), companyId, user.getPasswordHash(), user.getStatus().name());
     }
     private void assignRole(long userId, String code) {
         var role = roles.findByCode(code).orElseThrow(() -> new IllegalStateException("Missing system role " + code));

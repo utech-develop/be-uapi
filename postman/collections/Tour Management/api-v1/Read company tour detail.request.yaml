@@ -1,0 +1,21 @@
+$kind: http-request
+description: Reads draft, published or hidden tour data owned by the company.
+url: "{{baseUrl}}/api/v1/tours/companies/:companyId/:slug"
+method: GET
+pathVariables:
+  - key: companyId
+    value: "1"
+  - key: slug
+    value: tour-slug
+headers:
+  - key: Accept
+    value: application/json
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("returns a company tour detail", () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json()).to.have.property("tour");
+      });
+order: 8100

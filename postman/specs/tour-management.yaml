@@ -7,6 +7,19 @@ servers:
   - url: http://localhost:8080
 paths:
   /api/v1/tours/companies/{companyId}:
+    get:
+      summary: List all tours owned by a company
+      parameters:
+        - in: path
+          name: companyId
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          description: Company tours in every status
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/CompanyTour' } }
     post:
       summary: Create a draft tour
       parameters:
@@ -25,6 +38,87 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/TourSummary' }
+  /api/v1/tours/companies/{companyId}/{slug}:
+    get:
+      summary: Read any company tour, including draft and hidden tours
+      parameters:
+        - in: path
+          name: companyId
+          required: true
+          schema: { type: integer, format: int64 }
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Company tour detail, including private fields and all departures
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CompanyTourDetail' }
+        '404': { description: Tour not found for this company }
+  /api/v1/tours/{tourId}/companies/{companyId}/departures/{departureId}/event:
+    post:
+      summary: Create or return the event group for a departure
+      parameters:
+        - $ref: '#/components/parameters/TourId'
+        - in: path
+          name: companyId
+          required: true
+          schema: { type: integer, format: int64 }
+        - in: path
+          name: departureId
+          required: true
+          schema: { type: integer, format: int64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ActorBody' }
+      responses:
+        '200':
+          description: Departure with its event code
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DepartureEvent' }
+  /api/v1/bookings/companies/{companyId}:
+    get:
+      summary: List bookings for a company
+      parameters:
+        - in: path
+          name: companyId
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          description: Company bookings with departure, tour and event fields
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/CompanyBooking' } }
+  /api/v1/bookings/{code}/ticket:
+    post:
+      summary: Assign a paid booking to its departure group and issue tickets
+      parameters:
+        - in: path
+          name: code
+          required: true
+          schema: { type: string }
+        - in: query
+          name: phone
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ActorBody' }
+      responses:
+        '200':
+          description: Ticketed booking
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CompanyBooking' }
+        '422': { description: Booking is not paid }
   /api/v1/tours/{tourId}/companies/{companyId}:
     put:
       summary: Update a tour
@@ -257,6 +351,74 @@ components:
       required: true
       schema: { type: integer, format: int64 }
   schemas:
+    CompanyTour:
+      allOf:
+        - $ref: '#/components/schemas/TourSummary'
+        - type: object
+          properties:
+            code: { type: string, nullable: true }
+            pickup: { type: string, nullable: true }
+            description: { type: string, nullable: true }
+            saleMode: { type: string, enum: [JOIN, PRIVATE, BOTH] }
+            minGroupSize: { type: integer, nullable: true }
+            referencePrice: { type: integer, format: int64, nullable: true }
+            summary: { type: string, nullable: true }
+            transport: { type: string, nullable: true }
+            updatedAt: { type: string, format: date-time }
+            destinationNames: { type: array, items: { type: string } }
+            imageCount: { type: integer }
+            coverImage: { type: string, nullable: true }
+    CompanyTourDetail:
+      type: object
+      required: [tour, destinations, images, itinerary, inclusions, departures]
+      properties:
+        tour: { $ref: '#/components/schemas/CompanyTour' }
+        transport: { type: string, nullable: true }
+        cancelPolicy: { type: string, nullable: true }
+        destinations: { type: array, items: { type: object } }
+        images: { type: array, items: { type: object } }
+        itinerary: { type: array, items: { type: object } }
+        inclusions: { type: array, items: { type: object } }
+        departures: { type: array, items: { type: object } }
+    ActorBody:
+      type: object
+      required: [actorUserId]
+      properties:
+        actorUserId: { type: integer, format: int64 }
+    DepartureEvent:
+      type: object
+      required: [id, tourId, status, eventCode]
+      properties:
+        id: { type: integer, format: int64 }
+        tourId: { type: integer, format: int64 }
+        departDate: { type: string, format: date, nullable: true }
+        adultPrice: { type: integer, format: int64, nullable: true }
+        childPrice: { type: integer, format: int64, nullable: true }
+        capacity: { type: integer, nullable: true }
+        seatsHeld: { type: integer, nullable: true }
+        status: { type: string }
+        eventCode: { type: string }
+    CompanyBooking:
+      type: object
+      required: [id, code, status, adults, children, totalAmount]
+      properties:
+        id: { type: integer, format: int64 }
+        code: { type: string }
+        departureId: { type: integer, format: int64, nullable: true }
+        tourId: { type: integer, format: int64, nullable: true }
+        companyId: { type: integer, format: int64, nullable: true }
+        status: { type: string, enum: [PENDING, CONFIRMED, PAID, TICKETED, CANCELLED, EXPIRED] }
+        adults: { type: integer }
+        children: { type: integer }
+        totalAmount: { type: integer, format: int64 }
+        departDate: { type: string, format: date, nullable: true }
+        tourTitle: { type: string, nullable: true }
+        tourCode: { type: string, nullable: true }
+        tourSlug: { type: string, nullable: true }
+        note: { type: string, nullable: true }
+        cancelReason: { type: string, nullable: true }
+        ticketedAt: { type: string, format: date-time, nullable: true }
+        eventCode: { type: string, nullable: true }
     SaveTour:
       type: object
       required: [slug, title, durationDays, durationNights, departFrom, actorUserId]

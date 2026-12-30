@@ -2,6 +2,9 @@ package com.unou.infrastructure.persistence.adapter.travel;
 
 import com.unou.application.dto.command.ChangeBookingStatusCommand;
 import com.unou.application.dto.command.CreateBookingCommand;
+import com.unou.application.dto.result.TravelResults.CompanyBookingResult;
+import com.unou.application.dto.command.TicketBookingCommand;
+import com.unou.application.mapper.TravelResultMapper;
 import com.unou.application.exception.ApplicationException;
 import com.unou.application.exception.ResourceNotFoundException;
 import com.unou.application.port.out.BookingRepositoryPort;
@@ -12,6 +15,7 @@ import com.unou.infrastructure.persistence.entity.travel.TourDepartureJpaEntity;
 import com.unou.infrastructure.persistence.entity.travel.enums.BookingStatus;
 import com.unou.infrastructure.persistence.entity.travel.enums.DepartureStatus;
 import com.unou.infrastructure.persistence.repository.travel.BookingJpaRepository;
+import com.unou.infrastructure.persistence.repository.travel.EventJpaRepository;
 import com.unou.infrastructure.persistence.repository.travel.BookingStatusLogJpaRepository;
 import com.unou.infrastructure.persistence.repository.travel.TourDepartureJpaRepository;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +33,7 @@ public class BookingPersistenceAdapter implements BookingRepositoryPort {
     private final BookingJpaRepository bookings;
     private final TourDepartureJpaRepository departures;
     private final BookingStatusLogJpaRepository logs;
+    private final EventJpaRepository events;
 
     @Override @Transactional
     public Booking create(CreateBookingCommand command) {
@@ -68,6 +73,30 @@ public class BookingPersistenceAdapter implements BookingRepositoryPort {
     @Override @Transactional(readOnly = true)
     public java.util.List<Booking> findByUserId(Long userId) {
         return bookings.findByUserIdOrderByCreatedAtDesc(userId).stream().map(this::toDomain).toList();
+    }
+
+    @Override @Transactional(readOnly = true)
+    public java.util.List<CompanyBookingResult> findByCompanyId(Long companyId) {
+        return bookings.findByCompanyIdOrderByCreatedAtDesc(companyId).stream().map(e ->
+                new CompanyBookingResult(TravelResultMapper.toResult(toDomain(e)), e.getDeparture().getDepartDate(),
+                        e.getTour().getTitle(), e.getTour().getCode(), e.getTour().getSlug(), e.getDescription(),
+                        e.getCancelReason(), e.getStatus() == BookingStatus.TICKETED ? e.getUpdatedAt() : null,
+                        e.getEvent() == null ? events.findByDeparture_Id(e.getDeparture().getId()).map(event -> event.getCode()).orElse(null) : e.getEvent().getCode())).toList();
+    }
+
+    @Override @Transactional
+    public Booking ticket(TicketBookingCommand command) {
+        BookingJpaEntity entity = bookings.findByCodeAndContactPhone(command.code(), command.phone())
+                .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
+        if (entity.getStatus() != BookingStatus.PAID) throw new ApplicationException("Only paid bookings can be ticketed");
+        var event = events.findByDeparture_Id(entity.getDeparture().getId())
+                .orElseThrow(() -> new ApplicationException("Create the departure group before ticketing this booking"));
+        entity.setEvent(event);
+        entity.setStatus(BookingStatus.TICKETED);
+        entity.setUpdatedBy(command.actorUserId());
+        entity = bookings.save(entity);
+        saveLog(entity, BookingStatus.PAID, BookingStatus.TICKETED, command.actorUserId());
+        return toDomain(entity);
     }
 
     @Override @Transactional

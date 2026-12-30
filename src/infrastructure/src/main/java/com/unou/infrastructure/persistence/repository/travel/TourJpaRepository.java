@@ -14,6 +14,11 @@ import java.util.Optional;
 
 public interface TourJpaRepository extends JpaRepository<TourJpaEntity, Long>, JpaSpecificationExecutor<TourJpaEntity> {
     Optional<TourJpaEntity> findBySlugAndStatus(String slug, TourStatus status);
+    @EntityGraph(attributePaths = "category")
+    Optional<TourJpaEntity> findByCompanyIdAndSlug(Long companyId, String slug);
+
+    @EntityGraph(attributePaths = "category")
+    List<TourJpaEntity> findByCompanyIdOrderByUpdatedAtDesc(Long companyId);
 
     @EntityGraph(attributePaths = "category")
     List<TourJpaEntity> findByCompanyIdAndStatusOrderByNextDepartureAsc(Long companyId, TourStatus status);

@@ -12,4 +12,7 @@ public class GetTourDetailService implements GetTourDetailUseCase {
     @Override public TourDetailResult execute(String slug) {
         return details.findPublishedBySlug(slug).orElseThrow(() -> new ResourceNotFoundException("Tour not found"));
     }
+    @Override public TourDetailResult executeForCompany(Long companyId, String slug) {
+        return details.findByCompanyIdAndSlug(companyId, slug).orElseThrow(() -> new ResourceNotFoundException("Tour not found"));
+    }
 }

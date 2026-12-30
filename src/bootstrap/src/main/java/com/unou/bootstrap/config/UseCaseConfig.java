@@ -31,6 +31,10 @@ import com.unou.application.usecase.travel.LookupBookingService;
 import com.unou.application.port.in.SearchToursUseCase;
 import com.unou.application.port.out.TourCatalogPort;
 import com.unou.application.usecase.travel.SearchToursService;
+import com.unou.application.port.in.ListCompanyBookingsUseCase;
+import com.unou.application.usecase.travel.ListCompanyBookingsService;
+import com.unou.application.port.in.TicketBookingUseCase;
+import com.unou.application.usecase.travel.TicketBookingService;
 import com.unou.application.port.in.GetGuideArticleUseCase;
 import com.unou.application.port.in.ListGuideArticlesUseCase;
 import com.unou.application.port.out.GuideArticlePort;
@@ -102,6 +106,8 @@ public class UseCaseConfig {
     @Bean public LookupBookingUseCase lookupBookingUseCase(BookingRepositoryPort repository) { return new LookupBookingService(repository); }
     @Bean public ChangeBookingStatusUseCase changeBookingStatusUseCase(BookingRepositoryPort repository) { return new ChangeBookingStatusService(repository); }
     @Bean public SearchToursUseCase searchToursUseCase(TourCatalogPort catalog) { return new SearchToursService(catalog); }
+    @Bean public ListCompanyBookingsUseCase listCompanyBookingsUseCase(BookingRepositoryPort repository) { return new ListCompanyBookingsService(repository); }
+    @Bean public TicketBookingUseCase ticketBookingUseCase(BookingRepositoryPort repository) { return new TicketBookingService(repository); }
     @Bean public ListGuideArticlesUseCase listGuideArticlesUseCase(GuideArticlePort articles) { return new ListGuideArticlesService(articles); }
     @Bean public GetGuideArticleUseCase getGuideArticleUseCase(GuideArticlePort articles) { return new GetGuideArticleService(articles); }
     @Bean public MarkAttendanceUseCase markAttendanceUseCase(AttendancePort attendance) { return new MarkAttendanceService(attendance); }

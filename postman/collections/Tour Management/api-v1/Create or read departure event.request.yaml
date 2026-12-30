@@ -1,0 +1,29 @@
+$kind: http-request
+description: Idempotently creates or returns the group event for a departure.
+url: "{{baseUrl}}/api/v1/tours/:tourId/companies/:companyId/departures/:departureId/event"
+method: POST
+pathVariables:
+  - key: tourId
+    value: "1"
+  - key: companyId
+    value: "1"
+  - key: departureId
+    value: "1"
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Accept
+    value: application/json
+body:
+  type: json
+  content: |-
+    { "actorUserId": 1 }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("returns departure and event code", () => {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json()).to.have.property("eventCode").that.is.a("string");
+      });
+order: 8200

@@ -28,10 +28,15 @@ public class TourDetailPersistenceAdapter implements TourDetailPort {
 
     @Override @Transactional(readOnly = true)
     public Optional<TourDetailResult> findPublishedBySlug(String slug) {
-        return tours.findBySlugAndStatus(slug, TourStatus.PUBLISHED).map(this::toDetail);
+        return tours.findBySlugAndStatus(slug, TourStatus.PUBLISHED).map(t -> toDetail(t, false));
     }
 
-    private TourDetailResult toDetail(TourJpaEntity t) {
+    @Override @Transactional(readOnly = true)
+    public Optional<TourDetailResult> findByCompanyIdAndSlug(Long companyId, String slug) {
+        return tours.findByCompanyIdAndSlug(companyId, slug).map(t -> toDetail(t, true));
+    }
+
+    private TourDetailResult toDetail(TourJpaEntity t, boolean includeAllDepartures) {
         var places = destinations.findByTour_Id(t.getId()).stream()
                 .map(d -> new TourDetailResult.Destination(d.getDestination().getId(), d.getDestination().getSlug(), d.getDestination().getName(), d.getPrimary())).toList();
         var pictures = images.findByTour_IdOrderBySortOrderAsc(t.getId()).stream()
@@ -42,7 +47,7 @@ public class TourDetailPersistenceAdapter implements TourDetailPort {
         var included = inclusions.findByTour_IdOrderByKindAscSortOrderAsc(t.getId()).stream()
                 .map(i -> new TourDetailResult.Inclusion(i.getKind().name(), i.getContent(), i.getSortOrder())).toList();
         var departuresList = departures.findByTour_IdOrderByDepartDateAsc(t.getId()).stream()
-                .filter(d -> d.getStatus() == DepartureStatus.OPEN && d.getDepartDate().isAfter(LocalDate.now()) && d.getSeatsHeld() < d.getCapacity())
+                .filter(d -> includeAllDepartures || (d.getStatus() == DepartureStatus.OPEN && d.getDepartDate().isAfter(LocalDate.now()) && d.getSeatsHeld() < d.getCapacity()))
                 .map(d -> new TourDetailResult.Departure(d.getId(), d.getDepartDate(), d.getAdultPrice(), d.getChildPrice(), d.getCapacity(), d.getSeatsHeld(), d.getStatus().name())).toList();
         TourSummary summary = new TourSummary(t.getId(), t.getSlug(), t.getTitle(), t.getDurationDays(), t.getDurationNights(),
                 t.getDepartFrom(), t.getPriceFrom(), t.getNextDeparture(), t.getCategory() == null ? null : t.getCategory().getName(),

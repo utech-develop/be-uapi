@@ -17,6 +17,15 @@ import com.unou.presentation.rest.response.travel.TourDepartureResponse;
 import com.unou.application.port.in.GetTourDetailUseCase;
 import com.unou.application.dto.result.TourDetailResult;
 import com.unou.presentation.rest.response.travel.TourDetailResponse;
+import com.unou.application.port.in.CreateEventUseCase;
+import com.unou.application.port.in.ListEventsUseCase;
+import com.unou.application.dto.command.CreateEventCommand;
+import com.unou.presentation.rest.request.travel.CreateDepartureEventRequest;
+import com.unou.presentation.rest.response.travel.TravelEventResponse;
+import com.unou.presentation.rest.response.travel.DepartureEventResponse;
+import com.unou.presentation.rest.response.travel.CompanyTourResponse;
+import com.unou.presentation.rest.response.travel.CompanyTourDetailResponse;
+import java.time.ZoneId;
 import com.unou.application.port.in.SaveTourContentUseCase;
 import com.unou.application.dto.command.SaveTourContentCommand;
 import com.unou.presentation.rest.request.travel.SaveTourContentRequest;
@@ -45,6 +54,33 @@ public class TourCatalogController {
     private final ManageToursUseCase manageTours;
     private final SaveTourContentUseCase saveTourContent;
     private final GetTourDetailUseCase getTourDetail;
+    private final CreateEventUseCase createEvent;
+    private final ListEventsUseCase listEvents;
+
+    @Operation(summary = "Danh sÃ¡ch tour cá»§a doanh nghiá»‡p")
+    @GetMapping("/companies/{companyId}")
+    public java.util.List<CompanyTourResponse> companyTours(@PathVariable Long companyId) {
+        return searchTours.forCompany(companyId).stream().map(CompanyTourResponse::from).toList();
+    }
+
+    @Operation(summary = "Táº¡o Ä‘oÃ n tá»« lá»‹ch khá»Ÿi hÃ nh")
+    @PostMapping("/{tourId}/companies/{companyId}/departures/{departureId}/event")
+    public DepartureEventResponse createDepartureEvent(@PathVariable Long tourId, @PathVariable Long companyId,
+            @PathVariable Long departureId, @Valid @RequestBody CreateDepartureEventRequest request) {
+        var tour = searchTours.forCompany(companyId).stream().filter(row -> row.id().equals(tourId)).findFirst()
+                .orElseThrow(() -> new com.unou.application.exception.ResourceNotFoundException("Tour not found"));
+        var departure = manageTours.listDepartures(tourId).stream().filter(row -> row.id().equals(departureId)).findFirst()
+                .orElseThrow(() -> new com.unou.application.exception.ResourceNotFoundException("Departure not found"));
+        var existing = listEvents.byCompany(companyId).stream().filter(event -> departureId.equals(event.departureId())).findFirst();
+        var event = existing.orElseGet(() -> {
+            var start = departure.departDate().atStartOfDay(ZoneId.of("Asia/Ho_Chi_Minh")).toInstant();
+            return createEvent.execute(new CreateEventCommand(companyId, request.actorUserId(),
+                    tour.title() + " - " + departure.departDate(), "TOUR", departureId, start,
+                    start.plusSeconds(Math.max(1, tour.durationDays()) * 86400L), tour.departFrom(), null, null, null));
+        });
+        return new DepartureEventResponse(departure.id(), tourId, departure.departDate(), departure.adultPrice(),
+                departure.childPrice(), departure.capacity(), departure.seatsHeld(), departure.status(), event.code());
+    }
 
     @Operation(summary = "TÃ¬m vÃ  lá»c tour")
     @GetMapping
@@ -67,7 +103,25 @@ public class TourCatalogController {
     @Operation(summary = "Xem chi tiáº¿t tour")
     @GetMapping("/{slug}")
     public TourDetailResponse detail(@PathVariable String slug) {
-        var detail = getTourDetail.execute(slug);
+        return toDetailResponse(getTourDetail.execute(slug));
+    }
+
+    @Operation(summary = "Xem chi tiáº¿t tour cá»§a doanh nghiá»‡p")
+    @GetMapping("/companies/{companyId}/{slug}")
+    public CompanyTourDetailResponse companyDetail(@PathVariable Long companyId, @PathVariable String slug) {
+        var detail = getTourDetail.executeForCompany(companyId, slug);
+        var summary = searchTours.forCompany(companyId).stream().filter(row -> row.id().equals(detail.tour().id()))
+                .findFirst().orElseThrow(() -> new com.unou.application.exception.ResourceNotFoundException("Tour not found"));
+        return new CompanyTourDetailResponse(CompanyTourResponse.from(summary), detail.transport(), detail.cancelPolicy(),
+                detail.destinations().stream().map(d -> new TourDetailResponse.Destination(d.id(), d.slug(), d.name(), d.primary())).toList(),
+                detail.images().stream().map(i -> new TourDetailResponse.Image(i.url(), i.alt(), i.sortOrder())).toList(),
+                detail.itinerary().stream().map(d -> new TourDetailResponse.Day(d.dayNo(), d.title(), d.stops().stream()
+                        .map(s -> new TourDetailResponse.Stop(s.atTime(), s.title(), s.sortOrder())).toList())).toList(),
+                detail.inclusions().stream().map(i -> new TourDetailResponse.Inclusion(i.kind(), i.content(), i.sortOrder())).toList(),
+                detail.departures().stream().map(d -> new TourDetailResponse.Departure(d.id(), d.date(), d.adultPrice(), d.childPrice(), d.capacity(), d.seatsHeld(), d.status())).toList());
+    }
+
+    private TourDetailResponse toDetailResponse(TourDetailResult detail) {
         return new TourDetailResponse(toResponse(detail.tour()), detail.transport(), detail.cancelPolicy(),
                 detail.destinations().stream().map(d -> new TourDetailResponse.Destination(d.id(), d.slug(), d.name(), d.primary())).toList(),
                 detail.images().stream().map(i -> new TourDetailResponse.Image(i.url(), i.alt(), i.sortOrder())).toList(),
